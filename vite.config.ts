@@ -27,6 +27,17 @@ export default defineConfig(({ mode }) => ({
     host: true,
     port: 5173,
     strictPort: true,
+    // Tailscale Serve/Funnel forwards the *.ts.net name as the Host header.
+    allowedHosts: ['.ts.net'],
+    // Funnel exposes the dev server publicly, so keep server-side sources, the
+    // database dumps and logs out of what Vite will serve (defaults included).
+    fs: {
+      deny: [
+        '.env', '.env.*', '*.{crt,pem}', '**/.git/**',
+        '**/*.php', '**/*.sql', '**/*.zip', '**/*.log',
+        '**/db_imscca/**', '**/.tmp/**', '**/tests/**', '**/scripts/**',
+      ],
+    },
     // Dev Tunnels can reject Vite's HMR upgrade. Application Socket.IO remains proxied below.
     hmr: mode === 'tunnel' ? false : undefined,
     proxy: {

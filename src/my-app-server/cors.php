@@ -6,7 +6,7 @@ $serverHost = strtolower((string)($_SERVER['HTTP_HOST'] ?? ''));
 $serverHost = preg_replace('/:\\d+$/', '', $serverHost);
 
 $isLocalOrigin = in_array($originHost, ['localhost', '127.0.0.1', '::1'], true);
-$isDevTunnelOrigin = $originHost !== '' && (bool)preg_match('/(^|\\.)devtunnels\\.ms$/', $originHost);
+$isDevTunnelOrigin = $originHost !== '' && (bool)preg_match('/(^|\\.)(devtunnels\\.ms|ts\\.net)$/', $originHost);
 $isSameHostOrigin = $originHost !== '' && $originHost === $serverHost;
 
 if ($origin !== '' && ($isLocalOrigin || $isDevTunnelOrigin || $isSameHostOrigin)) {

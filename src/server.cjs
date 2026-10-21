@@ -95,7 +95,7 @@ const isAllowedOrigin = (origin, requestHost = '') => {
 
   if (configuredOrigins.has(origin)) return true;
   if (isPrivateHost(hostname)) return true;
-  if (hostname.endsWith('.devtunnels.ms')) return true;
+  if (hostname.endsWith('.devtunnels.ms') || hostname.endsWith('.ts.net')) return true;
 
   const serverHost = String(requestHost).replace(/:\d+$/, '').replace(/^\[|\]$/g, '').toLowerCase();
   return serverHost !== '' && hostname === serverHost;
