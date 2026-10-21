@@ -8,7 +8,7 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
     $trustedProxy = in_array($remote, ['127.0.0.1', '::1'], true);
     $forwardedProto = $trustedProxy ? strtolower((string)($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? ($_SERVER['HTTP_X_IMSCCA_ORIGIN_PROTO'] ?? ''))) : '';
     $forwardedHost = $trustedProxy ? strtolower((string)($_SERVER['HTTP_X_FORWARDED_HOST'] ?? ($_SERVER['HTTP_X_IMSCCA_ORIGIN_HOST'] ?? ''))) : '';
-    $forwardedHttps = $forwardedHost !== '' && preg_match('/(^|\.)(devtunnels\.ms|ts\.net)(?::\d+)?$/', $forwardedHost);
+    $forwardedHttps = $forwardedHost !== '' && preg_match('/(^|\.)devtunnels\.ms(?::\d+)?$/', $forwardedHost);
     $sessionPath = getenv('IMSCCA_SESSION_PATH');
     if (!$sessionPath && !is_writable(session_save_path())) {
         $sessionPath = rtrim(sys_get_temp_dir(), '\\/') . DIRECTORY_SEPARATOR . 'imscca-php-sessions';

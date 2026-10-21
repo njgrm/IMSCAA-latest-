@@ -95,7 +95,7 @@ const isAllowedOrigin = (origin, requestHost = '') => {
 
   if (configuredOrigins.has(origin)) return true;
   if (isPrivateHost(hostname)) return true;
-  if (hostname.endsWith('.devtunnels.ms') || hostname.endsWith('.ts.net')) return true;
+  if (hostname.endsWith('.devtunnels.ms')) return true;
 
   const serverHost = String(requestHost).replace(/:\d+$/, '').replace(/^\[|\]$/g, '').toLowerCase();
   return serverHost !== '' && hostname === serverHost;
@@ -107,8 +107,18 @@ const corsOrigin = (origin, callback) => {
 
 // The `cors` option only applies to the HTTP polling transport, so the same policy
 // is enforced on the WebSocket handshake through `allowRequest`.
+// The Vite dev proxy rewrites Host, so it reports the origin the browser actually
+// used (e.g. a Tailscale Funnel address). Only a loopback peer is trusted to say so.
+const proxiedOrigin = (req) => {
+  const peer = String(req.socket?.remoteAddress || '');
+  if (!['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(peer)) return '';
+  return String(req.headers['x-imscca-original-origin'] || '').toLowerCase();
+};
+
 const allowSocketRequest = (req, callback) => {
-  callback(null, isAllowedOrigin(req.headers.origin, req.headers.host));
+  const origin = String(req.headers.origin || '').toLowerCase();
+  const viaProxy = origin !== '' && origin === proxiedOrigin(req);
+  callback(null, viaProxy || isAllowedOrigin(req.headers.origin, req.headers.host));
 };
 
 app.use(cors({ origin: corsOrigin, credentials: true }));
