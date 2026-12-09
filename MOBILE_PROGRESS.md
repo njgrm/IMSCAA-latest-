@@ -40,7 +40,7 @@ The app is feature-complete for the rubric. The remaining work is **distribution
 ### Then
 
 6. Run every row in **[`MOBILE_TESTING.md`](MOBILE_TESTING.md)** and mark pass/fail with the date and phone model.
-7. Record the video using `MOBILE_APP.md` §9 outline (5–10 minutes).
+7. Record the video using `MOBILE_APP.md` section 10 outline (5–10 minutes).
 8. Commit the redesign, new docs, and APK metadata (APK itself is git-ignored).
 
 ---
@@ -62,7 +62,7 @@ The app is feature-complete for the rubric. The remaining work is **distribution
 | Expo dev server | ⏸ Not running | Start with `cd mobile; npx expo start --lan` |
 | Git | ✅ Clean | `2c86b13` — v1.1.0 redesign, docs, and scripts committed |
 | Physical device | 🔴 Not connected | `adb devices` empty; old v1.0.0 parse error unresolved |
-| Video | 🔴 Not recorded | Outline in `MOBILE_APP.md` §9 |
+| Video | 🔴 Not recorded | Outline in `MOBILE_APP.md` section 10 |
 
 ---
 
@@ -126,7 +126,7 @@ The app is feature-complete for the rubric. The remaining work is **distribution
 | --- | --- | --- |
 | Install v1.1.0 on the phone | User/agent | Parse error must be resolved here |
 | Fill `MOBILE_TESTING.md` on real hardware | User/agent | QR, camera, notifications, offline, theme |
-| Record 5–10 minute video | User | Outline in `MOBILE_APP.md` §9 |
+| Record 5–10 minute video | User | Outline in `MOBILE_APP.md` section 10 |
 | Optional: apply Expo patch updates | Agent | `npx expo install --fix`; then rebuild and retest |
 | Optional: iOS build | — | Out of scope; Android APK is the deliverable |
 
