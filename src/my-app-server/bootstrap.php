@@ -319,3 +319,71 @@ function register_request_audit(array $actor): void
         catch (Throwable $e) { error_log('IMSCCA audit failure: ' . $e->getMessage()); }
     });
 }
+
+// ---------------------------------------------------------------------------
+// Mobile (React Native) bearer-token authentication.
+//
+// The web client signs in with a PHP session cookie. Native clients cannot
+// rely on cookie persistence across rebuilds, so mobile_login.php issues an
+// opaque random token that is stored hashed in mobile_api_tokens. Every
+// endpoint keeps using current_actor(); this bridge simply fills $_SESSION
+// from a valid token before the endpoint runs, so there is no second API.
+// ---------------------------------------------------------------------------
+
+function mobile_bearer_token(): ?string
+{
+    $header = '';
+    if (!empty($_SERVER['HTTP_AUTHORIZATION'])) {
+        $header = trim((string)$_SERVER['HTTP_AUTHORIZATION']);
+    } elseif (!empty($_SERVER['REDIRECT_HTTP_AUTHORIZATION'])) {
+        $header = trim((string)$_SERVER['REDIRECT_HTTP_AUTHORIZATION']);
+    } elseif (function_exists('apache_request_headers')) {
+        $headers = apache_request_headers();
+        foreach ($headers as $name => $value) {
+            if (strcasecmp((string)$name, 'Authorization') === 0) { $header = trim((string)$value); break; }
+        }
+    }
+
+    $token = '';
+    if ($header !== '' && stripos($header, 'Bearer ') === 0) {
+        $token = trim(substr($header, 7));
+    }
+    // Custom header fallback: some Apache/FastCGI setups strip Authorization.
+    if ($token === '' && !empty($_SERVER['HTTP_X_IMSCCA_TOKEN'])) {
+        $token = trim((string)$_SERVER['HTTP_X_IMSCCA_TOKEN']);
+    }
+
+    return strlen($token) >= 32 && strlen($token) <= 200 ? $token : null;
+}
+
+function mobile_authenticate_bearer(): void
+{
+    if (!empty($_SESSION['user_id'])) return;
+    $token = mobile_bearer_token();
+    if ($token === null) return;
+
+    try {
+        $hash = hash('sha256', $token);
+        $stmt = db()->prepare(
+            'SELECT t.user_id, t.club_id, t.expires_at, t.revoked_at, u.role
+               FROM mobile_api_tokens t
+               JOIN users u ON u.user_id = t.user_id AND u.club_id = t.club_id
+              WHERE t.token_hash = ?
+              LIMIT 1'
+        );
+        $stmt->execute([$hash]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        if (!$row || $row['revoked_at'] !== null || strtotime((string)$row['expires_at']) < time()) return;
+
+        $_SESSION['user_id'] = (int)$row['user_id'];
+        $_SESSION['club_id'] = (int)$row['club_id'];
+        $_SESSION['role'] = strtolower((string)$row['role']);
+        $_SESSION['imscca_mobile'] = true;
+
+        db()->prepare('UPDATE mobile_api_tokens SET last_used_at = NOW() WHERE token_hash = ?')->execute([$hash]);
+    } catch (Throwable $e) {
+        error_log('IMSCCA mobile token authentication failed: ' . $e->getMessage());
+    }
+}
+
+mobile_authenticate_bearer();

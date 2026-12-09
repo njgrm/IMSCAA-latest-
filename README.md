@@ -2,6 +2,21 @@
 
 IMSCCA is a club operations system for member invitations, requirements, fees, approvals, attendance, QR check-in, history, and operational reports.
 
+## Mobile application (Android APK)
+
+The React Native / Expo client lives in [`mobile/`](mobile/) and connects to this same PHP/MySQL backend. It is built as an **.apk** with EAS, not a PWA. See [`MOBILE_APP.md`](MOBILE_APP.md) for features, setup, APK build steps, testing, and the video outline.
+
+```powershell
+# starts Apache + MySQL, deploys the PHP backend, seeds demo data, prints the phone URL
+powershell -ExecutionPolicy Bypass -File scripts\start-backend.ps1 -Seed
+
+cd mobile
+npm install
+npx expo start
+```
+
+A signed **APK** is already built: `IMSCCA-mobile-v1.0.0.apk`. On a phone on the same Wi-Fi, open <http://192.168.254.104/imscca.html> to download and install it.
+
 ## Local startup
 
 1. Start Apache and MySQL from XAMPP.

@@ -1,0 +1,682 @@
+import { Ionicons } from '@expo/vector-icons';
+import React from 'react';
+import {
+  ActivityIndicator,
+  Image,
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  StyleProp,
+  StyleSheet,
+  Text,
+  TextInput,
+  TextInputProps,
+  View,
+  ViewStyle,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { ApiError } from '@/lib/api';
+import { initials, relativeFromNow, titleCase } from '@/lib/format';
+import { useOnline } from '@/lib/network';
+import { colors, radius, shadow, spacing, toneFor } from '@/lib/theme';
+
+type IconName = keyof typeof Ionicons.glyphMap;
+
+export function Screen({
+  children,
+  scroll = true,
+  refreshing = false,
+  onRefresh,
+  contentStyle,
+  style,
+}: {
+  children: React.ReactNode;
+  scroll?: boolean;
+  refreshing?: boolean;
+  onRefresh?: () => void;
+  contentStyle?: StyleProp<ViewStyle>;
+  style?: StyleProp<ViewStyle>;
+}) {
+  const body = scroll ? (
+    <ScrollView
+      contentContainerStyle={[styles.scrollContent, contentStyle]}
+      keyboardShouldPersistTaps="handled"
+      showsVerticalScrollIndicator={false}
+      refreshControl={
+        onRefresh ? (
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} colors={[colors.primary]} />
+        ) : undefined
+      }
+    >
+      {children}
+    </ScrollView>
+  ) : (
+    <View style={[styles.flex, contentStyle]}>{children}</View>
+  );
+
+  return (
+    <SafeAreaView edges={['top']} style={[styles.screen, style]}>
+      <OfflineBanner />
+      {body}
+    </SafeAreaView>
+  );
+}
+
+export function AppHeader({
+  title,
+  subtitle,
+  back,
+  onBack,
+  right,
+  large = false,
+  style,
+}: {
+  title: string;
+  subtitle?: string;
+  back?: boolean;
+  onBack?: () => void;
+  right?: React.ReactNode;
+  large?: boolean;
+  style?: StyleProp<ViewStyle>;
+}) {
+  return (
+    <View style={[styles.header, large && styles.headerLarge, style]}>
+      {back ? (
+        <IconButton icon="arrow-back" onPress={onBack} accessibilityLabel="Go back" />
+      ) : null}
+      <View style={styles.headerText}>
+        <Text style={[styles.headerTitle, large && styles.headerTitleLarge]} numberOfLines={2}>
+          {title}
+        </Text>
+        {subtitle ? (
+          <Text style={styles.headerSubtitle} numberOfLines={2}>
+            {subtitle}
+          </Text>
+        ) : null}
+      </View>
+      {right ? <View style={styles.headerRight}>{right}</View> : null}
+    </View>
+  );
+}
+
+export function Card({
+  children,
+  style,
+  onPress,
+  padded = true,
+}: {
+  children: React.ReactNode;
+  style?: StyleProp<ViewStyle>;
+  onPress?: () => void;
+  padded?: boolean;
+}) {
+  const content = <View style={[styles.card, padded && styles.cardPadded, style]}>{children}</View>;
+  if (!onPress) return content;
+  return (
+    <Pressable onPress={onPress} style={({ pressed }) => [pressed && styles.pressed]}>
+      {content}
+    </Pressable>
+  );
+}
+
+type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'accent';
+
+export function Button({
+  title,
+  onPress,
+  variant = 'primary',
+  icon,
+  loading = false,
+  disabled = false,
+  style,
+  compact = false,
+}: {
+  title: string;
+  onPress?: () => void;
+  variant?: ButtonVariant;
+  icon?: IconName;
+  loading?: boolean;
+  disabled?: boolean;
+  style?: StyleProp<ViewStyle>;
+  compact?: boolean;
+}) {
+  const palette: Record<ButtonVariant, { bg: string; fg: string; border?: string }> = {
+    primary: { bg: colors.primary, fg: colors.white },
+    secondary: { bg: colors.primarySoft, fg: colors.primaryDark },
+    ghost: { bg: 'transparent', fg: colors.primaryDark, border: colors.border },
+    danger: { bg: colors.danger, fg: colors.white },
+    accent: { bg: colors.accent, fg: colors.white },
+  };
+  const tone = palette[variant];
+  const blocked = disabled || loading;
+  return (
+    <Pressable
+      onPress={blocked ? undefined : onPress}
+      accessibilityRole="button"
+      style={({ pressed }) => [
+        styles.button,
+        compact && styles.buttonCompact,
+        { backgroundColor: tone.bg, borderColor: tone.border ?? tone.bg, borderWidth: tone.border ? 1 : 0 },
+        pressed && !blocked && styles.pressed,
+        blocked && styles.disabled,
+        style,
+      ]}
+    >
+      {loading ? (
+        <ActivityIndicator color={tone.fg} />
+      ) : (
+        <>
+          {icon ? <Ionicons name={icon} size={compact ? 16 : 18} color={tone.fg} /> : null}
+          <Text style={[styles.buttonText, compact && styles.buttonTextCompact, { color: tone.fg }]} numberOfLines={1}>
+            {title}
+          </Text>
+        </>
+      )}
+    </Pressable>
+  );
+}
+
+export function IconButton({
+  icon,
+  onPress,
+  tone = 'default',
+  size = 40,
+  accessibilityLabel,
+  disabled,
+}: {
+  icon: IconName;
+  onPress?: () => void;
+  tone?: 'default' | 'primary' | 'danger' | 'light';
+  size?: number;
+  accessibilityLabel?: string;
+  disabled?: boolean;
+}) {
+  const bg =
+    tone === 'primary' ? colors.primarySoft : tone === 'danger' ? colors.dangerSoft : tone === 'light' ? 'rgba(255,255,255,0.16)' : colors.card;
+  const fg = tone === 'primary' ? colors.primaryDark : tone === 'danger' ? colors.danger : tone === 'light' ? colors.white : colors.textSoft;
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={disabled}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      style={({ pressed }) => [
+        styles.iconButton,
+        { width: size, height: size, borderRadius: size / 2, backgroundColor: bg },
+        pressed && styles.pressed,
+        disabled && styles.disabled,
+      ]}
+    >
+      <Ionicons name={icon} size={Math.round(size * 0.5)} color={fg} />
+    </Pressable>
+  );
+}
+
+export function Input({
+  label,
+  error,
+  right,
+  containerStyle,
+  multiline,
+  ...props
+}: TextInputProps & {
+  label?: string;
+  error?: string | null;
+  right?: React.ReactNode;
+  containerStyle?: StyleProp<ViewStyle>;
+}) {
+  return (
+    <View style={[styles.field, containerStyle]}>
+      {label ? <Text style={styles.label}>{label}</Text> : null}
+      <View style={[styles.inputWrap, multiline && styles.inputWrapMultiline, error ? styles.inputError : null]}>
+        <TextInput
+          placeholderTextColor={colors.muted}
+          style={[styles.input, multiline && styles.inputMultiline]}
+          multiline={multiline}
+          {...props}
+        />
+        {right ? <View style={styles.inputRight}>{right}</View> : null}
+      </View>
+      {error ? <Text style={styles.errorText}>{error}</Text> : null}
+    </View>
+  );
+}
+
+export function Badge({
+  label,
+  tone,
+  size = 'md',
+}: {
+  label: string;
+  tone?: { bg: string; fg: string };
+  size?: 'sm' | 'md';
+}) {
+  const palette = tone ?? toneFor(label);
+  return (
+    <View style={[styles.badge, size === 'sm' && styles.badgeSm, { backgroundColor: palette.bg }]}>
+      <Text style={[styles.badgeText, size === 'sm' && styles.badgeTextSm, { color: palette.fg }]} numberOfLines={1}>
+        {titleCase(label)}
+      </Text>
+    </View>
+  );
+}
+
+export function Avatar({ name, uri, size = 44 }: { name?: string | null; uri?: string | null; size?: number }) {
+  const palette = ['#238354', '#2563EB', '#B45309', '#7C3AED', '#BE123C', '#0F766E'];
+  const seed = (name || '?').split('').reduce((sum, c) => sum + c.charCodeAt(0), 0);
+  const background = palette[seed % palette.length];
+  if (uri) {
+    return (
+      <Image
+        source={{ uri }}
+        style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: colors.input }}
+      />
+    );
+  }
+  return (
+    <View style={[styles.avatar, { width: size, height: size, borderRadius: size / 2, backgroundColor: background }]}>
+      <Text style={[styles.avatarText, { fontSize: Math.round(size * 0.36) }]}>{initials(name)}</Text>
+    </View>
+  );
+}
+
+export function StatCard({
+  label,
+  value,
+  icon,
+  tone = 'primary',
+  sub,
+  style,
+}: {
+  label: string;
+  value: string | number;
+  icon: IconName;
+  tone?: 'primary' | 'accent' | 'info' | 'danger';
+  sub?: string;
+  style?: StyleProp<ViewStyle>;
+}) {
+  const palette = {
+    primary: { bg: colors.primarySoft, fg: colors.primaryDark },
+    accent: { bg: colors.accentSoft, fg: colors.accent },
+    info: { bg: colors.infoSoft, fg: colors.info },
+    danger: { bg: colors.dangerSoft, fg: colors.danger },
+  }[tone];
+  return (
+    <View style={[styles.statCard, style]}>
+      <View style={[styles.statIcon, { backgroundColor: palette.bg }]}>
+        <Ionicons name={icon} size={18} color={palette.fg} />
+      </View>
+      <Text style={styles.statValue} numberOfLines={1}>
+        {value}
+      </Text>
+      <Text style={styles.statLabel} numberOfLines={1}>
+        {label}
+      </Text>
+      {sub ? <Text style={styles.statSub}>{sub}</Text> : null}
+    </View>
+  );
+}
+
+export function SectionTitle({
+  title,
+  action,
+  onAction,
+  style,
+}: {
+  title: string;
+  action?: string;
+  onAction?: () => void;
+  style?: StyleProp<ViewStyle>;
+}) {
+  return (
+    <View style={[styles.sectionTitle, style]}>
+      <Text style={styles.sectionTitleText}>{title}</Text>
+      {action ? (
+        <Pressable onPress={onAction} hitSlop={8}>
+          <Text style={styles.sectionAction}>{action}</Text>
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
+
+export function Segmented<T extends string>({
+  options,
+  value,
+  onChange,
+  scroll = false,
+}: {
+  options: Array<{ label: string; value: T }>;
+  value: T;
+  onChange: (value: T) => void;
+  scroll?: boolean;
+}) {
+  const content = (
+    <View style={styles.segmented}>
+      {options.map((option) => {
+        const active = option.value === value;
+        return (
+          <Pressable
+            key={option.value}
+            onPress={() => onChange(option.value)}
+            style={[styles.segment, active && styles.segmentActive]}
+          >
+            <Text style={[styles.segmentText, active && styles.segmentTextActive]} numberOfLines={1}>
+              {option.label}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+  if (!scroll) return content;
+  return (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.segmentedScroll}>
+      {content}
+    </ScrollView>
+  );
+}
+
+export function SearchBar({
+  value,
+  onChangeText,
+  placeholder = 'Search',
+}: {
+  value: string;
+  onChangeText: (value: string) => void;
+  placeholder?: string;
+}) {
+  return (
+    <View style={styles.search}>
+      <Ionicons name="search" size={18} color={colors.muted} />
+      <TextInput
+        value={value}
+        onChangeText={onChangeText}
+        placeholder={placeholder}
+        placeholderTextColor={colors.muted}
+        style={styles.searchInput}
+      />
+      {value ? (
+        <Pressable onPress={() => onChangeText('')} hitSlop={8}>
+          <Ionicons name="close-circle" size={18} color={colors.muted} />
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
+
+export function EmptyState({
+  icon = 'file-tray-outline',
+  title,
+  message,
+  actionLabel,
+  onAction,
+}: {
+  icon?: IconName;
+  title: string;
+  message?: string;
+  actionLabel?: string;
+  onAction?: () => void;
+}) {
+  return (
+    <View style={styles.empty}>
+      <View style={styles.emptyIcon}>
+        <Ionicons name={icon} size={30} color={colors.primary} />
+      </View>
+      <Text style={styles.emptyTitle}>{title}</Text>
+      {message ? <Text style={styles.emptyMessage}>{message}</Text> : null}
+      {actionLabel && onAction ? <Button title={actionLabel} onPress={onAction} variant="secondary" compact style={{ marginTop: spacing.md }} /> : null}
+    </View>
+  );
+}
+
+export function LoadingView({ label = 'Loading…' }: { label?: string }) {
+  return (
+    <View style={styles.loading}>
+      <ActivityIndicator color={colors.primary} size="large" />
+      <Text style={styles.loadingText}>{label}</Text>
+    </View>
+  );
+}
+
+export function ErrorView({ message, onRetry }: { message: string; onRetry?: () => void }) {
+  return (
+    <View style={styles.empty}>
+      <View style={[styles.emptyIcon, { backgroundColor: colors.dangerSoft }]}>
+        <Ionicons name="cloud-offline-outline" size={30} color={colors.danger} />
+      </View>
+      <Text style={styles.emptyTitle}>Could not load this screen</Text>
+      <Text style={styles.emptyMessage}>{message}</Text>
+      {onRetry ? <Button title="Try again" onPress={onRetry} variant="secondary" compact style={{ marginTop: spacing.md }} /> : null}
+    </View>
+  );
+}
+
+export function KeyValue({ label, value, icon }: { label: string; value: string; icon?: IconName }) {
+  return (
+    <View style={styles.keyValue}>
+      {icon ? <Ionicons name={icon} size={16} color={colors.muted} style={{ marginTop: 2 }} /> : null}
+      <View style={styles.flex}>
+        <Text style={styles.kvLabel}>{label}</Text>
+        <Text style={styles.kvValue}>{value || '—'}</Text>
+      </View>
+    </View>
+  );
+}
+
+export function Divider({ style }: { style?: StyleProp<ViewStyle> }) {
+  return <View style={[styles.divider, style]} />;
+}
+
+export function ProgressBar({ value, color = colors.primary }: { value: number; color?: string }) {
+  const pct = Math.max(0, Math.min(1, value));
+  return (
+    <View style={styles.progressTrack}>
+      <View style={[styles.progressFill, { width: `${pct * 100}%`, backgroundColor: color }]} />
+    </View>
+  );
+}
+
+export function FAB({ onPress, icon = 'add', label }: { onPress: () => void; icon?: IconName; label?: string }) {
+  return (
+    <Pressable onPress={onPress} style={({ pressed }) => [styles.fab, pressed && styles.pressed]}>
+      <Ionicons name={icon} size={22} color={colors.white} />
+      {label ? <Text style={styles.fabLabel}>{label}</Text> : null}
+    </Pressable>
+  );
+}
+
+export function CachedNotice({ cached, cachedAt, onRetry }: { cached?: boolean; cachedAt?: number; onRetry?: () => void }) {
+  if (!cached) return null;
+  return (
+    <Pressable onPress={onRetry} style={styles.cached}>
+      <Ionicons name="time-outline" size={14} color={colors.warning} />
+      <Text style={styles.cachedText}>
+        Showing saved data{cachedAt ? ` · ${relativeFromNow(new Date(cachedAt).toISOString())}` : ''}. Tap to retry.
+      </Text>
+    </Pressable>
+  );
+}
+
+export function OfflineBanner() {
+  const online = useOnline();
+  if (online) return null;
+  return (
+    <View style={styles.offline}>
+      <Ionicons name="cloud-offline" size={15} color={colors.white} />
+      <Text style={styles.offlineText}>You are offline — saved data is shown where available.</Text>
+    </View>
+  );
+}
+
+export function errorMessage(error: unknown): string {
+  return error instanceof ApiError ? error.message : 'Something went wrong. Please try again.';
+}
+
+const styles = StyleSheet.create({
+  flex: { flex: 1 },
+  screen: { flex: 1, backgroundColor: colors.bg },
+  scrollContent: { paddingHorizontal: spacing.xl, paddingBottom: spacing.xxxl * 2 },
+  pressed: { opacity: 0.82 },
+  disabled: { opacity: 0.55 },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingHorizontal: spacing.xl,
+    paddingTop: spacing.sm,
+    paddingBottom: spacing.md,
+  },
+  headerLarge: { paddingTop: spacing.md, paddingBottom: spacing.lg },
+  headerText: { flex: 1 },
+  headerTitle: { fontSize: 20, fontWeight: '700', color: colors.text, letterSpacing: -0.3 },
+  headerTitleLarge: { fontSize: 27, letterSpacing: -0.7 },
+  headerSubtitle: { fontSize: 13, color: colors.muted, marginTop: 2, lineHeight: 18 },
+  headerRight: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  card: {
+    backgroundColor: colors.card,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: '#EBF1ED',
+    ...shadow.card,
+  },
+  cardPadded: { padding: spacing.lg },
+  button: {
+    height: 50,
+    borderRadius: radius.md,
+    paddingHorizontal: spacing.lg,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexDirection: 'row',
+    gap: spacing.sm,
+  },
+  buttonCompact: { height: 38, paddingHorizontal: spacing.md, borderRadius: radius.sm },
+  buttonText: { fontSize: 15, fontWeight: '700' },
+  buttonTextCompact: { fontSize: 13 },
+  iconButton: { alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#EDF2EE' },
+  field: { gap: 6, marginBottom: spacing.md },
+  label: { fontSize: 12, fontWeight: '700', color: colors.textSoft, letterSpacing: 0.2 },
+  inputWrap: {
+    backgroundColor: colors.input,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.md,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: spacing.md,
+    minHeight: 50,
+  },
+  inputWrapMultiline: { minHeight: 110, alignItems: 'flex-start', paddingVertical: spacing.sm },
+  inputError: { borderColor: colors.danger },
+  input: { flex: 1, fontSize: 15, color: colors.text, paddingVertical: 12 },
+  inputMultiline: { minHeight: 90, textAlignVertical: 'top' },
+  inputRight: { paddingLeft: spacing.sm },
+  errorText: { fontSize: 12, color: colors.danger, fontWeight: '600' },
+  badge: { paddingHorizontal: 9, paddingVertical: 4, borderRadius: radius.pill, alignSelf: 'flex-start' },
+  badgeSm: { paddingHorizontal: 7, paddingVertical: 2 },
+  badgeText: { fontSize: 11, fontWeight: '800', letterSpacing: 0.2 },
+  badgeTextSm: { fontSize: 10 },
+  avatar: { alignItems: 'center', justifyContent: 'center' },
+  avatarText: { color: colors.white, fontWeight: '800' },
+  statCard: {
+    flex: 1,
+    minWidth: 96,
+    backgroundColor: colors.card,
+    borderRadius: radius.lg,
+    padding: spacing.md,
+    borderWidth: 1,
+    borderColor: '#EBF1ED',
+    gap: 3,
+    ...shadow.card,
+  },
+  statIcon: { width: 32, height: 32, borderRadius: 10, alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
+  statValue: { fontSize: 22, fontWeight: '800', color: colors.text, letterSpacing: -0.5 },
+  statLabel: { fontSize: 11, color: colors.muted, fontWeight: '600' },
+  statSub: { fontSize: 10, color: colors.muted },
+  sectionTitle: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: spacing.xl, marginBottom: spacing.md },
+  sectionTitleText: { fontSize: 16, fontWeight: '800', color: colors.text, letterSpacing: -0.2 },
+  sectionAction: { fontSize: 13, fontWeight: '700', color: colors.primary },
+  segmented: {
+    flexDirection: 'row',
+    backgroundColor: '#E9EFEA',
+    borderRadius: radius.md,
+    padding: 3,
+    gap: 2,
+    marginBottom: spacing.md,
+  },
+  segmentedScroll: { paddingRight: spacing.lg, marginBottom: spacing.md },
+  segment: { flex: 1, paddingVertical: 7, paddingHorizontal: 10, borderRadius: radius.sm, alignItems: 'center' },
+  segmentActive: { backgroundColor: colors.card, ...shadow.card },
+  segmentText: { fontSize: 12, fontWeight: '700', color: colors.muted },
+  segmentTextActive: { color: colors.primaryDark },
+  search: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.md,
+    paddingHorizontal: spacing.md,
+    height: 46,
+    marginBottom: spacing.md,
+  },
+  searchInput: { flex: 1, fontSize: 14, color: colors.text },
+  empty: { alignItems: 'center', paddingVertical: spacing.xxl, paddingHorizontal: spacing.lg },
+  emptyIcon: {
+    width: 62,
+    height: 62,
+    borderRadius: 22,
+    backgroundColor: colors.primarySoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: spacing.md,
+  },
+  emptyTitle: { fontSize: 16, fontWeight: '800', color: colors.text, textAlign: 'center' },
+  emptyMessage: { fontSize: 13, color: colors.muted, textAlign: 'center', marginTop: 5, lineHeight: 19 },
+  loading: { paddingVertical: spacing.xxl * 2, alignItems: 'center', gap: spacing.md },
+  loadingText: { color: colors.muted, fontSize: 13, fontWeight: '600' },
+  keyValue: { flexDirection: 'row', gap: spacing.sm, paddingVertical: 6 },
+  kvLabel: { fontSize: 11, color: colors.muted, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.3 },
+  kvValue: { fontSize: 14, color: colors.text, fontWeight: '600', marginTop: 1, lineHeight: 20 },
+  divider: { height: 1, backgroundColor: colors.border, marginVertical: spacing.md },
+  progressTrack: { height: 7, borderRadius: radius.pill, backgroundColor: '#E8EFEA', overflow: 'hidden' },
+  progressFill: { height: '100%', borderRadius: radius.pill },
+  fab: {
+    position: 'absolute',
+    right: spacing.xl,
+    bottom: spacing.xl,
+    minWidth: 54,
+    height: 54,
+    borderRadius: 27,
+    backgroundColor: colors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexDirection: 'row',
+    gap: spacing.sm,
+    paddingHorizontal: spacing.lg,
+    ...shadow.raised,
+  },
+  fabLabel: { color: colors.white, fontWeight: '700', fontSize: 14 },
+  cached: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: colors.warningSoft,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    borderRadius: radius.sm,
+    marginBottom: spacing.md,
+  },
+  cachedText: { flex: 1, fontSize: 11, color: colors.warning, fontWeight: '600' },
+  offline: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    backgroundColor: '#92400E',
+    paddingVertical: 6,
+    paddingHorizontal: spacing.md,
+  },
+  offlineText: { color: colors.white, fontSize: 11, fontWeight: '600' },
+});
