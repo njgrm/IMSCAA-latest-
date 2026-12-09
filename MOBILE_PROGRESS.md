@@ -2,9 +2,25 @@
 
 > **This is the first file to read in a new session.** It records what is finished, what is running, the exact APK, the next action, and what has actually been tested on a phone. Update it at the end of every session (append to the session log). Do not rely on chat history.
 
-**Last updated:** 2026-12-09 22:16 (local)
+**Last updated:** 2026-12-10 (local)
 **Status:** 🟢 **v1.1.0 APK built, verified, published, and committed** · 🟡 device install/verification pending · 🟡 video pending
 **Current release:** `IMSCCA-mobile-v1.1.0.apk` (redesigned UI)
+
+---
+
+## 0. Resume in a new session (copy-paste prompt)
+
+Chat history is **not** carried into a new session. These files are. Start the new session in `C:\IMMSCA_Mb` and paste this:
+
+```text
+Read AGENTS.md and MOBILE_PROGRESS.md first. Do not rely on previous chat history.
+Continue from MOBILE_PROGRESS.md section 2 (Next action).
+Current release: IMSCCA-mobile-v1.1.0.apk (53.6 MB, SHA-256 EBEC29E6...736E).
+The remaining work is device installation/verification and the video. Update
+MOBILE_PROGRESS.md and MOBILE_TESTING.md at the end of the session.
+```
+
+If the agent does not read the files automatically, paste the prompt above or say: **“Read `MOBILE_PROGRESS.md` section 2 and continue.”**
 
 ---
 
