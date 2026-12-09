@@ -13,7 +13,7 @@ import {
   SearchBar,
   Segmented,
 } from '@/components/ui';
-import { colors, spacing } from '@/lib/theme';
+import { type Palette, spacing, useTheme, useThemedStyles } from '@/lib/theme';
 import type { Requirement, RequirementType } from '@/lib/types';
 import { useApiQuery } from '@/lib/useApi';
 
@@ -22,6 +22,7 @@ type Filter = 'all' | RequirementType;
 export default function RequirementsScreen() {
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
+  const styles = useThemedStyles(makeStyles);
   const requirements = useApiQuery<Requirement[]>('requirements', '/get_requirement.php');
 
   const list = requirements.data ?? [];
@@ -89,7 +90,8 @@ export default function RequirementsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  flex: { flex: 1 },
-  hint: { fontSize: 10.5, color: colors.muted, lineHeight: 16, marginTop: spacing.lg },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    flex: { flex: 1 },
+    hint: { fontSize: 10.5, color: colors.muted, lineHeight: 16, marginTop: spacing.lg },
+  });

@@ -17,7 +17,7 @@ import {
 import { apiDelete, apiPost } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { formatDateTime, titleCase } from '@/lib/format';
-import { colors, radius, spacing } from '@/lib/theme';
+import { type Palette, radius, spacing, useTheme, useThemedStyles } from '@/lib/theme';
 import { useToast } from '@/lib/toast';
 import type { AttendanceRecord } from '@/lib/types';
 import { useApiQuery } from '@/lib/useApi';
@@ -29,6 +29,8 @@ export default function AttendanceDetailScreen() {
   const id = Number(params.id);
   const { role } = useAuth();
   const toast = useToast();
+  const { colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const attendance = useApiQuery<AttendanceRecord[]>('attendance', '/get_attendance_records.php');
   const record = useMemo(() => (attendance.data ?? []).find((item) => item.attendance_id === id), [attendance.data, id]);
 
@@ -137,17 +139,18 @@ export default function AttendanceDetailScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  flex: { flex: 1 },
-  member: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.lg },
-  name: { fontSize: 16, fontWeight: '900', color: colors.text },
-  meta: { fontSize: 11, color: colors.muted, marginTop: 2 },
-  section: { marginTop: spacing.md, padding: spacing.lg },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginBottom: spacing.md },
-  chip: { paddingHorizontal: spacing.md, height: 38, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.input, justifyContent: 'center' },
-  chipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
-  chipText: { fontSize: 11.5, fontWeight: '700', color: colors.textSoft },
-  chipTextActive: { color: colors.white },
-  muted: { fontSize: 12, color: colors.muted },
-  readOnly: { fontSize: 11, color: colors.muted, textAlign: 'center', marginTop: spacing.lg },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    flex: { flex: 1 },
+    member: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.lg },
+    name: { fontSize: 16, fontWeight: '900', color: colors.text },
+    meta: { fontSize: 11, color: colors.muted, marginTop: 2 },
+    section: { marginTop: spacing.md, padding: spacing.lg },
+    chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginBottom: spacing.md },
+    chip: { paddingHorizontal: spacing.md, height: 38, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.input, justifyContent: 'center' },
+    chipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
+    chipText: { fontSize: 11.5, fontWeight: '700', color: colors.textSoft },
+    chipTextActive: { color: '#FFFFFF' },
+    muted: { fontSize: 12, color: colors.muted },
+    readOnly: { fontSize: 11, color: colors.muted, textAlign: 'center', marginTop: spacing.lg },
+  });

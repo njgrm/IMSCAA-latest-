@@ -1,0 +1,269 @@
+# IMSCCA Mobile — Device Test Checklist
+
+> Only mark a check as passed if it was performed on the physical phone. Record the phone model, Android version, app version, and date. This file is the evidence log for the “testing” part of the rubric.
+
+**Current build under test:** `IMSCCA-mobile-v1.1.0.apk` (versionCode 2)  
+**APK SHA-256:** `EBEC29E684F3F29FDD89BC336793168866C44218B2BC1D20A7ACD8C07FD6736E`  
+**Download:** <http://192.168.254.104/imscca.html>
+
+---
+
+## Session under test
+
+| Field | Value |
+| --- | --- |
+| Date/time | _not run_ |
+| Phone model | _not run_ |
+| Android version | _not run_ |
+| ABI | _not run_ |
+| App version | 1.1.0 (expected) |
+| Backend URL used | `http://192.168.254.104/my-app-server` |
+| Install method | browser download / USB `adb install` |
+| Result | ⬜ Pass · ⬜ Fail · ⬜ Blocked |
+
+If the APK does not install, fill the **Parse-error diagnosis** section before changing code.
+
+---
+
+## 1. Install and launch
+
+- [ ] Phone is Android **7.0 (API 24) or newer**.
+- [ ] Downloaded file is exactly **56,244,023 bytes (53.6 MB)**.
+- [ ] Installer completes without “problem parsing the package”.
+- [ ] App icon shows the IMSCCA logo (not the old “I”).
+- [ ] Splash shows the IMSCCA logo (light or dark according to system).
+- [ ] App opens to the **Log In** screen; no red error screen.
+- [ ] Sun/moon button is visible at the top right.
+
+**Notes:**
+
+```text
+
+```
+
+---
+
+## 2. Login, roles, and theme
+
+- [ ] Sign in as `2024-0001` / `Member123!`.
+- [ ] Member dashboard opens with greeting and club name.
+- [ ] Dashboard stat cards show green/amber/teal/orange gradient cards.
+- [ ] Tap the sun/moon button → entire app switches light ↔ dark instantly.
+- [ ] Close and reopen the app → chosen theme is remembered.
+- [ ] Settings → Appearance → System follows the phone’s dark-mode setting.
+- [ ] Sign out → returns to Log In.
+- [ ] Sign in as `ADV-0001` / `Admin123!`.
+- [ ] Admin dashboard shows blue/green/red/purple stat cards.
+- [ ] Tab bar changes for admin (Members, Requirements, Money, More).
+
+**Notes:**
+
+```text
+
+```
+
+---
+
+## 3. Member flows
+
+Sign in as `2024-0001` / `Member123!`.
+
+- [ ] **Home:** outstanding balance, next event, recent attendance render.
+- [ ] **Events:** upcoming/registered/past filters work; open Leadership Summit.
+- [ ] Register for an event → status changes to registered; unregister → returns.
+- [ ] **Fees:** billed/paid/balance correct; open Membership Fee.
+- [ ] **Attendance:** records and attendance rate render.
+- [ ] **My QR:** QR code renders; raw code is present.
+- [ ] **History:** own audit entries render.
+- [ ] **Reminders:** upcoming events and unpaid fees lists render.
+- [ ] **Profile:** name, School ID, course, role match the account.
+- [ ] **Help & about:** page scrolls and shows the API URL.
+
+**Notes:**
+
+```text
+
+```
+
+---
+
+## 4. Camera receipt upload
+
+Use `2024-0001` → Fees → Membership Fee.
+
+- [ ] “Take photo” opens the camera after permission is granted.
+- [ ] “Choose image” opens the photo library.
+- [ ] Selected image preview appears.
+- [ ] Upload receipt → success toast; receipt appears under “Receipts” with **pending**.
+- [ ] Backend row exists (`payment_proofs`) and the image URL opens over HTTP.
+
+**Notes:**
+
+```text
+
+```
+
+---
+
+## 5. Officer / adviser flows
+
+### Receipt review and payment
+
+- [ ] Sign in as `ADV-0001` / `Admin123!`.
+- [ ] Transactions → open the member’s obligation → receipt is visible.
+- [ ] Verify receipt → status becomes **verified**.
+- [ ] Record a payment → balance updates; payment appears in history.
+
+### Member management
+
+- [ ] Members tab lists accounts; search and filters work.
+- [ ] Open a member → profile fields load.
+- [ ] (Adviser) change a role / edit a member → save succeeds.
+- [ ] Invite a member → token is generated; can be shared.
+
+### Requirements and approvals
+
+- [ ] Requirements tab lists events/activities/fees.
+- [ ] Create or edit a requirement → appears in the list.
+- [ ] Approvals shows pending deletion/void requests.
+- [ ] Reports shows collection rate and attendance breakdown.
+- [ ] History shows audit entries.
+
+**Notes:**
+
+```text
+
+```
+
+---
+
+## 6. QR check-in (two accounts)
+
+1. On the member phone/session, open **Profile → My QR code** (or **My QR**).
+2. On the officer phone/session, sign in as `OFF-0001` / `Officer123!` → **More → QR Scanner**.
+
+- [ ] Camera opens and asks for permission only once.
+- [ ] Scanning the member QR verifies the member (name/School ID shown).
+- [ ] An active event for today is listed (seed data: General Assembly).
+- [ ] Select event + time slot + status **present**.
+- [ ] Record attendance → success screen; warnings (if any) are readable.
+- [ ] Member’s Attendance screen shows the new record.
+- [ ] Scanning the same code again shows the “already recorded” warning.
+
+**Notes:**
+
+```text
+
+```
+
+---
+
+## 7. Local reminders and notifications
+
+- [ ] Open **Reminders**; permission state is shown.
+- [ ] Allow notifications when prompted.
+- [ ] Tap **Schedule reminders** → count increases; success toast.
+- [ ] Tap **Test** → a notification appears in the Android tray.
+- [ ] Lock the phone / background the app → scheduled notification still fires.
+- [ ] Tap **Clear all** → scheduled count returns to 0.
+- [ ] Settings → Notifications shows the same permission/scheduled count.
+
+**Notes:**
+
+```text
+
+```
+
+---
+
+## 8. Offline behavior
+
+- [ ] Load Home, Fees, Attendance while online.
+- [ ] Turn Wi-Fi/mobile data off.
+- [ ] Navigate back to those screens → cached data renders with the offline/saved-data notice.
+- [ ] A write action (payment/QR) shows a clear network error, not a crash.
+- [ ] Turn network back on → refresh succeeds; notice disappears.
+
+**Notes:**
+
+```text
+
+```
+
+---
+
+## 9. Visual parity with the web app
+
+Compare against the screenshots in `C:\Users\HP\OneDrive\Pictures\Screenshots\imssca`.
+
+- [ ] Background is dark navy `#111827`, not white/green.
+- [ ] Cards are `#1F2937` with `#374151` borders.
+- [ ] Primary buttons use `#2E9B63`; accents use `#F45D05`.
+- [ ] Login shows the real logo, “Log In”, “School ID”, “Password”, and “Sign Up”.
+- [ ] Dashboard header shows the logo + IMSCCA wordmark.
+- [ ] Dashboard stat cards match the web colors/labels.
+- [ ] Light mode is readable (no dark-on-dark text) on every visited screen.
+- [ ] No placeholder “I” logo remains anywhere.
+
+**Notes:**
+
+```text
+
+```
+
+---
+
+## 10. Parse-error diagnosis
+
+Complete only if the APK fails to install.
+
+| Check | Value |
+| --- | --- |
+| Download source | browser / USB / file manager |
+| Downloaded bytes | |
+| Expected bytes | 56,244,023 |
+| Android version | |
+| Phone ABI (`adb shell getprop ro.product.cpu.abi`) | |
+| `adb install -r` output | |
+| Error text shown by Android | |
+
+Interpretation:
+
+- **File smaller than expected** → truncated download; re-download or copy over USB.
+- **`INSTALL_FAILED_OLDER_SDK`** or Android < 7.0 → this Expo/RN build cannot run; do not spend time rebuilding the same stack.
+- **`INSTALL_FAILED_INVALID_APK` / parse error with a full-size file** → capture `adb install` output and compare the APK hash; try the USB install path.
+- **`INSTALL_FAILED_UPDATE_INCOMPATIBLE`** → an old build signed with a different key is installed; uninstall the old IMSCCA app once, then install v1.1.0.
+
+---
+
+## 11. Video evidence checklist
+
+- [ ] 5–10 minutes, clear audio, phone screen visible.
+- [ ] Shows the app icon and launch.
+- [ ] Shows login as member and as admin (roles).
+- [ ] Shows at least five core features.
+- [ ] Shows QR check-in end to end.
+- [ ] Shows camera receipt upload.
+- [ ] Shows local notification.
+- [ ] Shows offline cache.
+- [ ] Shows dark/light theme toggle.
+- [ ] Explains the architecture (React Native → PHP/MySQL) and that it is a real APK, not a PWA.
+
+---
+
+## 12. Result summary
+
+| Area | Status | Evidence/notes |
+| --- | --- | --- |
+| Install | ⬜ | |
+| Auth/roles | ⬜ | |
+| Theme | ⬜ | |
+| Member flows | ⬜ | |
+| Receipt upload | ⬜ | |
+| Officer/adviser flows | ⬜ | |
+| QR check-in | ⬜ | |
+| Notifications | ⬜ | |
+| Offline | ⬜ | |
+| Visual parity | ⬜ | |
+
+**Overall:** _not run on a physical device yet._

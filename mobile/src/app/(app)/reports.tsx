@@ -15,11 +15,13 @@ import {
   StatCard,
 } from '@/components/ui';
 import { formatDate, fullName, money, num } from '@/lib/format';
-import { colors, radius, spacing } from '@/lib/theme';
+import { type Palette, radius, spacing, useTheme, useThemedStyles } from '@/lib/theme';
 import type { AttendanceRecord, Member, Metrics, Requirement, Transaction } from '@/lib/types';
 import { useApiQuery } from '@/lib/useApi';
 
 export default function ReportsScreen() {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const metrics = useApiQuery<Metrics>('admin-metrics', '/get_admin_metrics.php');
   const transactions = useApiQuery<Transaction[]>('transactions', '/get_transaction.php');
   const attendance = useApiQuery<AttendanceRecord[]>('attendance', '/get_attendance_records.php');
@@ -90,12 +92,12 @@ export default function ReportsScreen() {
       <AppHeader title="Reports" subtitle="Operational summary for the club" back onBack={() => router.back()} />
 
       <View style={styles.stats}>
-        <StatCard label="Members" value={metrics.data?.total_members ?? members.data?.length ?? 0} icon="people" />
-        <StatCard label="Transactions" value={tx.length} icon="receipt" tone="info" />
+        <StatCard label="Members" value={metrics.data?.total_members ?? members.data?.length ?? 0} icon="people" tone="blue" />
+        <StatCard label="Transactions" value={tx.length} icon="receipt" tone="green" />
       </View>
       <View style={styles.stats}>
-        <StatCard label="Unpaid" value={totals.unpaid + totals.partial} icon="alert-circle" tone="accent" />
-        <StatCard label="Attendance" value={`${attendanceStats.rate}%`} icon="checkmark-done-circle" />
+        <StatCard label="Unpaid" value={totals.unpaid + totals.partial} icon="alert-circle" tone="red" />
+        <StatCard label="Attendance" value={`${attendanceStats.rate}%`} icon="checkmark-done-circle" tone="purple" />
       </View>
 
       <SectionTitle title="Collections" />
@@ -164,6 +166,7 @@ export default function ReportsScreen() {
 }
 
 function Breakdown({ label, count, total, color }: { label: string; count: number; total: number; color: string }) {
+  const styles = useThemedStyles(makeStyles);
   const pct = total > 0 ? Math.round((count / total) * 100) : 0;
   return (
     <View style={styles.breakdown}>
@@ -176,26 +179,27 @@ function Breakdown({ label, count, total, color }: { label: string; count: numbe
   );
 }
 
-const styles = StyleSheet.create({
-  flex: { flex: 1 },
-  stats: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.sm },
-  card: { padding: spacing.lg, gap: spacing.sm },
-  rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.md },
-  label: { fontSize: 12, color: colors.muted, fontWeight: '600' },
-  value: { fontSize: 13, color: colors.text, fontWeight: '800' },
-  valueGreen: { fontSize: 16, color: colors.primaryDark, fontWeight: '900' },
-  valueAccent: { fontSize: 16, color: colors.accent, fontWeight: '900' },
-  smallLabel: { fontSize: 9.5, color: colors.muted, fontWeight: '800', letterSpacing: 0.8 },
-  rateRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  rateText: { fontSize: 12, fontWeight: '800', color: colors.primaryDark },
-  breakdown: { marginTop: 2 },
-  breakLabel: { fontSize: 11, color: colors.textSoft, fontWeight: '700' },
-  breakValue: { fontSize: 10.5, color: colors.muted, fontWeight: '600' },
-  txRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.md, marginBottom: spacing.sm },
-  txName: { fontSize: 12, fontWeight: '700', color: colors.text },
-  txMeta: { fontSize: 10, color: colors.muted, marginTop: 1 },
-  txAmount: { fontSize: 12.5, fontWeight: '800', color: colors.accent },
-  muted: { fontSize: 11.5, color: colors.muted },
-  footerCard: { flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start', padding: spacing.md, marginTop: spacing.lg },
-  footerText: { flex: 1, fontSize: 10, color: colors.muted, lineHeight: 15 },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    flex: { flex: 1 },
+    stats: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.sm },
+    card: { padding: spacing.lg, gap: spacing.sm },
+    rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.md },
+    label: { fontSize: 12, color: colors.muted, fontWeight: '600' },
+    value: { fontSize: 13, color: colors.text, fontWeight: '800' },
+    valueGreen: { fontSize: 16, color: colors.primaryMid, fontWeight: '900' },
+    valueAccent: { fontSize: 16, color: colors.accent, fontWeight: '900' },
+    smallLabel: { fontSize: 9.5, color: colors.muted, fontWeight: '800', letterSpacing: 0.8 },
+    rateRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+    rateText: { fontSize: 12, fontWeight: '800', color: colors.primaryMid },
+    breakdown: { marginTop: 2 },
+    breakLabel: { fontSize: 11, color: colors.textSoft, fontWeight: '700' },
+    breakValue: { fontSize: 10.5, color: colors.muted, fontWeight: '600' },
+    txRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.md, marginBottom: spacing.sm },
+    txName: { fontSize: 12, fontWeight: '700', color: colors.text },
+    txMeta: { fontSize: 10, color: colors.muted, marginTop: 1 },
+    txAmount: { fontSize: 12.5, fontWeight: '800', color: colors.accent },
+    muted: { fontSize: 11.5, color: colors.muted },
+    footerCard: { flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start', padding: spacing.md, marginTop: spacing.lg },
+    footerText: { flex: 1, fontSize: 10, color: colors.muted, lineHeight: 15 },
+  });

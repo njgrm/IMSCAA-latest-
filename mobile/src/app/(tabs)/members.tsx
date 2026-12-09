@@ -15,7 +15,7 @@ import {
   Segmented,
 } from '@/components/ui';
 import { fullName } from '@/lib/format';
-import { colors, spacing } from '@/lib/theme';
+import { type Palette, spacing, useThemedStyles } from '@/lib/theme';
 import type { Member } from '@/lib/types';
 import { useApiQuery } from '@/lib/useApi';
 
@@ -24,6 +24,7 @@ type Filter = 'all' | 'members' | 'officers';
 export default function MembersScreen() {
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
+  const styles = useThemedStyles(makeStyles);
   const members = useApiQuery<Member[]>('members', '/get_user.php');
 
   const list = members.data ?? [];
@@ -96,7 +97,8 @@ export default function MembersScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  flex: { flex: 1 },
-  hint: { fontSize: 10.5, color: colors.muted, lineHeight: 16, marginTop: spacing.lg },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    flex: { flex: 1 },
+    hint: { fontSize: 10.5, color: colors.muted, lineHeight: 16, marginTop: spacing.lg },
+  });

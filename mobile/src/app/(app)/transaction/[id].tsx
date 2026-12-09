@@ -19,7 +19,7 @@ import {
 } from '@/components/ui';
 import { apiPost, resolveAsset } from '@/lib/api';
 import { formatDate, formatDateTime, fullName, money, num } from '@/lib/format';
-import { colors, radius, spacing } from '@/lib/theme';
+import { type Palette, radius, spacing, useTheme, useThemedStyles } from '@/lib/theme';
 import { useToast } from '@/lib/toast';
 import type { Member, PaymentProof, Requirement, Transaction, TransactionPayment } from '@/lib/types';
 import { useApiQuery } from '@/lib/useApi';
@@ -37,6 +37,8 @@ export default function TransactionScreen() {
   const isNew = params.id === 'new';
   const id = isNew ? 0 : Number(params.id);
   const toast = useToast();
+  const { colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
 
   const transactions = useApiQuery<Transaction[]>('transactions', '/get_transaction.php');
   const members = useApiQuery<Member[]>('members', '/get_user.php');
@@ -227,7 +229,7 @@ export default function TransactionScreen() {
             <Pressable key={item.requirement_id} onPress={() => setSelectedFee(item.requirement_id)} style={({ pressed }) => [pressed && { opacity: 0.8 }]}>
               <Card style={[styles.feeOption, active && styles.feeOptionActive]}>
                 <View style={[styles.radio, active && styles.radioActive]}>
-                  {active ? <Ionicons name="checkmark" size={13} color={colors.white} /> : null}
+                  {active ? <Ionicons name="checkmark" size={13} color="#FFFFFF" /> : null}
                 </View>
                 <View style={styles.flex}>
                   <Text style={styles.feeTitle}>{item.title}</Text>
@@ -256,7 +258,7 @@ export default function TransactionScreen() {
                 <Pressable key={member.user_id} onPress={() => toggleMember(member.user_id)}>
                   <Card style={[styles.memberRow, checked && styles.memberRowActive]}>
                     <View style={[styles.checkbox, checked && styles.checkboxActive]}>
-                      {checked ? <Ionicons name="checkmark" size={13} color={colors.white} /> : null}
+                      {checked ? <Ionicons name="checkmark" size={13} color="#FFFFFF" /> : null}
                     </View>
                     <View style={styles.flex}>
                       <Text style={styles.memberName}>{fullName(member)}</Text>
@@ -410,53 +412,54 @@ export default function TransactionScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  flex: { flex: 1 },
-  feeOption: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md, marginBottom: spacing.sm },
-  feeOptionActive: { borderColor: colors.primary, backgroundColor: '#F4FBF6' },
-  radio: { width: 24, height: 24, borderRadius: 12, borderWidth: 1.5, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
-  radioActive: { backgroundColor: colors.primary, borderColor: colors.primary },
-  feeTitle: { fontSize: 13, fontWeight: '800', color: colors.text },
-  feeMeta: { fontSize: 10.5, color: colors.muted, marginTop: 2 },
-  memberRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md, marginBottom: spacing.sm },
-  memberRowActive: { borderColor: colors.primary, backgroundColor: '#F4FBF6' },
-  checkbox: { width: 24, height: 24, borderRadius: 7, borderWidth: 1.5, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
-  checkboxActive: { backgroundColor: colors.primary, borderColor: colors.primary },
-  memberName: { fontSize: 12.5, fontWeight: '700', color: colors.text },
-  memberMeta: { fontSize: 10, color: colors.muted, marginTop: 1 },
-  summary: { padding: spacing.lg, marginTop: spacing.sm, marginBottom: spacing.md, gap: spacing.sm },
-  summaryRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.md },
-  summaryLabel: { fontSize: 11.5, color: colors.muted, fontWeight: '600' },
-  summaryValue: { fontSize: 12.5, color: colors.text, fontWeight: '700', flex: 1, textAlign: 'right' },
-  summaryTotalLabel: { fontSize: 13, color: colors.text, fontWeight: '800' },
-  summaryTotal: { fontSize: 20, color: colors.primaryDark, fontWeight: '900' },
-  hero: { padding: spacing.lg, gap: 2 },
-  heroLabel: { fontSize: 10, fontWeight: '800', color: colors.muted, letterSpacing: 1 },
-  heroValue: { fontSize: 32, fontWeight: '900', color: colors.text, letterSpacing: -1 },
-  heroSub: { fontSize: 12, color: colors.muted, fontWeight: '600' },
-  heroFooter: { flexDirection: 'row', justifyContent: 'space-between', marginTop: spacing.sm },
-  heroFootText: { fontSize: 10.5, color: colors.muted },
-  notice: { flexDirection: 'row', gap: spacing.sm, alignItems: 'center', padding: spacing.md, marginTop: spacing.sm, backgroundColor: colors.warningSoft, borderColor: '#FDE68A' },
-  noticeText: { flex: 1, fontSize: 11, color: colors.warning, fontWeight: '600', lineHeight: 16 },
-  form: { padding: spacing.lg },
-  fieldLabel: { fontSize: 12, fontWeight: '700', color: colors.textSoft, marginBottom: 6 },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginBottom: spacing.md },
-  chip: { paddingHorizontal: spacing.md, height: 36, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.input, justifyContent: 'center' },
-  chipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
-  chipText: { fontSize: 11.5, fontWeight: '700', color: colors.textSoft },
-  chipTextActive: { color: colors.white },
-  proof: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md, padding: spacing.md, marginBottom: spacing.sm },
-  thumb: { width: 58, height: 58, borderRadius: radius.sm, backgroundColor: colors.input },
-  proofName: { fontSize: 12.5, fontWeight: '700', color: colors.text },
-  proofMeta: { fontSize: 10, color: colors.muted, marginTop: 1 },
-  proofActions: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: spacing.sm, flexWrap: 'wrap' },
-  miniBtn: { paddingHorizontal: spacing.sm, paddingVertical: 4, borderRadius: radius.sm, backgroundColor: colors.primarySoft },
-  miniDanger: { backgroundColor: colors.dangerSoft },
-  miniText: { fontSize: 10.5, fontWeight: '800', color: colors.primaryDark },
-  muted: { fontSize: 11.5, color: colors.muted },
-  payment: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.md, marginBottom: spacing.sm },
-  paymentAmount: { fontSize: 15, fontWeight: '800', color: colors.primaryDark },
-  paymentMeta: { fontSize: 10.5, color: colors.muted, marginTop: 1 },
-  danger: { padding: spacing.lg, borderColor: '#F6D5D1' },
-  dangerText: { fontSize: 11, color: colors.muted, lineHeight: 16 },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    flex: { flex: 1 },
+    feeOption: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md, marginBottom: spacing.sm },
+    feeOptionActive: { borderColor: colors.primaryMid, backgroundColor: colors.primarySoft },
+    radio: { width: 24, height: 24, borderRadius: 12, borderWidth: 1.5, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
+    radioActive: { backgroundColor: colors.primary, borderColor: colors.primary },
+    feeTitle: { fontSize: 13, fontWeight: '800', color: colors.text },
+    feeMeta: { fontSize: 10.5, color: colors.muted, marginTop: 2 },
+    memberRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md, marginBottom: spacing.sm },
+    memberRowActive: { borderColor: colors.primaryMid, backgroundColor: colors.primarySoft },
+    checkbox: { width: 24, height: 24, borderRadius: 7, borderWidth: 1.5, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
+    checkboxActive: { backgroundColor: colors.primary, borderColor: colors.primary },
+    memberName: { fontSize: 12.5, fontWeight: '700', color: colors.text },
+    memberMeta: { fontSize: 10, color: colors.muted, marginTop: 1 },
+    summary: { padding: spacing.lg, marginTop: spacing.sm, marginBottom: spacing.md, gap: spacing.sm },
+    summaryRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.md },
+    summaryLabel: { fontSize: 11.5, color: colors.muted, fontWeight: '600' },
+    summaryValue: { fontSize: 12.5, color: colors.text, fontWeight: '700', flex: 1, textAlign: 'right' },
+    summaryTotalLabel: { fontSize: 13, color: colors.text, fontWeight: '800' },
+    summaryTotal: { fontSize: 20, color: colors.primaryMid, fontWeight: '900' },
+    hero: { padding: spacing.lg, gap: 2 },
+    heroLabel: { fontSize: 10, fontWeight: '800', color: colors.muted, letterSpacing: 1 },
+    heroValue: { fontSize: 32, fontWeight: '900', color: colors.text, letterSpacing: -1 },
+    heroSub: { fontSize: 12, color: colors.muted, fontWeight: '600' },
+    heroFooter: { flexDirection: 'row', justifyContent: 'space-between', marginTop: spacing.sm },
+    heroFootText: { fontSize: 10.5, color: colors.muted },
+    notice: { flexDirection: 'row', gap: spacing.sm, alignItems: 'center', padding: spacing.md, marginTop: spacing.sm, backgroundColor: colors.warningSoft, borderColor: colors.warning },
+    noticeText: { flex: 1, fontSize: 11, color: colors.warning, fontWeight: '600', lineHeight: 16 },
+    form: { padding: spacing.lg },
+    fieldLabel: { fontSize: 12, fontWeight: '700', color: colors.textSoft, marginBottom: 6 },
+    chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginBottom: spacing.md },
+    chip: { paddingHorizontal: spacing.md, height: 36, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.input, justifyContent: 'center' },
+    chipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
+    chipText: { fontSize: 11.5, fontWeight: '700', color: colors.textSoft },
+    chipTextActive: { color: '#FFFFFF' },
+    proof: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md, padding: spacing.md, marginBottom: spacing.sm },
+    thumb: { width: 58, height: 58, borderRadius: radius.sm, backgroundColor: colors.input },
+    proofName: { fontSize: 12.5, fontWeight: '700', color: colors.text },
+    proofMeta: { fontSize: 10, color: colors.muted, marginTop: 1 },
+    proofActions: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: spacing.sm, flexWrap: 'wrap' },
+    miniBtn: { paddingHorizontal: spacing.sm, paddingVertical: 4, borderRadius: radius.sm, backgroundColor: colors.primarySoft },
+    miniDanger: { backgroundColor: colors.dangerSoft },
+    miniText: { fontSize: 10.5, fontWeight: '800', color: colors.primaryMid },
+    muted: { fontSize: 11.5, color: colors.muted },
+    payment: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.md, marginBottom: spacing.sm },
+    paymentAmount: { fontSize: 15, fontWeight: '800', color: colors.primaryMid },
+    paymentMeta: { fontSize: 10.5, color: colors.muted, marginTop: 1 },
+    danger: { padding: spacing.lg, borderColor: colors.danger },
+    dangerText: { fontSize: 11, color: colors.muted, lineHeight: 16 },
+  });

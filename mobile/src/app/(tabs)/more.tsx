@@ -5,12 +5,14 @@ import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { AppHeader, Avatar, Badge, Card, Divider, Screen, SectionTitle } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { fullName, titleCase } from '@/lib/format';
-import { colors, radius, spacing } from '@/lib/theme';
+import { type Palette, radius, spacing, useTheme, useThemedStyles } from '@/lib/theme';
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
 export default function MoreScreen() {
   const { user, role, signOut } = useAuth();
+  const { colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
 
   const confirmLogout = () => {
     Alert.alert('Sign out', 'Are you sure you want to sign out of IMSCCA?', [
@@ -78,6 +80,8 @@ function Tool({
   onPress: () => void;
   tone: 'primary' | 'accent' | 'info';
 }) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const palette = {
     primary: { bg: colors.primarySoft, fg: colors.primaryDark },
     accent: { bg: colors.accentSoft, fg: colors.accent },
@@ -107,6 +111,8 @@ function Menu({
   onPress: () => void;
   last?: boolean;
 }) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [styles.menu, !last && styles.menuBorder, pressed && { opacity: 0.7 }]}>
       <View style={styles.menuIcon}>
@@ -121,38 +127,39 @@ function Menu({
   );
 }
 
-const styles = StyleSheet.create({
-  flex: { flex: 1 },
-  profile: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.lg },
-  name: { fontSize: 16, fontWeight: '800', color: colors.text },
-  meta: { fontSize: 11, color: colors.muted, marginTop: 2 },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  tool: {
-    width: '48.5%',
-    backgroundColor: colors.card,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: '#EBF1ED',
-    padding: spacing.md,
-    gap: 3,
-  },
-  toolIcon: { width: 40, height: 40, borderRadius: 13, alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
-  toolLabel: { fontSize: 13, fontWeight: '800', color: colors.text },
-  toolHint: { fontSize: 10, color: colors.muted },
-  menu: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md },
-  menuBorder: { borderBottomWidth: 1, borderBottomColor: colors.border },
-  menuIcon: { width: 40, height: 40, borderRadius: 13, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
-  menuLabel: { fontSize: 13.5, fontWeight: '700', color: colors.text },
-  menuHint: { fontSize: 10.5, color: colors.muted, marginTop: 1 },
-  logout: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.sm,
-    height: 50,
-    borderRadius: radius.md,
-    backgroundColor: colors.dangerSoft,
-  },
-  logoutText: { color: colors.danger, fontWeight: '800', fontSize: 14 },
-  footer: { textAlign: 'center', fontSize: 10, color: colors.muted, marginTop: spacing.lg },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    flex: { flex: 1 },
+    profile: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.lg },
+    name: { fontSize: 16, fontWeight: '800', color: colors.text },
+    meta: { fontSize: 11, color: colors.muted, marginTop: 2 },
+    grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+    tool: {
+      width: '48.5%',
+      backgroundColor: colors.card,
+      borderRadius: radius.md,
+      borderWidth: 1,
+      borderColor: colors.border,
+      padding: spacing.md,
+      gap: 3,
+    },
+    toolIcon: { width: 40, height: 40, borderRadius: 13, alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
+    toolLabel: { fontSize: 13, fontWeight: '800', color: colors.text },
+    toolHint: { fontSize: 10, color: colors.muted },
+    menu: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md },
+    menuBorder: { borderBottomWidth: 1, borderBottomColor: colors.border },
+    menuIcon: { width: 40, height: 40, borderRadius: 13, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
+    menuLabel: { fontSize: 13.5, fontWeight: '700', color: colors.text },
+    menuHint: { fontSize: 10.5, color: colors.muted, marginTop: 1 },
+    logout: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: spacing.sm,
+      height: 50,
+      borderRadius: radius.md,
+      backgroundColor: colors.dangerSoft,
+    },
+    logoutText: { color: colors.danger, fontWeight: '800', fontSize: 14 },
+    footer: { textAlign: 'center', fontSize: 10, color: colors.muted, marginTop: spacing.lg },
+  });

@@ -16,7 +16,7 @@ import {
   Segmented,
 } from '@/components/ui';
 import { formatDate, money, num, relativeFromNow } from '@/lib/format';
-import { colors, radius, spacing } from '@/lib/theme';
+import { type Palette, radius, spacing, useTheme, useThemedStyles } from '@/lib/theme';
 import type { Requirement, Transaction } from '@/lib/types';
 import { useApiQuery } from '@/lib/useApi';
 
@@ -24,6 +24,8 @@ type Filter = 'all' | 'unpaid' | 'paid';
 
 export default function FeesScreen() {
   const [filter, setFilter] = useState<Filter>('all');
+  const { colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const requirements = useApiQuery<Requirement[]>('requirements', '/get_requirement.php', { type: 'fee' });
   const transactions = useApiQuery<Transaction[]>('transactions', '/get_transaction.php', { type: 'fee' });
 
@@ -138,25 +140,26 @@ export default function FeesScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  flex: { flex: 1 },
-  hero: { borderRadius: radius.xl, padding: spacing.lg, marginBottom: spacing.md },
-  heroLabel: { fontSize: 10, fontWeight: '800', color: '#9FD5B5', letterSpacing: 1 },
-  heroValue: { fontSize: 30, fontWeight: '900', color: colors.white, letterSpacing: -1, marginTop: 3 },
-  heroRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: 5 },
-  heroMeta: { fontSize: 11, color: '#C9EAD7', fontWeight: '600' },
-  heroDot: { width: 3, height: 3, borderRadius: 2, backgroundColor: '#7FBF9A' },
-  heroProgress: { marginTop: spacing.md },
-  feeCard: { marginBottom: spacing.md, padding: spacing.md, gap: spacing.sm },
-  feeTop: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  feeIcon: { width: 40, height: 40, borderRadius: 13, backgroundColor: colors.input, alignItems: 'center', justifyContent: 'center' },
-  feeTitle: { fontSize: 14, fontWeight: '800', color: colors.text },
-  feeDue: { fontSize: 10.5, color: colors.muted, marginTop: 2 },
-  feeAmounts: { flexDirection: 'row', alignItems: 'baseline' },
-  feeBalance: { fontSize: 20, fontWeight: '900', color: colors.text, letterSpacing: -0.5 },
-  feeOf: { fontSize: 11.5, color: colors.muted, fontWeight: '600' },
-  feeFooter: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  feePaid: { fontSize: 10.5, color: colors.muted },
-  feeCta: { flexDirection: 'row', alignItems: 'center', gap: 2 },
-  feeCtaText: { fontSize: 11.5, fontWeight: '800', color: colors.primary },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    flex: { flex: 1 },
+    hero: { borderRadius: radius.xl, padding: spacing.lg, marginBottom: spacing.md },
+    heroLabel: { fontSize: 10, fontWeight: '800', color: '#9FD5B5', letterSpacing: 1 },
+    heroValue: { fontSize: 30, fontWeight: '900', color: '#FFFFFF', letterSpacing: -1, marginTop: 3 },
+    heroRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: 5 },
+    heroMeta: { fontSize: 11, color: '#C9EAD7', fontWeight: '600' },
+    heroDot: { width: 3, height: 3, borderRadius: 2, backgroundColor: '#7FBF9A' },
+    heroProgress: { marginTop: spacing.md },
+    feeCard: { marginBottom: spacing.md, padding: spacing.md, gap: spacing.sm },
+    feeTop: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+    feeIcon: { width: 40, height: 40, borderRadius: 13, backgroundColor: colors.cardAlt, alignItems: 'center', justifyContent: 'center' },
+    feeTitle: { fontSize: 14, fontWeight: '800', color: colors.text },
+    feeDue: { fontSize: 10.5, color: colors.muted, marginTop: 2 },
+    feeAmounts: { flexDirection: 'row', alignItems: 'baseline' },
+    feeBalance: { fontSize: 20, fontWeight: '900', color: colors.text, letterSpacing: -0.5 },
+    feeOf: { fontSize: 11.5, color: colors.muted, fontWeight: '600' },
+    feeFooter: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+    feePaid: { fontSize: 10.5, color: colors.muted },
+    feeCta: { flexDirection: 'row', alignItems: 'center', gap: 2 },
+    feeCtaText: { fontSize: 11.5, fontWeight: '800', color: colors.primaryMid },
+  });

@@ -17,7 +17,7 @@ import {
 import { apiDelete, apiPost } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { fullName, titleCase } from '@/lib/format';
-import { colors, radius, spacing } from '@/lib/theme';
+import { type Palette, radius, spacing, useTheme, useThemedStyles } from '@/lib/theme';
 import { useToast } from '@/lib/toast';
 import type { Member } from '@/lib/types';
 import { useApiQuery } from '@/lib/useApi';
@@ -29,6 +29,8 @@ export default function MemberDetailScreen() {
   const id = Number(params.id);
   const { role: actorRole } = useAuth();
   const toast = useToast();
+  const { colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const members = useApiQuery<Member[]>('members', '/get_user.php');
   const member = useMemo(() => (members.data ?? []).find((item) => item.user_id === id), [members.data, id]);
 
@@ -223,22 +225,23 @@ export default function MemberDetailScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  flex: { flex: 1 },
-  twoCol: { flexDirection: 'row', gap: spacing.sm },
-  identity: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.lg, marginBottom: spacing.md },
-  name: { fontSize: 17, fontWeight: '900', color: colors.text },
-  meta: { fontSize: 11, color: colors.muted, marginTop: 2 },
-  muted: { fontSize: 12, color: colors.muted },
-  notice: { flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start', padding: spacing.md, marginBottom: spacing.md },
-  noticeText: { flex: 1, fontSize: 11, color: colors.warning, lineHeight: 16, fontWeight: '600' },
-  fieldLabel: { fontSize: 12, fontWeight: '700', color: colors.textSoft, marginBottom: 6 },
-  roleRow: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.md },
-  roleChip: { flex: 1, height: 40, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.input },
-  roleChipActive: { backgroundColor: colors.primarySoft, borderColor: colors.primary },
-  roleText: { fontSize: 12, fontWeight: '700', color: colors.muted },
-  roleTextActive: { color: colors.primaryDark },
-  danger: { padding: spacing.lg, borderColor: '#F6D5D1' },
-  dangerTitle: { fontSize: 13, fontWeight: '800', color: colors.danger },
-  dangerText: { fontSize: 11, color: colors.muted, lineHeight: 16, marginTop: 3 },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    flex: { flex: 1 },
+    twoCol: { flexDirection: 'row', gap: spacing.sm },
+    identity: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.lg, marginBottom: spacing.md },
+    name: { fontSize: 17, fontWeight: '900', color: colors.text },
+    meta: { fontSize: 11, color: colors.muted, marginTop: 2 },
+    muted: { fontSize: 12, color: colors.muted },
+    notice: { flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start', padding: spacing.md, marginBottom: spacing.md },
+    noticeText: { flex: 1, fontSize: 11, color: colors.warning, lineHeight: 16, fontWeight: '600' },
+    fieldLabel: { fontSize: 12, fontWeight: '700', color: colors.textSoft, marginBottom: 6 },
+    roleRow: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.md },
+    roleChip: { flex: 1, height: 40, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.input },
+    roleChipActive: { backgroundColor: colors.primarySoft, borderColor: colors.primaryMid },
+    roleText: { fontSize: 12, fontWeight: '700', color: colors.muted },
+    roleTextActive: { color: colors.primaryMid },
+    danger: { padding: spacing.lg, borderColor: colors.danger },
+    dangerTitle: { fontSize: 13, fontWeight: '800', color: colors.danger },
+    dangerText: { fontSize: 11, color: colors.muted, lineHeight: 16, marginTop: 3 },
+  });

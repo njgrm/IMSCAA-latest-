@@ -12,7 +12,7 @@ import {
   Segmented,
   StatCard,
 } from '@/components/ui';
-import { colors, spacing } from '@/lib/theme';
+import { type Palette, spacing, useThemedStyles } from '@/lib/theme';
 import type { AttendanceRecord } from '@/lib/types';
 import { useApiQuery } from '@/lib/useApi';
 
@@ -21,6 +21,7 @@ type Filter = 'all' | 'present' | 'late' | 'absent';
 export default function AttendanceRecordsScreen() {
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
+  const styles = useThemedStyles(makeStyles);
   const attendance = useApiQuery<AttendanceRecord[]>('attendance', '/get_attendance_records.php');
 
   const records = attendance.data ?? [];
@@ -85,7 +86,8 @@ export default function AttendanceRecordsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  stats: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.md },
-  hint: { fontSize: 10.5, color: colors.muted, lineHeight: 16, marginTop: spacing.lg },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    stats: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.md },
+    hint: { fontSize: 10.5, color: colors.muted, lineHeight: 16, marginTop: spacing.lg },
+  });

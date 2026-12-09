@@ -21,7 +21,7 @@ import {
 import { apiPost, resolveAsset } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { formatDate, formatDateTime, money, num, relativeFromNow } from '@/lib/format';
-import { colors, radius, spacing } from '@/lib/theme';
+import { type Palette, radius, spacing, useTheme, useThemedStyles } from '@/lib/theme';
 import { useToast } from '@/lib/toast';
 import type { PaymentProof, Requirement, Transaction, TransactionPayment } from '@/lib/types';
 import { useApiQuery } from '@/lib/useApi';
@@ -37,6 +37,8 @@ export default function FeeDetailScreen() {
   const id = Number(params.id);
   const { isAdmin, user } = useAuth();
   const toast = useToast();
+  const { colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
 
   const requirements = useApiQuery<Requirement[]>('requirements', '/get_requirement.php', { type: 'fee' });
   const transactions = useApiQuery<Transaction[]>('transactions', '/get_transaction.php', { type: 'fee' });
@@ -180,7 +182,7 @@ export default function FeeDetailScreen() {
               <View style={styles.previewWrap}>
                 <Image source={{ uri: image.uri }} style={styles.preview} resizeMode="cover" />
                 <Pressable onPress={() => setImage(null)} style={styles.remove}>
-                  <Ionicons name="close" size={16} color={colors.white} />
+                  <Ionicons name="close" size={16} color="#FFFFFF" />
                 </Pressable>
               </View>
             ) : null}
@@ -242,53 +244,54 @@ export default function FeeDetailScreen() {
       <Modal visible={!!preview} transparent animationType="fade" onRequestClose={() => setPreview(null)}>
         <Pressable style={styles.modal} onPress={() => setPreview(null)}>
           {preview ? <Image source={{ uri: preview }} style={styles.modalImage} resizeMode="contain" /> : null}
-          <View style={styles.modalClose}><Ionicons name="close" size={22} color={colors.white} /></View>
+          <View style={styles.modalClose}><Ionicons name="close" size={22} color="#FFFFFF" /></View>
         </Pressable>
       </Modal>
     </Screen>
   );
 }
 
-const styles = StyleSheet.create({
-  flex: { flex: 1 },
-  hero: { padding: spacing.lg, gap: 2 },
-  heroLabel: { fontSize: 10, fontWeight: '800', color: colors.muted, letterSpacing: 1 },
-  heroValue: { fontSize: 34, fontWeight: '900', color: colors.text, letterSpacing: -1.2 },
-  heroSub: { fontSize: 12, color: colors.muted, fontWeight: '600' },
-  progress: { marginTop: spacing.md },
-  heroFooter: { flexDirection: 'row', justifyContent: 'space-between', marginTop: spacing.sm },
-  heroFootText: { fontSize: 10.5, color: colors.muted },
-  heroFootRel: { fontSize: 10.5, color: colors.primary, fontWeight: '800' },
-  section: { marginTop: spacing.md, padding: spacing.lg },
-  description: { fontSize: 13, color: colors.textSoft, lineHeight: 20 },
-  notice: { flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start', padding: spacing.md, marginTop: spacing.md },
-  noticeText: { flex: 1, fontSize: 11, color: colors.warning, lineHeight: 16, fontWeight: '600' },
-  helpText: { fontSize: 11.5, color: colors.muted, lineHeight: 17, marginBottom: spacing.md },
-  pickRow: { flexDirection: 'row', gap: spacing.sm },
-  previewWrap: { marginBottom: spacing.md },
-  preview: { width: '100%', height: 170, borderRadius: radius.md, backgroundColor: colors.input },
-  remove: {
-    position: 'absolute',
-    top: 8,
-    right: 8,
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: 'rgba(0,0,0,0.65)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  proof: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md, marginBottom: spacing.sm },
-  thumb: { width: 54, height: 54, borderRadius: radius.sm, backgroundColor: colors.input },
-  proofTitle: { fontSize: 12.5, fontWeight: '700', color: colors.text },
-  proofMeta: { fontSize: 10, color: colors.muted, marginTop: 2 },
-  proofNote: { fontSize: 10, color: colors.textSoft, marginTop: 1, fontStyle: 'italic' },
-  muted: { fontSize: 12, color: colors.muted },
-  payment: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.md, marginBottom: spacing.sm },
-  paymentAmount: { fontSize: 15, fontWeight: '800', color: colors.primaryDark },
-  paymentMeta: { fontSize: 10.5, color: colors.muted, marginTop: 1 },
-  footer: { fontSize: 10, color: colors.muted, textAlign: 'center', marginTop: spacing.lg },
-  modal: { flex: 1, backgroundColor: 'rgba(0,0,0,0.92)', alignItems: 'center', justifyContent: 'center' },
-  modalImage: { width: '100%', height: '80%' },
-  modalClose: { position: 'absolute', top: 48, right: 20, width: 38, height: 38, borderRadius: 19, backgroundColor: 'rgba(255,255,255,0.18)', alignItems: 'center', justifyContent: 'center' },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    flex: { flex: 1 },
+    hero: { padding: spacing.lg, gap: 2 },
+    heroLabel: { fontSize: 10, fontWeight: '800', color: colors.muted, letterSpacing: 1 },
+    heroValue: { fontSize: 34, fontWeight: '900', color: colors.text, letterSpacing: -1.2 },
+    heroSub: { fontSize: 12, color: colors.muted, fontWeight: '600' },
+    progress: { marginTop: spacing.md },
+    heroFooter: { flexDirection: 'row', justifyContent: 'space-between', marginTop: spacing.sm },
+    heroFootText: { fontSize: 10.5, color: colors.muted },
+    heroFootRel: { fontSize: 10.5, color: colors.primaryMid, fontWeight: '800' },
+    section: { marginTop: spacing.md, padding: spacing.lg },
+    description: { fontSize: 13, color: colors.textSoft, lineHeight: 20 },
+    notice: { flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start', padding: spacing.md, marginTop: spacing.md },
+    noticeText: { flex: 1, fontSize: 11, color: colors.warning, lineHeight: 16, fontWeight: '600' },
+    helpText: { fontSize: 11.5, color: colors.muted, lineHeight: 17, marginBottom: spacing.md },
+    pickRow: { flexDirection: 'row', gap: spacing.sm },
+    previewWrap: { marginBottom: spacing.md },
+    preview: { width: '100%', height: 170, borderRadius: radius.md, backgroundColor: colors.input },
+    remove: {
+      position: 'absolute',
+      top: 8,
+      right: 8,
+      width: 28,
+      height: 28,
+      borderRadius: 14,
+      backgroundColor: 'rgba(0,0,0,0.65)',
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    proof: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md, marginBottom: spacing.sm },
+    thumb: { width: 54, height: 54, borderRadius: radius.sm, backgroundColor: colors.input },
+    proofTitle: { fontSize: 12.5, fontWeight: '700', color: colors.text },
+    proofMeta: { fontSize: 10, color: colors.muted, marginTop: 2 },
+    proofNote: { fontSize: 10, color: colors.textSoft, marginTop: 1, fontStyle: 'italic' },
+    muted: { fontSize: 12, color: colors.muted },
+    payment: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.md, marginBottom: spacing.sm },
+    paymentAmount: { fontSize: 15, fontWeight: '800', color: colors.primaryMid },
+    paymentMeta: { fontSize: 10.5, color: colors.muted, marginTop: 1 },
+    footer: { fontSize: 10, color: colors.muted, textAlign: 'center', marginTop: spacing.lg },
+    modal: { flex: 1, backgroundColor: 'rgba(0,0,0,0.92)', alignItems: 'center', justifyContent: 'center' },
+    modalImage: { width: '100%', height: '80%' },
+    modalClose: { position: 'absolute', top: 48, right: 20, width: 38, height: 38, borderRadius: 19, backgroundColor: 'rgba(255,255,255,0.18)', alignItems: 'center', justifyContent: 'center' },
+  });

@@ -18,7 +18,7 @@ import {
 import { apiPost } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { formatDateTime, titleCase } from '@/lib/format';
-import { colors, radius, spacing } from '@/lib/theme';
+import { type Palette, radius, spacing, useTheme, useThemedStyles } from '@/lib/theme';
 import { useToast } from '@/lib/toast';
 import type { ApprovalRequest } from '@/lib/types';
 import { useApiQuery } from '@/lib/useApi';
@@ -28,6 +28,8 @@ type Filter = 'pending' | 'history';
 export default function ApprovalsScreen() {
   const { role, user } = useAuth();
   const toast = useToast();
+  const { colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const [filter, setFilter] = useState<Filter>('pending');
   const requests = useApiQuery<ApprovalRequest[]>('approvals', '/get_deletion_requests.php');
 
@@ -160,17 +162,18 @@ export default function ApprovalsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  flex: { flex: 1 },
-  card: { padding: spacing.md, marginBottom: spacing.sm },
-  top: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  icon: { width: 40, height: 40, borderRadius: 13, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
-  title: { fontSize: 13, fontWeight: '800', color: colors.text },
-  meta: { fontSize: 10, color: colors.muted, marginTop: 2 },
-  chips: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.sm },
-  reason: { fontSize: 11.5, color: colors.textSoft, fontStyle: 'italic', marginTop: spacing.sm },
-  decision: { fontSize: 10.5, color: colors.muted, marginTop: spacing.sm },
-  actions: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.md },
-  help: { padding: spacing.md },
-  helpText: { fontSize: 11, color: colors.muted, lineHeight: 16 },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    flex: { flex: 1 },
+    card: { padding: spacing.md, marginBottom: spacing.sm },
+    top: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+    icon: { width: 40, height: 40, borderRadius: 13, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
+    title: { fontSize: 13, fontWeight: '800', color: colors.text },
+    meta: { fontSize: 10, color: colors.muted, marginTop: 2 },
+    chips: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.sm },
+    reason: { fontSize: 11.5, color: colors.textSoft, fontStyle: 'italic', marginTop: spacing.sm },
+    decision: { fontSize: 10.5, color: colors.muted, marginTop: spacing.sm },
+    actions: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.md },
+    help: { padding: spacing.md },
+    helpText: { fontSize: 11, color: colors.muted, lineHeight: 16 },
+  });

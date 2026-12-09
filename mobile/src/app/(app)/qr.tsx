@@ -16,7 +16,7 @@ import {
 } from '@/components/ui';
 import { apiPost } from '@/lib/api';
 import { formatDateTime, formatTime, titleCase } from '@/lib/format';
-import { colors, radius, spacing } from '@/lib/theme';
+import { type Palette, radius, spacing, useTheme, useThemedStyles } from '@/lib/theme';
 import { useToast } from '@/lib/toast';
 import type { AttendanceRecord, TimeSlot } from '@/lib/types';
 
@@ -59,6 +59,8 @@ const STATUSES = ['present', 'late', 'excused', 'absent'];
 
 export default function QrScannerScreen() {
   const toast = useToast();
+  const { colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const [permission, requestPermission] = useCameraPermissions();
   const [focused, setFocused] = useState(false);
   const [torch, setTorch] = useState(false);
@@ -301,55 +303,56 @@ export default function QrScannerScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  flex: { flex: 1 },
-  center: { paddingVertical: spacing.xxl, alignItems: 'center' },
-  permission: { alignItems: 'center', padding: spacing.xl },
-  permIcon: { width: 62, height: 62, borderRadius: 22, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.md },
-  permTitle: { fontSize: 16, fontWeight: '800', color: colors.text },
-  permText: { fontSize: 12, color: colors.muted, textAlign: 'center', lineHeight: 18, marginTop: 5 },
-  cameraWrap: { height: 360, borderRadius: radius.xl, overflow: 'hidden', backgroundColor: '#000' },
-  frame: {
-    position: 'absolute',
-    top: 60,
-    left: '18%',
-    right: '18%',
-    bottom: 60,
-    borderWidth: 2,
-    borderColor: colors.primaryMid,
-    borderRadius: radius.lg,
-  },
-  cameraTop: { position: 'absolute', top: 12, left: 12, right: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  cameraBadge: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(0,0,0,0.55)', paddingHorizontal: spacing.md, paddingVertical: 7, borderRadius: radius.pill },
-  cameraBadgeText: { color: colors.white, fontSize: 11, fontWeight: '700' },
-  liveDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.primaryMid },
-  torch: { width: 38, height: 38, borderRadius: 19, backgroundColor: 'rgba(0,0,0,0.55)', alignItems: 'center', justifyContent: 'center' },
-  memberCard: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.lg },
-  memberName: { fontSize: 16, fontWeight: '900', color: colors.text },
-  memberMeta: { fontSize: 11, color: colors.muted, marginTop: 2 },
-  existing: { flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start', padding: spacing.md, marginTop: spacing.sm, backgroundColor: colors.warningSoft, borderColor: '#FDE68A' },
-  existingText: { flex: 1, fontSize: 10.5, color: colors.warning, lineHeight: 16, fontWeight: '600' },
-  notice: { flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start', padding: spacing.md },
-  noticeText: { flex: 1, fontSize: 11, color: colors.warning, lineHeight: 17, fontWeight: '600' },
-  eventCard: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md, marginBottom: spacing.sm },
-  eventActive: { borderColor: colors.primary, backgroundColor: '#F4FBF6' },
-  radio: { width: 24, height: 24, borderRadius: 12, borderWidth: 1.5, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
-  radioActive: { backgroundColor: colors.primary, borderColor: colors.primary },
-  eventTitle: { fontSize: 13, fontWeight: '800', color: colors.text },
-  eventMeta: { fontSize: 10, color: colors.muted, marginTop: 2 },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginBottom: spacing.sm },
-  chip: { paddingHorizontal: spacing.md, height: 36, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.input, justifyContent: 'center' },
-  chipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
-  chipText: { fontSize: 11, fontWeight: '700', color: colors.textSoft },
-  chipTextActive: { color: colors.white },
-  result: { alignItems: 'center', padding: spacing.xl },
-  successIcon: { width: 62, height: 62, borderRadius: 31, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.md },
-  resultTitle: { fontSize: 19, fontWeight: '900', color: colors.text },
-  resultSub: { fontSize: 13, color: colors.primaryDark, fontWeight: '700', marginTop: 3 },
-  resultMeta: { fontSize: 11, color: colors.muted, marginTop: 2 },
-  warnings: { alignSelf: 'stretch', backgroundColor: colors.warningSoft, borderRadius: radius.sm, padding: spacing.md, marginTop: spacing.md },
-  warningText: { fontSize: 10.5, color: colors.warning, lineHeight: 16, fontWeight: '600' },
-  tip: { flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start', padding: spacing.md, marginTop: spacing.md },
-  tipText: { flex: 1, fontSize: 10.5, color: colors.muted, lineHeight: 16 },
-  updated: { fontSize: 10, color: colors.muted, textAlign: 'center', marginTop: spacing.md },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    flex: { flex: 1 },
+    center: { paddingVertical: spacing.xxl, alignItems: 'center' },
+    permission: { alignItems: 'center', padding: spacing.xl },
+    permIcon: { width: 62, height: 62, borderRadius: 22, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.md },
+    permTitle: { fontSize: 16, fontWeight: '800', color: colors.text },
+    permText: { fontSize: 12, color: colors.muted, textAlign: 'center', lineHeight: 18, marginTop: 5 },
+    cameraWrap: { height: 360, borderRadius: radius.xl, overflow: 'hidden', backgroundColor: '#000' },
+    frame: {
+      position: 'absolute',
+      top: 60,
+      left: '18%',
+      right: '18%',
+      bottom: 60,
+      borderWidth: 2,
+      borderColor: colors.primaryMid,
+      borderRadius: radius.lg,
+    },
+    cameraTop: { position: 'absolute', top: 12, left: 12, right: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+    cameraBadge: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(0,0,0,0.55)', paddingHorizontal: spacing.md, paddingVertical: 7, borderRadius: radius.pill },
+    cameraBadgeText: { color: '#FFFFFF', fontSize: 11, fontWeight: '700' },
+    liveDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.primaryMid },
+    torch: { width: 38, height: 38, borderRadius: 19, backgroundColor: 'rgba(0,0,0,0.55)', alignItems: 'center', justifyContent: 'center' },
+    memberCard: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.lg },
+    memberName: { fontSize: 16, fontWeight: '900', color: colors.text },
+    memberMeta: { fontSize: 11, color: colors.muted, marginTop: 2 },
+    existing: { flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start', padding: spacing.md, marginTop: spacing.sm, backgroundColor: colors.warningSoft, borderColor: colors.warning },
+    existingText: { flex: 1, fontSize: 10.5, color: colors.warning, lineHeight: 16, fontWeight: '600' },
+    notice: { flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start', padding: spacing.md },
+    noticeText: { flex: 1, fontSize: 11, color: colors.warning, lineHeight: 17, fontWeight: '600' },
+    eventCard: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md, marginBottom: spacing.sm },
+    eventActive: { borderColor: colors.primaryMid, backgroundColor: colors.primarySoft },
+    radio: { width: 24, height: 24, borderRadius: 12, borderWidth: 1.5, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
+    radioActive: { backgroundColor: colors.primary, borderColor: colors.primary },
+    eventTitle: { fontSize: 13, fontWeight: '800', color: colors.text },
+    eventMeta: { fontSize: 10, color: colors.muted, marginTop: 2 },
+    chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginBottom: spacing.sm },
+    chip: { paddingHorizontal: spacing.md, height: 36, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.input, justifyContent: 'center' },
+    chipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
+    chipText: { fontSize: 11, fontWeight: '700', color: colors.textSoft },
+    chipTextActive: { color: '#FFFFFF' },
+    result: { alignItems: 'center', padding: spacing.xl },
+    successIcon: { width: 62, height: 62, borderRadius: 31, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.md },
+    resultTitle: { fontSize: 19, fontWeight: '900', color: colors.text },
+    resultSub: { fontSize: 13, color: colors.primaryMid, fontWeight: '700', marginTop: 3 },
+    resultMeta: { fontSize: 11, color: colors.muted, marginTop: 2 },
+    warnings: { alignSelf: 'stretch', backgroundColor: colors.warningSoft, borderRadius: radius.sm, padding: spacing.md, marginTop: spacing.md },
+    warningText: { fontSize: 10.5, color: colors.warning, lineHeight: 16, fontWeight: '600' },
+    tip: { flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start', padding: spacing.md, marginTop: spacing.md },
+    tipText: { flex: 1, fontSize: 10.5, color: colors.muted, lineHeight: 16 },
+    updated: { fontSize: 10, color: colors.muted, textAlign: 'center', marginTop: spacing.md },
+  });

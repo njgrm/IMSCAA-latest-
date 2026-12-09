@@ -108,12 +108,15 @@ if (!(Test-Path $built)) { throw 'Gradle finished but app-release.apk was not fo
 
 $dist = Join-Path $mobile 'dist'
 New-Item -ItemType Directory -Force -Path $dist | Out-Null
-$final = Join-Path $dist 'IMSCCA-mobile-v1.0.0.apk'
+$appConfig = Get-Content -Path (Join-Path $mobile 'app.json') -Raw | ConvertFrom-Json
+$version = $appConfig.expo.version
+$apkName = "IMSCCA-mobile-v$version.apk"
+$final = Join-Path $dist $apkName
 Copy-Item -Path $built -Destination $final -Force
 $repoDist = Join-Path (Split-Path $PSScriptRoot -Parent) 'mobile\dist'
 New-Item -ItemType Directory -Force -Path $repoDist | Out-Null
-Copy-Item -Path $built -Destination (Join-Path $repoDist 'IMSCCA-mobile-v1.0.0.apk') -Force
-$rootApk = Join-Path (Split-Path $PSScriptRoot -Parent) 'IMSCCA-mobile-v1.0.0.apk'
+Copy-Item -Path $built -Destination (Join-Path $repoDist $apkName) -Force
+$rootApk = Join-Path (Split-Path $PSScriptRoot -Parent) $apkName
 Copy-Item -Path $built -Destination $rootApk -Force
 
 $sizeMb = [math]::Round((Get-Item $final).Length / 1MB, 1)

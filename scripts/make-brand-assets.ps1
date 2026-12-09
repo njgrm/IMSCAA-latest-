@@ -1,108 +1,107 @@
 param(
-  [string]$OutDir = (Join-Path $PSScriptRoot '..\mobile\assets')
+  [string]$OutDir = (Join-Path $PSScriptRoot '..\mobile\assets'),
+  [string]$BrandDir = (Join-Path $PSScriptRoot '..\src\assets')
 )
 
+# Generates the Android icon/splash set from the real IMSCCA logo (not a monogram).
+# Usage: powershell -ExecutionPolicy Bypass -File scripts\make-brand-assets.ps1
+$ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
 
 $OutDir = [System.IO.Path]::GetFullPath($OutDir)
-$primary = [System.Drawing.ColorTranslator]::FromHtml('#0E3A23')
-$primaryMid = [System.Drawing.ColorTranslator]::FromHtml('#238354')
-$accent = [System.Drawing.ColorTranslator]::FromHtml('#F45D05')
-$white = [System.Drawing.Color]::White
+$BrandDir = [System.IO.Path]::GetFullPath($BrandDir)
+$lightLogo = Join-Path $BrandDir 'logo.png'
+$darkLogo = Join-Path $BrandDir 'logo_dark.png'
+if (!(Test-Path $lightLogo)) { throw "Logo not found: $lightLogo" }
+if (!(Test-Path $darkLogo)) { throw "Dark logo not found: $darkLogo" }
 
-function New-Canvas([int]$size, [bool]$transparent) {
-  $bmp = New-Object System.Drawing.Bitmap($size, $size)
+function Get-ContentBounds([System.Drawing.Bitmap]$bmp) {
+  $minX = $bmp.Width; $minY = $bmp.Height; $maxX = -1; $maxY = -1
+  for ($y = 0; $y -lt $bmp.Height; $y++) {
+    for ($x = 0; $x -lt $bmp.Width; $x++) {
+      if ($bmp.GetPixel($x, $y).A -gt 12) {
+        if ($x -lt $minX) { $minX = $x }
+        if ($x -gt $maxX) { $maxX = $x }
+        if ($y -lt $minY) { $minY = $y }
+        if ($y -gt $maxY) { $maxY = $y }
+      }
+    }
+  }
+  return @{ X = $minX; Y = $minY; W = ($maxX - $minX + 1); H = ($maxY - $minY + 1) }
+}
+
+function New-Canvas([int]$size, [System.Drawing.Color]$bg) {
+  $bmp = New-Object System.Drawing.Bitmap($size, $size, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
   $g = [System.Drawing.Graphics]::FromImage($bmp)
-  $g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
-  $g.TextRenderingHint = [System.Drawing.Text.TextRenderingHint]::AntiAliasGridFit
-  if ($transparent) {
-    $g.Clear([System.Drawing.Color]::Transparent)
-  } else {
-    $g.Clear($primary)
+  $g.Clear($bg)
+  $g.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+  $g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::HighQuality
+  $g.PixelOffsetMode = [System.Drawing.Drawing2D.PixelOffsetMode]::HighQuality
+  return @{ Bitmap = $bmp; Graphics = $g }
+}
+
+function Draw-Logo([string]$srcPath, [string]$fileName, [int]$size, [System.Drawing.Color]$bg, [double]$fraction) {
+  $src = [System.Drawing.Bitmap]::FromFile($srcPath)
+  try {
+    $b = Get-ContentBounds $src
+    $canvas = New-Canvas $size $bg
+    try {
+      $box = [int]($size * $fraction)
+      $scale = [Math]::Min($box / $b.W, $box / $b.H)
+      $w = [int]($b.W * $scale); $h = [int]($b.H * $scale)
+      $dest = New-Object System.Drawing.Rectangle([int](($size - $w) / 2), [int](($size - $h) / 2), $w, $h)
+      $srcRect = New-Object System.Drawing.Rectangle($b.X, $b.Y, $b.W, $b.H)
+      $canvas.Graphics.DrawImage($src, $dest, $srcRect, [System.Drawing.GraphicsUnit]::Pixel)
+      $canvas.Bitmap.Save((Join-Path $OutDir $fileName), [System.Drawing.Imaging.ImageFormat]::Png)
+      Write-Output "WROTE $fileName"
+    } finally {
+      $canvas.Graphics.Dispose(); $canvas.Bitmap.Dispose()
+    }
+  } finally {
+    $src.Dispose()
   }
-  return @($bmp, $g)
 }
 
-function Draw-Monogram($g, [int]$size, [bool]$withWordmark, [bool]$whiteOnDark) {
-  $fg = if ($whiteOnDark) { $white } else { $primary }
-  $disc = if ($whiteOnDark) { $primaryMid } else { $white }
-  $pad = if ($withWordmark) { [int]($size * 0.17) } else { [int]($size * 0.24) }
-  $discSize = $size - ($pad * 2)
-  $brush = New-Object System.Drawing.SolidBrush($disc)
-  $g.FillEllipse($brush, $pad, $pad + [int]($size * 0.02), $discSize, $discSize)
-
-  $fontSize = [int]($discSize * 0.52)
-  $font = New-Object System.Drawing.Font('Segoe UI', $fontSize, [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Pixel)
-  $textBrush = New-Object System.Drawing.SolidBrush($fg)
-  $fmt = New-Object System.Drawing.StringFormat
-  $fmt.Alignment = [System.Drawing.StringAlignment]::Center
-  $fmt.LineAlignment = [System.Drawing.StringAlignment]::Center
-  $rect = New-Object System.Drawing.RectangleF(0, ($pad + [int]($size * 0.02)), $size, $discSize)
-  $g.DrawString('I', $font, $textBrush, $rect, $fmt)
-
-  $dotSize = [int]($size * 0.035)
-  $dotBrush = New-Object System.Drawing.SolidBrush($accent)
-  $g.FillEllipse($dotBrush, [int]($size * 0.655), [int]($size * 0.58), $dotSize, $dotSize)
-
-  if ($withWordmark) {
-    $wordSize = [int]($size * 0.085)
-    $wordFont = New-Object System.Drawing.Font('Segoe UI', $wordSize, [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Pixel)
-    $wordRect = New-Object System.Drawing.RectangleF(0, [int]($size * 0.78), $size, $wordSize * 1.4)
-    $g.DrawString('IMSCCA', $wordFont, $textBrush, $wordRect, $fmt)
-    $wordFont.Dispose()
+function Draw-Monochrome([string]$srcPath, [string]$fileName, [int]$size, [double]$fraction) {
+  $src = [System.Drawing.Bitmap]::FromFile($srcPath)
+  try {
+    $b = Get-ContentBounds $src
+    $box = [int]($size * $fraction)
+    $scale = [Math]::Min($box / $b.W, $box / $b.H)
+    $w = [int]($b.W * $scale); $h = [int]($b.H * $scale)
+    $out = New-Object System.Drawing.Bitmap($size, $size, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
+    $x0 = [int](($size - $w) / 2); $y0 = [int](($size - $h) / 2)
+    for ($y = 0; $y -lt $h; $y++) {
+      for ($x = 0; $x -lt $w; $x++) {
+        $sx = [int]($b.X + $x / $scale); $sy = [int]($b.Y + $y / $scale)
+        if ($sx -ge 0 -and $sy -ge 0 -and $sx -lt $src.Width -and $sy -lt $src.Height) {
+          if ($src.GetPixel($sx, $sy).A -gt 24) {
+            $out.SetPixel($x0 + $x, $y0 + $y, [System.Drawing.Color]::White)
+          }
+        }
+      }
+    }
+    $out.Save((Join-Path $OutDir $fileName), [System.Drawing.Imaging.ImageFormat]::Png)
+    $out.Dispose()
+    Write-Output "WROTE $fileName"
+  } finally {
+    $src.Dispose()
   }
-
-  $font.Dispose(); $brush.Dispose(); $textBrush.Dispose(); $dotBrush.Dispose(); $fmt.Dispose()
 }
 
-function Save-Png($bmp, [string]$name) {
-  $path = Join-Path $OutDir $name
-  $bmp.Save($path, [System.Drawing.Imaging.ImageFormat]::Png)
-  Write-Output "WROTE $path"
-}
+$white = [System.Drawing.Color]::FromArgb(255, 255, 255, 255)
+$clear = [System.Drawing.Color]::FromArgb(0, 0, 0, 0)
 
-# Main app icon: dark green field, green disc, white monogram + wordmark.
-$icon = New-Canvas 1024 $false
-Draw-Monogram $icon[1] 1024 $true $true
-Save-Png $icon[0] 'icon.png'
-$icon[1].Dispose(); $icon[0].Dispose()
+New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
 
-# Android adaptive background: solid brand green.
-$bg = New-Canvas 1024 $false
-Save-Png $bg[0] 'android-icon-background.png'
-$bg[1].Dispose(); $bg[0].Dispose()
+Draw-Logo $lightLogo 'icon.png' 1024 $white 0.88
+Draw-Logo $lightLogo 'splash-icon.png' 512 $clear 0.90
+Draw-Logo $darkLogo 'splash-icon-dark.png' 512 $clear 0.90
+Draw-Logo $lightLogo 'android-icon-foreground.png' 512 $clear 0.62
+Draw-Logo $lightLogo 'android-icon-background.png' 512 $white 1.0
+Draw-Monochrome $lightLogo 'android-icon-monochrome.png' 512 0.62
+Draw-Logo $lightLogo 'favicon.png' 64 $white 0.90
 
-# Android adaptive foreground: transparent with a centred white monogram.
-$fg = New-Canvas 1024 $true
-Draw-Monogram $fg[1] 1024 $false $true
-Save-Png $fg[0] 'android-icon-foreground.png'
-$fg[1].Dispose(); $fg[0].Dispose()
-
-# Monochrome notification/adaptive icon: white shapes on transparent.
-$mono = New-Canvas 1024 $true
-$g = $mono[1]
-$brush = New-Object System.Drawing.SolidBrush($white)
-$g.FillEllipse($brush, 250, 250, 524, 524)
-$font = New-Object System.Drawing.Font('Segoe UI', 300, [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Pixel)
-$textBrush = New-Object System.Drawing.SolidBrush($primary)
-$fmt = New-Object System.Drawing.StringFormat
-$fmt.Alignment = [System.Drawing.StringAlignment]::Center
-$fmt.LineAlignment = [System.Drawing.StringAlignment]::Center
-$rect = New-Object System.Drawing.RectangleF(0, 250, 1024, 524)
-$g.DrawString('I', $font, $textBrush, $rect, $fmt)
-$mono[1].Dispose(); Save-Png $mono[0] 'android-icon-monochrome.png'; $mono[0].Dispose()
-
-# Splash: transparent logo used by expo-splash-screen on the dark green field.
-$splash = New-Canvas 512 $true
-Draw-Monogram $splash[1] 512 $false $true
-Save-Png $splash[0] 'splash-icon.png'
-$splash[1].Dispose(); $splash[0].Dispose()
-
-# Browser favicon.
-$fav = New-Canvas 64 $false
-Draw-Monogram $fav[1] 64 $false $true
-Save-Png $fav[0] 'favicon.png'
-$fav[1].Dispose(); $fav[0].Dispose()
-
-$g.Dispose(); $brush.Dispose(); $font.Dispose(); $textBrush.Dispose(); $fmt.Dispose()
-Write-Output 'Brand assets generated.'
+Write-Output ''
+Write-Output 'Brand assets regenerated from src\assets\logo.png and logo_dark.png.'
+Write-Output 'Rebuild the APK with expo prebuild --clean so Android picks up the new icons.'

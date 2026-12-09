@@ -12,17 +12,20 @@ import {
   Input,
   Screen,
   SectionTitle,
+  Segmented,
 } from '@/components/ui';
 import { DEFAULT_API_URL, getApiBase, pingServer, setApiBase } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { cancelAllReminders, scheduledReminderCount, sendTestNotification } from '@/lib/notifications';
 import { clearCache } from '@/lib/storage';
-import { colors, radius, spacing } from '@/lib/theme';
+import { type Palette, radius, spacing, useTheme, useThemedStyles } from '@/lib/theme';
 import { useToast } from '@/lib/toast';
 
 export default function SettingsScreen() {
   const toast = useToast();
   const { signOut, user } = useAuth();
+  const { colors, mode, setMode } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const [url, setUrl] = useState(getApiBase());
   const [testing, setTesting] = useState(false);
   const [testResult, setTestResult] = useState<string | null>(null);
@@ -82,7 +85,21 @@ export default function SettingsScreen() {
 
   return (
     <Screen>
-      <AppHeader title="Settings" subtitle="Connection, notifications, and storage" back onBack={() => router.back()} />
+      <AppHeader title="Settings" subtitle="Appearance, connection, notifications" back onBack={() => router.back()} />
+
+      <SectionTitle title="Appearance" />
+      <Card style={styles.card}>
+        <Text style={styles.help}>Use the same light and dark themes as the web app. The sun/moon button in the header switches instantly.</Text>
+        <Segmented
+          value={mode}
+          onChange={setMode}
+          options={[
+            { label: 'Dark', value: 'dark' },
+            { label: 'Light', value: 'light' },
+            { label: 'System', value: 'system' },
+          ]}
+        />
+      </Card>
 
       <SectionTitle title="Backend connection" />
       <Card style={styles.card}>
@@ -160,6 +177,8 @@ function SettingRow({
   hint: string;
   onPress: () => void;
 }) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [styles.setting, pressed && { opacity: 0.7 }]}>
       <View style={styles.settingIcon}><Ionicons name={icon} size={17} color={colors.primaryDark} /></View>
@@ -172,22 +191,23 @@ function SettingRow({
   );
 }
 
-const styles = StyleSheet.create({
-  flex: { flex: 1 },
-  card: { padding: spacing.lg },
-  help: { fontSize: 11, color: colors.muted, lineHeight: 16, marginBottom: spacing.md },
-  rowActions: { flexDirection: 'row', gap: spacing.sm },
-  testResult: { fontSize: 11, fontWeight: '700', marginTop: spacing.sm },
-  ok: { color: colors.primary },
-  bad: { color: colors.danger },
-  link: { fontSize: 10.5, color: colors.muted, textDecorationLine: 'underline' },
-  rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: spacing.sm },
-  label: { fontSize: 12, color: colors.muted, fontWeight: '600' },
-  value: { fontSize: 13, color: colors.text, fontWeight: '800' },
-  setting: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.sm },
-  settingIcon: { width: 38, height: 38, borderRadius: 12, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
-  settingLabel: { fontSize: 12.5, fontWeight: '700', color: colors.text },
-  settingHint: { fontSize: 10, color: colors.muted, marginTop: 1 },
-  aboutTitle: { fontSize: 13, fontWeight: '800', color: colors.text },
-  about: { fontSize: 10.5, color: colors.muted, marginTop: 2 },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    flex: { flex: 1 },
+    card: { padding: spacing.lg },
+    help: { fontSize: 11, color: colors.muted, lineHeight: 16, marginBottom: spacing.md },
+    rowActions: { flexDirection: 'row', gap: spacing.sm },
+    testResult: { fontSize: 11, fontWeight: '700', marginTop: spacing.sm },
+    ok: { color: colors.primaryMid },
+    bad: { color: colors.danger },
+    link: { fontSize: 10.5, color: colors.muted, textDecorationLine: 'underline' },
+    rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: spacing.sm },
+    label: { fontSize: 12, color: colors.muted, fontWeight: '600' },
+    value: { fontSize: 13, color: colors.text, fontWeight: '800' },
+    setting: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.sm },
+    settingIcon: { width: 38, height: 38, borderRadius: 12, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
+    settingLabel: { fontSize: 12.5, fontWeight: '700', color: colors.text },
+    settingHint: { fontSize: 10, color: colors.muted, marginTop: 1 },
+    aboutTitle: { fontSize: 13, fontWeight: '800', color: colors.text },
+    about: { fontSize: 10.5, color: colors.muted, marginTop: 2 },
+  });

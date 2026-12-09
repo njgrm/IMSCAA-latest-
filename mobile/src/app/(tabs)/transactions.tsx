@@ -14,7 +14,7 @@ import {
   Segmented,
 } from '@/components/ui';
 import { fullName, num } from '@/lib/format';
-import { colors, spacing } from '@/lib/theme';
+import { type Palette, spacing, useThemedStyles } from '@/lib/theme';
 import type { Member, Requirement, Transaction } from '@/lib/types';
 import { useApiQuery } from '@/lib/useApi';
 
@@ -23,6 +23,7 @@ type Filter = 'all' | 'unpaid' | 'partial' | 'paid';
 export default function TransactionsScreen() {
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
+  const styles = useThemedStyles(makeStyles);
   const transactions = useApiQuery<Transaction[]>('transactions', '/get_transaction.php');
   const members = useApiQuery<Member[]>('members', '/get_user.php');
   const requirements = useApiQuery<Requirement[]>('requirements', '/get_requirement.php');
@@ -110,7 +111,8 @@ export default function TransactionsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  flex: { flex: 1 },
-  hint: { fontSize: 10.5, color: colors.muted, lineHeight: 16, marginTop: spacing.lg },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    flex: { flex: 1 },
+    hint: { fontSize: 10.5, color: colors.muted, lineHeight: 16, marginTop: spacing.lg },
+  });

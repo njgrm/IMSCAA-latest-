@@ -7,7 +7,7 @@ import { AppHeader, Button, Card, ErrorView, LoadingView, Screen } from '@/compo
 import { apiPost } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { formatDateTime, fullName } from '@/lib/format';
-import { colors, radius, spacing } from '@/lib/theme';
+import { type Palette, radius, spacing, useTheme, useThemedStyles } from '@/lib/theme';
 import { useToast } from '@/lib/toast';
 import type { QrInfo } from '@/lib/types';
 import { useApiQuery } from '@/lib/useApi';
@@ -16,6 +16,8 @@ export default function MyQrScreen() {
   const params = useLocalSearchParams<{ user_id?: string }>();
   const { user, isAdmin } = useAuth();
   const toast = useToast();
+  const { colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const targetId = Number(params.user_id) || user?.user_id;
   const viewingOther = !!targetId && targetId !== user?.user_id;
 
@@ -88,8 +90,8 @@ export default function MyQrScreen() {
             <QRCode
               value={qr.data.qr_code_data}
               size={216}
-              color={colors.primaryDeep}
-              backgroundColor={colors.white}
+              color="#072112"
+              backgroundColor="#FFFFFF"
               ecl="M"
             />
           ) : null}
@@ -135,6 +137,7 @@ export default function MyQrScreen() {
 }
 
 function Instruction({ n, text }: { n: number; text: string }) {
+  const styles = useThemedStyles(makeStyles);
   return (
     <View style={styles.instruction}>
       <View style={styles.step}><Text style={styles.stepText}>{n}</Text></View>
@@ -143,27 +146,28 @@ function Instruction({ n, text }: { n: number; text: string }) {
   );
 }
 
-const styles = StyleSheet.create({
-  flex: { flex: 1 },
-  qrCard: { alignItems: 'center', paddingVertical: spacing.xl, paddingHorizontal: spacing.lg },
-  qrInner: { padding: spacing.md, backgroundColor: colors.white, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border },
-  name: { fontSize: 19, fontWeight: '900', color: colors.text, marginTop: spacing.md },
-  school: { fontSize: 12, color: colors.muted, marginTop: 2 },
-  live: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: spacing.sm },
-  dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.primary },
-  liveText: { fontSize: 10.5, color: colors.primary, fontWeight: '800' },
-  generated: { fontSize: 10, color: colors.muted, marginTop: spacing.sm },
-  instructions: { marginTop: spacing.md, padding: spacing.lg },
-  instrTitle: { fontSize: 14, fontWeight: '800', color: colors.text, marginBottom: spacing.sm },
-  instruction: { flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start', marginTop: spacing.sm },
-  step: { width: 22, height: 22, borderRadius: 11, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
-  stepText: { fontSize: 11, fontWeight: '800', color: colors.primaryDark },
-  instrText: { flex: 1, fontSize: 11.5, color: colors.textSoft, lineHeight: 18 },
-  actions: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.md },
-  raw: { marginTop: spacing.md, padding: spacing.md },
-  rawLabel: { fontSize: 9.5, fontWeight: '800', color: colors.muted, letterSpacing: 0.8 },
-  rawValue: { fontSize: 11, color: colors.textSoft, marginTop: 4, fontFamily: 'monospace' },
-  warning: { flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start', marginTop: spacing.lg },
-  warningText: { flex: 1, fontSize: 10.5, color: colors.warning, lineHeight: 16 },
-  adminHint: { fontSize: 10, color: colors.muted, textAlign: 'center', marginTop: spacing.md },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    flex: { flex: 1 },
+    qrCard: { alignItems: 'center', paddingVertical: spacing.xl, paddingHorizontal: spacing.lg },
+    qrInner: { padding: spacing.md, backgroundColor: '#FFFFFF', borderRadius: radius.md, borderWidth: 1, borderColor: colors.border },
+    name: { fontSize: 19, fontWeight: '900', color: colors.text, marginTop: spacing.md },
+    school: { fontSize: 12, color: colors.muted, marginTop: 2 },
+    live: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: spacing.sm },
+    dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.primaryMid },
+    liveText: { fontSize: 10.5, color: colors.primaryMid, fontWeight: '800' },
+    generated: { fontSize: 10, color: colors.muted, marginTop: spacing.sm },
+    instructions: { marginTop: spacing.md, padding: spacing.lg },
+    instrTitle: { fontSize: 14, fontWeight: '800', color: colors.text, marginBottom: spacing.sm },
+    instruction: { flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start', marginTop: spacing.sm },
+    step: { width: 22, height: 22, borderRadius: 11, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
+    stepText: { fontSize: 11, fontWeight: '800', color: colors.primaryMid },
+    instrText: { flex: 1, fontSize: 11.5, color: colors.textSoft, lineHeight: 18 },
+    actions: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.md },
+    raw: { marginTop: spacing.md, padding: spacing.md },
+    rawLabel: { fontSize: 9.5, fontWeight: '800', color: colors.muted, letterSpacing: 0.8 },
+    rawValue: { fontSize: 11, color: colors.textSoft, marginTop: 4, fontFamily: 'monospace' },
+    warning: { flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start', marginTop: spacing.lg },
+    warningText: { flex: 1, fontSize: 10.5, color: colors.warning, lineHeight: 16 },
+    adminHint: { fontSize: 10, color: colors.muted, textAlign: 'center', marginTop: spacing.md },
+  });

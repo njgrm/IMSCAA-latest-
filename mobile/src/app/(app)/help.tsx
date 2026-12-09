@@ -4,9 +4,11 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { AppHeader, Card, Screen, SectionTitle } from '@/components/ui';
 import { getApiBase } from '@/lib/api';
-import { colors, spacing } from '@/lib/theme';
+import { type Palette, spacing, useTheme, useThemedStyles } from '@/lib/theme';
 
 export default function HelpScreen() {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   return (
     <Screen>
       <AppHeader title="Help & about" subtitle="How the mobile app fits the web system" back onBack={() => router.back()} />
@@ -60,6 +62,8 @@ export default function HelpScreen() {
 }
 
 function Feature({ icon, title, text }: { icon: keyof typeof Ionicons.glyphMap; title: string; text: string }) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   return (
     <View style={styles.feature}>
       <View style={styles.icon}><Ionicons name={icon} size={18} color={colors.primary} /></View>
@@ -71,17 +75,18 @@ function Feature({ icon, title, text }: { icon: keyof typeof Ionicons.glyphMap; 
   );
 }
 
-const styles = StyleSheet.create({
-  flex: { flex: 1 },
-  card: { padding: spacing.lg, marginBottom: spacing.md },
-  title: { fontSize: 15, fontWeight: '800', color: colors.text, marginBottom: 5 },
-  text: { fontSize: 12, color: colors.textSoft, lineHeight: 19 },
-  feature: { flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start', marginBottom: spacing.md },
-  icon: { width: 34, height: 34, borderRadius: 11, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
-  featureTitle: { fontSize: 12.5, fontWeight: '800', color: colors.text },
-  featureText: { fontSize: 11, color: colors.muted, lineHeight: 16, marginTop: 2 },
-  meta: { padding: spacing.md, gap: 3 },
-  metaText: { fontSize: 10.5, color: colors.muted },
-  demo: { flexDirection: 'row', gap: 6, alignItems: 'flex-start', marginTop: spacing.sm },
-  demoText: { flex: 1, fontSize: 10.5, color: colors.muted, lineHeight: 16 },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    flex: { flex: 1 },
+    card: { padding: spacing.lg, marginBottom: spacing.md },
+    title: { fontSize: 15, fontWeight: '800', color: colors.text, marginBottom: 5 },
+    text: { fontSize: 12, color: colors.textSoft, lineHeight: 19 },
+    feature: { flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start', marginBottom: spacing.md },
+    icon: { width: 34, height: 34, borderRadius: 11, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
+    featureTitle: { fontSize: 12.5, fontWeight: '800', color: colors.text },
+    featureText: { fontSize: 11, color: colors.muted, lineHeight: 16, marginTop: 2 },
+    meta: { padding: spacing.md, gap: 3 },
+    metaText: { fontSize: 10.5, color: colors.muted },
+    demo: { flexDirection: 'row', gap: 6, alignItems: 'flex-start', marginTop: spacing.sm },
+    demoText: { flex: 1, fontSize: 10.5, color: colors.muted, lineHeight: 16 },
+  });

@@ -4,7 +4,7 @@ import React from 'react';
 import { ColorValue, Platform } from 'react-native';
 import { SplashView } from '../_layout';
 import { useAuth } from '@/lib/auth';
-import { colors } from '@/lib/theme';
+import { useTheme } from '@/lib/theme';
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
@@ -16,6 +16,7 @@ function tabIcon(active: IconName, inactive: IconName) {
 
 export default function TabsLayout() {
   const { user, isAdmin, loading } = useAuth();
+  const { colors, isDark } = useTheme();
 
   if (loading) return <SplashView />;
   if (!user) return <Redirect href="/(auth)/login" />;
@@ -24,10 +25,10 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: '#8A9A90',
+        tabBarActiveTintColor: colors.primaryMid,
+        tabBarInactiveTintColor: colors.muted,
         tabBarStyle: {
-          backgroundColor: colors.card,
+          backgroundColor: colors.tabBar,
           borderTopColor: colors.border,
           borderTopWidth: 1,
           height: Platform.OS === 'ios' ? 86 : 64,
@@ -35,6 +36,7 @@ export default function TabsLayout() {
           paddingBottom: Platform.OS === 'ios' ? 22 : 8,
         },
         tabBarLabelStyle: { fontSize: 10, fontWeight: '700' },
+        tabBarItemStyle: { borderRadius: 10 },
         sceneStyle: { backgroundColor: colors.bg },
       }}
     >

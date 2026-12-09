@@ -1,3 +1,5 @@
+> **Project state:** read [`../AGENTS.md`](../AGENTS.md) and [`../MOBILE_PROGRESS.md`](../MOBILE_PROGRESS.md) before changing the app. Update the progress file when you finish.
+
 This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
 
 ## Expo has changed — do not trust your training data
@@ -30,6 +32,8 @@ Run lint and typecheck before declaring any task done.
 - Docs: https://docs.expo.dev/router/introduction.md
 
 ## Building with EAS
+
+> The submitted APK is built **locally** (EAS requires an interactive Expo login). See `../MOBILE_PROGRESS.md` and `../AGENTS.md` §6 for the exact `C:\im` + `-ShortCMakePath` recipe. EAS profiles remain available in `eas.json`.
 
 Use EAS to build, sign, and submit the app in the cloud (`eas build`, `eas submit`) and to ship over-the-air updates (`eas update`) — no local Xcode or Android Studio required. Run EAS CLI as `bunx eas-cli <command>` in Bun projects, or `npx eas-cli@latest <command>` otherwise; substitute that for bare `eas` in docs examples.
 Docs: https://docs.expo.dev/eas/index.md

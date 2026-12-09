@@ -6,7 +6,7 @@ import { AppHeader, Button, Card, Input, Screen } from '@/components/ui';
 import { apiPost, apiRequest } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useToast } from '@/lib/toast';
-import { colors, radius, spacing } from '@/lib/theme';
+import { type Palette, radius, spacing, useTheme, useThemedStyles } from '@/lib/theme';
 
 interface InviteInfo {
   valid: boolean;
@@ -22,6 +22,8 @@ export default function RegisterScreen() {
   const params = useLocalSearchParams<{ invite?: string }>();
   const { signIn } = useAuth();
   const toast = useToast();
+  const { colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
 
   const [token, setToken] = useState(typeof params.invite === 'string' ? params.invite : '');
   const [invite, setInvite] = useState<InviteInfo | null>(null);
@@ -189,23 +191,24 @@ export default function RegisterScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  cardTitle: { fontSize: 15, fontWeight: '800', color: colors.text },
-  cardText: { fontSize: 12, color: colors.muted, lineHeight: 18, marginTop: 3 },
-  inviteHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  inviteIcon: { width: 42, height: 42, borderRadius: 14, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
-  change: { fontSize: 12, fontWeight: '700', color: colors.primary },
-  twoCol: { flexDirection: 'row', gap: spacing.sm },
-  flex: { flex: 1 },
-  error: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    backgroundColor: colors.dangerSoft,
-    padding: spacing.sm,
-    borderRadius: radius.sm,
-    marginBottom: spacing.md,
-  },
-  errorText: { flex: 1, fontSize: 12, color: colors.danger, fontWeight: '600' },
-  footnote: { fontSize: 11, color: colors.muted, lineHeight: 17, marginTop: spacing.lg, textAlign: 'center' },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    cardTitle: { fontSize: 15, fontWeight: '800', color: colors.text },
+    cardText: { fontSize: 12, color: colors.muted, lineHeight: 18, marginTop: 3 },
+    inviteHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+    inviteIcon: { width: 42, height: 42, borderRadius: 14, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
+    change: { fontSize: 12, fontWeight: '700', color: colors.primaryMid },
+    twoCol: { flexDirection: 'row', gap: spacing.sm },
+    flex: { flex: 1 },
+    error: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6,
+      backgroundColor: colors.dangerSoft,
+      padding: spacing.sm,
+      borderRadius: radius.sm,
+      marginBottom: spacing.md,
+    },
+    errorText: { flex: 1, fontSize: 12, color: colors.danger, fontWeight: '600' },
+    footnote: { fontSize: 11, color: colors.muted, lineHeight: 17, marginTop: spacing.lg, textAlign: 'center' },
+  });

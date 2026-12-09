@@ -18,8 +18,14 @@ import {
   relativeFromNow,
   titleCase,
 } from '@/lib/format';
-import { colors, radius, spacing } from '@/lib/theme';
+import { type Palette, radius, spacing, useTheme, useThemedStyles } from '@/lib/theme';
 import type { AttendanceRecord, Member, Requirement, Transaction } from '@/lib/types';
+
+function useCardTheme() {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
+  return { colors, styles };
+}
 
 export function RequirementCard({
   requirement,
@@ -30,6 +36,7 @@ export function RequirementCard({
   registered?: boolean;
   onPress?: () => void;
 }) {
+  const { colors, styles } = useCardTheme();
   const { day, month } = dayParts(requirement.start_datetime);
   const amount = num(requirement.amount_due);
   const isFee = requirement.requirement_type === 'fee';
@@ -67,7 +74,7 @@ export function RequirementCard({
             {registered ? <Badge label="registered" size="sm" /> : null}
           </View>
         </View>
-        <Ionicons name="chevron-forward" size={18} color={colors.border} />
+        <Ionicons name="chevron-forward" size={18} color={colors.muted} />
       </View>
     </Card>
   );
@@ -84,6 +91,7 @@ export function TransactionCard({
   feeTitle?: string;
   onPress?: () => void;
 }) {
+  const { colors, styles } = useCardTheme();
   const due = num(transaction.amount_due);
   const paid = num(transaction.amount_paid);
   const balance = num(transaction.balance ?? due - paid);
@@ -107,7 +115,7 @@ export function TransactionCard({
         <Text style={styles.txDue}> of {money(due)}</Text>
         {balance > 0 ? <Text style={styles.txBalance}> · {money(balance)} left</Text> : null}
       </View>
-      <ProgressBar value={ratio} color={transaction.payment_status === 'paid' ? colors.primary : colors.accent} />
+      <ProgressBar value={ratio} color={transaction.payment_status === 'paid' ? colors.primaryMid : colors.accent} />
       {transaction.due_date ? (
         <View style={styles.txFooter}>
           <Ionicons name="calendar-outline" size={12} color={colors.muted} />
@@ -128,6 +136,7 @@ export function AttendanceCard({
   onPress?: () => void;
   showMember?: boolean;
 }) {
+  const { colors, styles } = useCardTheme();
   return (
     <Card onPress={onPress} style={styles.attCard}>
       <View style={styles.attRow}>
@@ -135,7 +144,7 @@ export function AttendanceCard({
           <Ionicons
             name={record.attendance_status === 'present' ? 'checkmark' : record.attendance_status === 'absent' ? 'close' : 'time'}
             size={18}
-            color={record.attendance_status === 'absent' ? colors.danger : record.attendance_status === 'present' ? colors.primary : colors.warning}
+            color={record.attendance_status === 'absent' ? colors.danger : record.attendance_status === 'present' ? colors.primaryMid : colors.warning}
           />
         </View>
         <View style={styles.flex}>
@@ -160,6 +169,7 @@ export function AttendanceCard({
 }
 
 export function MemberRow({ member, onPress }: { member: Member; onPress?: () => void }) {
+  const { colors, styles } = useCardTheme();
   return (
     <Card onPress={onPress} padded={false} style={styles.memberRow}>
       <View style={styles.memberInner}>
@@ -173,60 +183,61 @@ export function MemberRow({ member, onPress }: { member: Member; onPress?: () =>
           </Text>
         </View>
         <Badge label={member.role} size="sm" />
-        <Ionicons name="chevron-forward" size={17} color={colors.border} />
+        <Ionicons name="chevron-forward" size={17} color={colors.muted} />
       </View>
     </Card>
   );
 }
 
-const styles = StyleSheet.create({
-  reqCard: { marginBottom: spacing.md, padding: spacing.md },
-  reqRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  dateBlock: {
-    width: 54,
-    height: 60,
-    borderRadius: radius.md,
-    backgroundColor: colors.primarySoft,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  dateBlockFee: { backgroundColor: colors.accentSoft },
-  dateDay: { fontSize: 19, fontWeight: '800', color: colors.primaryDark, letterSpacing: -0.5 },
-  dateDayFee: { fontSize: 18, color: colors.accent },
-  dateMonth: { fontSize: 9, fontWeight: '800', color: colors.primary, letterSpacing: 0.6 },
-  dateMonthFee: { color: colors.accent },
-  reqBody: { flex: 1, gap: 3 },
-  reqTitle: { fontSize: 14, fontWeight: '700', color: colors.text, lineHeight: 19 },
-  metaRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  metaText: { fontSize: 11, color: colors.muted, flex: 1 },
-  badgeRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 5, marginTop: 3 },
-  txCard: { marginBottom: spacing.md, padding: spacing.md, gap: spacing.sm },
-  txTop: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
-  flex: { flex: 1 },
-  txTitle: { fontSize: 14, fontWeight: '700', color: colors.text },
-  txSub: { fontSize: 11, color: colors.muted, marginTop: 2 },
-  txAmounts: { flexDirection: 'row', alignItems: 'baseline' },
-  txPaid: { fontSize: 17, fontWeight: '800', color: colors.primaryDark },
-  txDue: { fontSize: 12, color: colors.muted, fontWeight: '600' },
-  txBalance: { fontSize: 12, color: colors.accent, fontWeight: '700' },
-  txFooter: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 },
-  txDueText: { fontSize: 10, color: colors.muted },
-  txRel: { fontSize: 10, color: colors.muted, marginLeft: 'auto' },
-  attCard: { marginBottom: spacing.sm, padding: spacing.md },
-  attRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  attIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: 12,
-    backgroundColor: colors.input,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  attTitle: { fontSize: 13, fontWeight: '700', color: colors.text },
-  attSub: { fontSize: 10.5, color: colors.muted, marginTop: 2 },
-  attNotes: { fontSize: 10, color: colors.textSoft, marginTop: 2, fontStyle: 'italic' },
-  memberRow: { marginBottom: spacing.sm },
-  memberInner: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md },
-  memberName: { fontSize: 13.5, fontWeight: '700', color: colors.text },
-  memberMeta: { fontSize: 10.5, color: colors.muted, marginTop: 2 },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    reqCard: { marginBottom: spacing.md, padding: spacing.md },
+    reqRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+    dateBlock: {
+      width: 54,
+      height: 60,
+      borderRadius: radius.md,
+      backgroundColor: colors.primarySoft,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    dateBlockFee: { backgroundColor: colors.accentSoft },
+    dateDay: { fontSize: 19, fontWeight: '800', color: colors.primaryMid, letterSpacing: -0.5 },
+    dateDayFee: { fontSize: 18, color: colors.accent },
+    dateMonth: { fontSize: 9, fontWeight: '800', color: colors.primaryMid, letterSpacing: 0.6 },
+    dateMonthFee: { color: colors.accent },
+    reqBody: { flex: 1, gap: 3 },
+    reqTitle: { fontSize: 14, fontWeight: '700', color: colors.text, lineHeight: 19 },
+    metaRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+    metaText: { fontSize: 11, color: colors.muted, flex: 1 },
+    badgeRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 5, marginTop: 3 },
+    txCard: { marginBottom: spacing.md, padding: spacing.md, gap: spacing.sm },
+    txTop: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
+    flex: { flex: 1 },
+    txTitle: { fontSize: 14, fontWeight: '700', color: colors.text },
+    txSub: { fontSize: 11, color: colors.muted, marginTop: 2 },
+    txAmounts: { flexDirection: 'row', alignItems: 'baseline' },
+    txPaid: { fontSize: 17, fontWeight: '800', color: colors.primaryMid },
+    txDue: { fontSize: 12, color: colors.muted, fontWeight: '600' },
+    txBalance: { fontSize: 12, color: colors.accent, fontWeight: '700' },
+    txFooter: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 },
+    txDueText: { fontSize: 10, color: colors.muted },
+    txRel: { fontSize: 10, color: colors.muted, marginLeft: 'auto' },
+    attCard: { marginBottom: spacing.sm, padding: spacing.md },
+    attRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+    attIcon: {
+      width: 36,
+      height: 36,
+      borderRadius: 12,
+      backgroundColor: colors.cardAlt,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    attTitle: { fontSize: 13, fontWeight: '700', color: colors.text },
+    attSub: { fontSize: 10.5, color: colors.muted, marginTop: 2 },
+    attNotes: { fontSize: 10, color: colors.textSoft, marginTop: 2, fontStyle: 'italic' },
+    memberRow: { marginBottom: spacing.sm },
+    memberInner: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md },
+    memberName: { fontSize: 13.5, fontWeight: '700', color: colors.text },
+    memberMeta: { fontSize: 10.5, color: colors.muted, marginTop: 2 },
+  });

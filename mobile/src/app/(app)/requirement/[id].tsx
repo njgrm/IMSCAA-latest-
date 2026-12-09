@@ -16,7 +16,7 @@ import {
 import { apiDelete, apiPost } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { formatDate, money, titleCase } from '@/lib/format';
-import { colors, radius, spacing } from '@/lib/theme';
+import { type Palette, radius, spacing, useTheme, useThemedStyles } from '@/lib/theme';
 import { useToast } from '@/lib/toast';
 import type { EventRegistration, Requirement, RequirementType } from '@/lib/types';
 import { useApiQuery } from '@/lib/useApi';
@@ -41,6 +41,8 @@ export default function RequirementEditScreen() {
   const id = isNew ? 0 : Number(params.id);
   const { role } = useAuth();
   const toast = useToast();
+  const { colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
 
   const requirements = useApiQuery<Requirement[]>('requirements', '/get_requirement.php');
   const existing = useMemo(() => (requirements.data ?? []).find((item) => item.requirement_id === id), [requirements.data, id]);
@@ -194,7 +196,7 @@ export default function RequirementEditScreen() {
             <Ionicons
               name={option === 'event' ? 'calendar-outline' : option === 'fee' ? 'cash-outline' : 'walk-outline'}
               size={14}
-              color={type === option ? colors.white : colors.textSoft}
+              color={type === option ? '#FFFFFF' : colors.textSoft}
             />
             <Text style={[styles.chipText, type === option && styles.chipTextActive]}>{titleCase(option)}</Text>
           </Pressable>
@@ -275,29 +277,30 @@ export default function RequirementEditScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  fieldLabel: { fontSize: 12, fontWeight: '700', color: colors.textSoft, marginBottom: 6 },
-  chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginBottom: spacing.md },
-  chip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    paddingHorizontal: spacing.md,
-    height: 38,
-    borderRadius: radius.sm,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.input,
-  },
-  chipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
-  chipText: { fontSize: 11.5, fontWeight: '700', color: colors.textSoft },
-  chipTextActive: { color: colors.white },
-  regRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.sm, marginBottom: spacing.xs },
-  regName: { fontSize: 11.5, fontWeight: '700', color: colors.text, flex: 1 },
-  regMeta: { fontSize: 10, color: colors.muted },
-  muted: { fontSize: 11.5, color: colors.muted },
-  danger: { padding: spacing.lg, borderColor: '#F6D5D1' },
-  dangerTitle: { fontSize: 13, fontWeight: '800', color: colors.danger },
-  dangerText: { fontSize: 11, color: colors.muted, lineHeight: 16, marginTop: 3 },
-  footer: { fontSize: 10, color: colors.muted, textAlign: 'center', marginTop: spacing.lg },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    fieldLabel: { fontSize: 12, fontWeight: '700', color: colors.textSoft, marginBottom: 6 },
+    chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginBottom: spacing.md },
+    chip: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 5,
+      paddingHorizontal: spacing.md,
+      height: 38,
+      borderRadius: radius.sm,
+      borderWidth: 1,
+      borderColor: colors.border,
+      backgroundColor: colors.input,
+    },
+    chipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
+    chipText: { fontSize: 11.5, fontWeight: '700', color: colors.textSoft },
+    chipTextActive: { color: '#FFFFFF' },
+    regRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.sm, marginBottom: spacing.xs },
+    regName: { fontSize: 11.5, fontWeight: '700', color: colors.text, flex: 1 },
+    regMeta: { fontSize: 10, color: colors.muted },
+    muted: { fontSize: 11.5, color: colors.muted },
+    danger: { padding: spacing.lg, borderColor: colors.danger },
+    dangerTitle: { fontSize: 13, fontWeight: '800', color: colors.danger },
+    dangerText: { fontSize: 11, color: colors.muted, lineHeight: 16, marginTop: 3 },
+    footer: { fontSize: 10, color: colors.muted, textAlign: 'center', marginTop: spacing.lg },
+  });

@@ -16,7 +16,7 @@ import {
   StatCard,
 } from '@/components/ui';
 import { formatDate } from '@/lib/format';
-import { colors, spacing } from '@/lib/theme';
+import { type Palette, spacing, useTheme, useThemedStyles } from '@/lib/theme';
 import type { AttendanceRecord } from '@/lib/types';
 import { useApiQuery } from '@/lib/useApi';
 
@@ -24,6 +24,8 @@ type Filter = 'all' | 'present' | 'absent';
 
 export default function AttendanceScreen() {
   const [filter, setFilter] = useState<Filter>('all');
+  const { colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const attendance = useApiQuery<AttendanceRecord[]>('attendance', '/get_attendance_records.php');
 
   const records = attendance.data ?? [];
@@ -98,14 +100,15 @@ export default function AttendanceScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  summary: { padding: spacing.lg, marginBottom: spacing.md },
-  summaryTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  rate: { fontSize: 34, fontWeight: '900', color: colors.primaryDark, letterSpacing: -1.2 },
-  rateLabel: { fontSize: 11, fontWeight: '700', color: colors.muted, marginTop: -2 },
-  qrBox: { width: 52, height: 52, borderRadius: 16, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
-  stats: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.md },
-  note: { flexDirection: 'row', gap: 6, alignItems: 'flex-start', marginTop: spacing.lg },
-  noteText: { flex: 1, fontSize: 11, color: colors.muted, lineHeight: 16 },
-  updated: { fontSize: 10, color: colors.muted, textAlign: 'center', marginTop: spacing.md },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    summary: { padding: spacing.lg, marginBottom: spacing.md },
+    summaryTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+    rate: { fontSize: 34, fontWeight: '900', color: colors.primaryMid, letterSpacing: -1.2 },
+    rateLabel: { fontSize: 11, fontWeight: '700', color: colors.muted, marginTop: -2 },
+    qrBox: { width: 52, height: 52, borderRadius: 16, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
+    stats: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.md },
+    note: { flexDirection: 'row', gap: 6, alignItems: 'flex-start', marginTop: spacing.lg },
+    noteText: { flex: 1, fontSize: 11, color: colors.muted, lineHeight: 16 },
+    updated: { fontSize: 10, color: colors.muted, textAlign: 'center', marginTop: spacing.md },
+  });

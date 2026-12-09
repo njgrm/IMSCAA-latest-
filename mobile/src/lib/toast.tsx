@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, radius, spacing } from './theme';
+import { type Palette, radius, spacing, useTheme, useThemedStyles } from './theme';
 
 type ToastKind = 'success' | 'error' | 'info';
 
@@ -27,15 +27,17 @@ const ICONS: Record<ToastKind, keyof typeof Ionicons.glyphMap> = {
   info: 'information-circle',
 };
 
-const TONES: Record<ToastKind, { bg: string; fg: string }> = {
-  success: { bg: colors.primaryDark, fg: colors.white },
-  error: { bg: '#7F1D1D', fg: colors.white },
-  info: { bg: '#1E3A5F', fg: colors.white },
-};
-
 export function ToastProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<ToastItem[]>([]);
   const insets = useSafeAreaInsets();
+  const { colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
+
+  const tones: Record<ToastKind, { bg: string; fg: string }> = {
+    success: { bg: colors.primaryDark, fg: '#FFFFFF' },
+    error: { bg: '#7F1D1D', fg: '#FFFFFF' },
+    info: { bg: '#1E3A5F', fg: '#FFFFFF' },
+  };
 
   const remove = useCallback((id: number) => {
     setItems((previous) => previous.filter((item) => item.id !== id));
@@ -65,7 +67,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       {children}
       <View pointerEvents="none" style={[styles.host, { paddingTop: insets.top + spacing.sm }]}>
         {items.map((item) => {
-          const tone = TONES[item.kind];
+          const tone = tones[item.kind];
           return (
             <View key={item.id} style={[styles.toast, { backgroundColor: tone.bg }]}>
               <Ionicons name={ICONS[item.kind]} size={18} color={tone.fg} />
@@ -86,32 +88,33 @@ export function useToast(): ToastContextValue {
   return context;
 }
 
-const styles = StyleSheet.create({
-  host: {
-    position: 'absolute',
-    top: 0,
-    left: spacing.lg,
-    right: spacing.lg,
-    zIndex: 999,
-    gap: spacing.sm,
-  },
-  toast: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.lg,
-    borderRadius: radius.md,
-    shadowColor: '#000',
-    shadowOpacity: 0.18,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 6 },
-    elevation: 6,
-  },
-  text: {
-    flex: 1,
-    fontSize: 14,
-    fontWeight: '600',
-    lineHeight: 19,
-  },
-});
+const makeStyles = (_colors: Palette) =>
+  StyleSheet.create({
+    host: {
+      position: 'absolute',
+      top: 0,
+      left: spacing.lg,
+      right: spacing.lg,
+      zIndex: 999,
+      gap: spacing.sm,
+    },
+    toast: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.sm,
+      paddingVertical: spacing.md,
+      paddingHorizontal: spacing.lg,
+      borderRadius: radius.md,
+      shadowColor: '#000',
+      shadowOpacity: 0.18,
+      shadowRadius: 12,
+      shadowOffset: { width: 0, height: 6 },
+      elevation: 6,
+    },
+    text: {
+      flex: 1,
+      fontSize: 14,
+      fontWeight: '600',
+      lineHeight: 19,
+    },
+  });

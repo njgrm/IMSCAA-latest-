@@ -19,7 +19,7 @@ import {
 import { apiPost } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { formatDate, formatDateTime, fullName, relativeFromNow } from '@/lib/format';
-import { colors, radius, spacing } from '@/lib/theme';
+import { type Palette, radius, spacing, useTheme, useThemedStyles } from '@/lib/theme';
 import { useToast } from '@/lib/toast';
 import type { EventRegistration, Requirement } from '@/lib/types';
 import { useApiQuery } from '@/lib/useApi';
@@ -29,6 +29,8 @@ export default function EventDetailScreen() {
   const id = Number(params.id);
   const { isAdmin } = useAuth();
   const toast = useToast();
+  const { colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const [busy, setBusy] = useState(false);
 
   const requirements = useApiQuery<Requirement[]>('requirements', '/get_requirement.php');
@@ -150,22 +152,23 @@ export default function EventDetailScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  flex: { flex: 1 },
-  hero: { flexDirection: 'row', gap: spacing.md, alignItems: 'center', padding: spacing.lg },
-  dateBlock: { width: 60, height: 66, borderRadius: radius.md, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
-  dateDay: { fontSize: 24, fontWeight: '900', color: colors.primaryDark, letterSpacing: -0.6 },
-  dateMonth: { fontSize: 10, fontWeight: '800', color: colors.primary, letterSpacing: 0.7 },
-  title: { fontSize: 18, fontWeight: '900', color: colors.text, letterSpacing: -0.3, lineHeight: 24 },
-  countdown: { fontSize: 11.5, color: colors.primary, fontWeight: '700', marginVertical: 4 },
-  section: { marginTop: spacing.md, padding: spacing.lg },
-  description: { fontSize: 13, color: colors.textSoft, lineHeight: 20 },
-  kvBox: { marginTop: spacing.md },
-  attendee: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md, marginBottom: spacing.sm },
-  attendeeName: { fontSize: 13, fontWeight: '700', color: colors.text },
-  attendeeMeta: { fontSize: 10.5, color: colors.muted, marginTop: 2 },
-  muted: { fontSize: 12, color: colors.muted },
-  tip: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.md },
-  tipText: { flex: 1, fontSize: 11.5, color: colors.textSoft, lineHeight: 17 },
-  footer: { fontSize: 10, color: colors.muted, textAlign: 'center', marginTop: spacing.lg },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    flex: { flex: 1 },
+    hero: { flexDirection: 'row', gap: spacing.md, alignItems: 'center', padding: spacing.lg },
+    dateBlock: { width: 60, height: 66, borderRadius: radius.md, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
+    dateDay: { fontSize: 24, fontWeight: '900', color: colors.primaryMid, letterSpacing: -0.6 },
+    dateMonth: { fontSize: 10, fontWeight: '800', color: colors.primaryMid, letterSpacing: 0.7 },
+    title: { fontSize: 18, fontWeight: '900', color: colors.text, letterSpacing: -0.3, lineHeight: 24 },
+    countdown: { fontSize: 11.5, color: colors.primaryMid, fontWeight: '700', marginVertical: 4 },
+    section: { marginTop: spacing.md, padding: spacing.lg },
+    description: { fontSize: 13, color: colors.textSoft, lineHeight: 20 },
+    kvBox: { marginTop: spacing.md },
+    attendee: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md, marginBottom: spacing.sm },
+    attendeeName: { fontSize: 13, fontWeight: '700', color: colors.text },
+    attendeeMeta: { fontSize: 10.5, color: colors.muted, marginTop: 2 },
+    muted: { fontSize: 12, color: colors.muted },
+    tip: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.md },
+    tipText: { flex: 1, fontSize: 11.5, color: colors.textSoft, lineHeight: 17 },
+    footer: { fontSize: 10, color: colors.muted, textAlign: 'center', marginTop: spacing.lg },
+  });

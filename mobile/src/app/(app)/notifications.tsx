@@ -21,13 +21,15 @@ import {
   scheduledReminderCount,
   sendTestNotification,
 } from '@/lib/notifications';
-import { colors, radius, spacing } from '@/lib/theme';
+import { type Palette, radius, spacing, useTheme, useThemedStyles } from '@/lib/theme';
 import { useToast } from '@/lib/toast';
 import type { Requirement, Transaction } from '@/lib/types';
 import { useApiQuery } from '@/lib/useApi';
 
 export default function NotificationsScreen() {
   const toast = useToast();
+  const { colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const requirements = useApiQuery<Requirement[]>('requirements', '/get_requirement.php');
   const transactions = useApiQuery<Transaction[]>('transactions', '/get_transaction.php');
   const [permission, setPermission] = useState('checking');
@@ -151,18 +153,19 @@ export default function NotificationsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  flex: { flex: 1 },
-  status: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.lg },
-  statusIcon: { width: 48, height: 48, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
-  statusTitle: { fontSize: 14, fontWeight: '800', color: colors.text },
-  statusText: { fontSize: 11, color: colors.muted, marginTop: 2, lineHeight: 16 },
-  actions: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.md },
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.md, marginBottom: spacing.sm },
-  icon: { width: 38, height: 38, borderRadius: 12, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
-  title: { fontSize: 12.5, fontWeight: '700', color: colors.text },
-  meta: { fontSize: 10, color: colors.muted, marginTop: 2 },
-  explainer: { padding: spacing.lg, marginTop: spacing.lg, backgroundColor: colors.card },
-  explainerTitle: { fontSize: 12.5, fontWeight: '800', color: colors.text, marginBottom: 4 },
-  explainerText: { fontSize: 10.5, color: colors.muted, lineHeight: 16 },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    flex: { flex: 1 },
+    status: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.lg },
+    statusIcon: { width: 48, height: 48, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+    statusTitle: { fontSize: 14, fontWeight: '800', color: colors.text },
+    statusText: { fontSize: 11, color: colors.muted, marginTop: 2, lineHeight: 16 },
+    actions: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.md },
+    row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.md, marginBottom: spacing.sm },
+    icon: { width: 38, height: 38, borderRadius: 12, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
+    title: { fontSize: 12.5, fontWeight: '700', color: colors.text },
+    meta: { fontSize: 10, color: colors.muted, marginTop: 2 },
+    explainer: { padding: spacing.lg, marginTop: spacing.lg, backgroundColor: colors.card },
+    explainerTitle: { fontSize: 12.5, fontWeight: '800', color: colors.text, marginBottom: 4 },
+    explainerText: { fontSize: 10.5, color: colors.muted, lineHeight: 16 },
+  });

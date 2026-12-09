@@ -1,15 +1,13 @@
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import React, { useMemo } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AttendanceCard, RequirementCard, TransactionCard } from '@/components/cards';
 import {
-  AppHeader,
   Avatar,
   Badge,
-  Button,
+  BrandMark,
   CachedNotice,
   Card,
   ErrorView,
@@ -17,15 +15,19 @@ import {
   OfflineBanner,
   SectionTitle,
   StatCard,
+  ThemeToggle,
+  Wordmark,
 } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { dayParts, formatDateTime, fullName, money, num, relativeFromNow } from '@/lib/format';
-import { colors, radius, spacing } from '@/lib/theme';
+import { type Palette, radius, spacing, useTheme, useThemedStyles } from '@/lib/theme';
 import type { AttendanceRecord, EventRegistration, Member, Metrics, Requirement, Transaction } from '@/lib/types';
 import { useApiQuery } from '@/lib/useApi';
 
 export default function HomeScreen() {
   const { user, isAdmin, role } = useAuth();
+  const { colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
 
   const requirements = useApiQuery<Requirement[]>('requirements', '/get_requirement.php', undefined, { enabled: !!user });
   const transactions = useApiQuery<Transaction[]>('transactions', '/get_transaction.php', undefined, { enabled: !!user });
@@ -72,6 +74,8 @@ export default function HomeScreen() {
 
   const myTransactions = transactions.data ?? [];
   const outstanding = myTransactions.reduce((sum, item) => sum + Math.max(0, num(item.balance ?? num(item.amount_due) - num(item.amount_paid))), 0);
+  const totalPaid = myTransactions.reduce((sum, item) => sum + num(item.amount_paid), 0);
+  const completedPayments = myTransactions.filter((item) => item.payment_status === 'paid').length;
   const unpaidFees = myTransactions
     .filter((item) => num(item.balance ?? num(item.amount_due) - num(item.amount_paid)) > 0)
     .sort((a, b) => new Date(a.due_date ?? 0).getTime() - new Date(b.due_date ?? 0).getTime());
@@ -98,63 +102,50 @@ export default function HomeScreen() {
   return (
     <SafeAreaView edges={['top']} style={styles.flex}>
       <OfflineBanner />
-      <AppHeader
-        large
-        title={isAdmin ? 'Dashboard' : `${greeting}, ${user?.user_fname ?? 'member'}`}
-        subtitle={`${user?.club_name || 'IMSCCA'} · ${role === 'member' ? 'Member' : role}`}
-        right={
-          <>
-            <Pressable onPress={() => router.push('/notifications')} style={styles.bell}>
-              <Ionicons name="notifications-outline" size={21} color={colors.textSoft} />
-            </Pressable>
-            <Pressable onPress={() => router.push(isAdmin ? '/more' : '/profile')}>
-              <Avatar name={fullName(user)} size={40} />
-            </Pressable>
-          </>
-        }
-      />
+
+      <View style={styles.topBar}>
+        <View style={styles.brand}>
+          <BrandMark size={32} />
+          <Wordmark size={18} />
+        </View>
+        <View style={styles.topActions}>
+          <Pressable onPress={() => router.push('/notifications')} style={styles.bell}>
+            <Ionicons name="notifications-outline" size={20} color={colors.textSoft} />
+          </Pressable>
+          <ThemeToggle />
+          <Pressable onPress={() => router.push(isAdmin ? '/more' : '/profile')}>
+            <Avatar name={fullName(user)} size={38} />
+          </Pressable>
+        </View>
+      </View>
 
       <ScrollView
         contentContainerStyle={styles.body}
         showsVerticalScrollIndicator={false}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} colors={[colors.primary]} />
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primaryMid} colors={[colors.primaryMid]} progressBackgroundColor={colors.card} />
         }
       >
         <CachedNotice cached={cached} cachedAt={cachedAt} onRetry={onRefresh} />
 
+        <Text style={styles.pageTitle}>{isAdmin ? 'Dashboard' : `${greeting}, ${user?.user_fname ?? 'member'}`}</Text>
+        <Text style={styles.pageSubtitle}>
+          {user?.club_name || 'IMSCCA'} · {role === 'member' ? 'Member' : role}
+        </Text>
+
         {isAdmin ? (
           <>
-            <LinearGradient colors={[colors.primaryDeep, colors.primary]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
-              <View style={styles.heroTop}>
-                <View>
-                  <Text style={styles.heroLabel}>ATTENDANCE RATE</Text>
-                  <Text style={styles.heroValue}>{metrics.data?.attendance_rate ?? attendanceRate}%</Text>
-                </View>
-                <View style={styles.heroBadge}>
-                  <Ionicons name="pulse" size={16} color={colors.primaryMid} />
-                  <Text style={styles.heroBadgeText}>{metrics.data?.total_members ?? members.data?.length ?? 0} members</Text>
-                </View>
+            <View style={styles.statsGrid}>
+              <View style={styles.statsRow}>
+                <StatCard label="Total Members" value={metrics.data?.total_members ?? members.data?.length ?? 0} icon="people" tone="blue" />
+                <StatCard label="Total Transactions" value={metrics.data?.total_transactions ?? myTransactions.length} icon="receipt" tone="green" />
               </View>
-              <Text style={styles.heroSub}>
-                {metrics.data?.pending_payments ?? unpaidFees.length} unpaid obligations · {metrics.data?.total_transactions ?? myTransactions.length} transactions
-              </Text>
-              <View style={styles.heroActions}>
-                <Button title="Scan QR" icon="qr-code-outline" variant="secondary" compact onPress={() => router.push('/qr')} style={styles.heroButton} />
-                <Button title="Approvals" icon="checkmark-done-outline" variant="ghost" compact onPress={() => router.push('/approvals')} style={styles.heroButton} />
+              <View style={styles.statsRow}>
+                <StatCard label="Pending Transactions" value={metrics.data?.pending_payments ?? unpaidFees.length} icon="alert-circle" tone="red" />
+                <StatCard label="Attendance Rate" value={`${metrics.data?.attendance_rate ?? attendanceRate}%`} icon="checkmark-done-circle" tone="purple" />
               </View>
-            </LinearGradient>
-
-            <View style={styles.statsRow}>
-              <StatCard label="Members" value={metrics.data?.total_members ?? members.data?.length ?? 0} icon="people" />
-              <StatCard label="Unpaid" value={metrics.data?.pending_payments ?? unpaidFees.length} icon="alert-circle" tone="accent" />
-            </View>
-            <View style={styles.statsRow}>
-              <StatCard label="Transactions" value={metrics.data?.total_transactions ?? myTransactions.length} icon="receipt" tone="info" />
-              <StatCard label="Attendance" value={`${metrics.data?.attendance_rate ?? attendanceRate}%`} icon="checkmark-done-circle" />
             </View>
 
-            <SectionTitle title="Quick actions" />
             <View style={styles.actions}>
               <QuickAction icon="qr-code-outline" label="QR check-in" onPress={() => router.push('/qr')} />
               <QuickAction icon="document-text-outline" label="Add requirement" onPress={() => router.push({ pathname: '/requirement/[id]', params: { id: 'new' } })} />
@@ -162,11 +153,7 @@ export default function HomeScreen() {
               <QuickAction icon="stats-chart-outline" label="Reports" onPress={() => router.push('/reports')} />
             </View>
 
-            <SectionTitle
-              title="Recent transactions"
-              action="See all"
-              onAction={() => router.push('/transactions')}
-            />
+            <SectionTitle title="Recent transactions" action="See all" onAction={() => router.push('/transactions')} />
             {(transactions.data ?? []).slice(0, 4).map((tx) => (
               <TransactionCard
                 key={tx.transaction_id}
@@ -190,25 +177,16 @@ export default function HomeScreen() {
           </>
         ) : (
           <>
-            <LinearGradient colors={[colors.primaryDeep, colors.primary]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
-              <View style={styles.heroTop}>
-                <View>
-                  <Text style={styles.heroLabel}>OUTSTANDING BALANCE</Text>
-                  <Text style={styles.heroValue}>{money(outstanding)}</Text>
-                </View>
-                <View style={styles.heroBadge}>
-                  <Ionicons name="shield-checkmark" size={16} color={colors.primaryMid} />
-                  <Text style={styles.heroBadgeText}>{attendanceRate}% attendance</Text>
-                </View>
+            <View style={styles.statsGrid}>
+              <View style={styles.statsRow}>
+                <StatCard label="Total Paid" value={money(totalPaid)} icon="wallet" tone="green" />
+                <StatCard label="Pending" value={money(outstanding)} icon="alert-circle" tone="amber" />
               </View>
-              <Text style={styles.heroSub}>
-                {unpaidFees.length > 0 ? `${unpaidFees.length} fee${unpaidFees.length === 1 ? '' : 's'} still open` : 'All fees are settled — nice work!'}
-              </Text>
-              <View style={styles.heroActions}>
-                <Button title="View fees" icon="wallet-outline" variant="secondary" compact onPress={() => router.push('/fees')} style={styles.heroButton} />
-                <Button title="My QR" icon="qr-code-outline" variant="ghost" compact onPress={() => router.push('/my-qr')} style={styles.heroButton} />
+              <View style={styles.statsRow}>
+                <StatCard label="Completed" value={completedPayments} icon="checkmark-circle" tone="teal" />
+                <StatCard label="Upcoming Events" value={upcomingEvents.length} icon="calendar" tone="orange" />
               </View>
-            </LinearGradient>
+            </View>
 
             <View style={styles.actions}>
               <QuickAction icon="qr-code-outline" label="My QR" onPress={() => router.push('/my-qr')} />
@@ -238,7 +216,7 @@ export default function HomeScreen() {
                     </Text>
                     <Text style={styles.nextRel}>{relativeFromNow(nextEvent.start_datetime)}</Text>
                   </View>
-                  <Ionicons name="chevron-forward" size={18} color={colors.border} />
+                  <Ionicons name="chevron-forward" size={18} color={colors.muted} />
                 </View>
               </Card>
             ) : (
@@ -271,89 +249,83 @@ export default function HomeScreen() {
 }
 
 function QuickAction({ icon, label, onPress }: { icon: keyof typeof Ionicons.glyphMap; label: string; onPress: () => void }) {
+  const styles = useThemedStyles(makeStyles);
+  const { colors } = useTheme();
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [styles.action, pressed && { opacity: 0.75 }]}>
       <View style={styles.actionIcon}>
-        <Ionicons name={icon} size={21} color={colors.primaryDark} />
+        <Ionicons name={icon} size={21} color={colors.primaryMid} />
       </View>
       <Text style={styles.actionLabel} numberOfLines={1}>{label}</Text>
     </Pressable>
   );
 }
 
-const styles = StyleSheet.create({
-  flex: { flex: 1, backgroundColor: colors.bg },
-  body: { paddingHorizontal: spacing.xl, paddingTop: spacing.xs, paddingBottom: spacing.xxxl },
-  bell: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: colors.card,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  hero: {
-    borderRadius: radius.xl,
-    padding: spacing.lg,
-    marginBottom: spacing.md,
-    overflow: 'hidden',
-  },
-  heroTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
-  heroLabel: { fontSize: 10, fontWeight: '800', color: '#9FD5B5', letterSpacing: 1 },
-  heroValue: { fontSize: 30, fontWeight: '900', color: colors.white, letterSpacing: -1, marginTop: 4 },
-  heroBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    backgroundColor: 'rgba(255,255,255,0.14)',
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 6,
-    borderRadius: radius.pill,
-  },
-  heroBadgeText: { color: colors.white, fontSize: 10.5, fontWeight: '700' },
-  heroSub: { color: '#C9EAD7', fontSize: 11.5, marginTop: 5, fontWeight: '500' },
-  heroActions: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.md },
-  heroButton: { flex: 1 },
-  statsRow: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.sm },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  action: {
-    width: '48.5%',
-    backgroundColor: colors.card,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: '#EBF1ED',
-    padding: spacing.md,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-  },
-  actionIcon: {
-    width: 38,
-    height: 38,
-    borderRadius: 13,
-    backgroundColor: colors.primarySoft,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  actionLabel: { flex: 1, fontSize: 12, fontWeight: '700', color: colors.text },
-  nextEvent: { padding: spacing.md },
-  nextRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  nextDate: {
-    width: 54,
-    height: 60,
-    borderRadius: radius.md,
-    backgroundColor: colors.primarySoft,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  nextDay: { fontSize: 21, fontWeight: '900', color: colors.primaryDark, letterSpacing: -0.5 },
-  nextMonth: { fontSize: 9, fontWeight: '800', color: colors.primary, letterSpacing: 0.6 },
-  nextTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  nextTitle: { flex: 1, fontSize: 14.5, fontWeight: '800', color: colors.text },
-  nextMeta: { fontSize: 11, color: colors.muted, marginTop: 2 },
-  nextRel: { fontSize: 10.5, color: colors.primary, fontWeight: '800', marginTop: 4 },
-  emptyText: { fontSize: 12.5, color: colors.muted, paddingVertical: spacing.sm },
-  footer: { textAlign: 'center', fontSize: 10, color: colors.muted, marginTop: spacing.xl },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    flex: { flex: 1, backgroundColor: colors.bg },
+    topBar: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingHorizontal: spacing.xl,
+      paddingTop: spacing.sm,
+      paddingBottom: spacing.xs,
+    },
+    brand: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+    topActions: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+    bell: {
+      width: 40,
+      height: 40,
+      borderRadius: radius.md,
+      backgroundColor: colors.card,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    body: { paddingHorizontal: spacing.xl, paddingTop: spacing.md, paddingBottom: spacing.xxxl },
+    pageTitle: { fontSize: 26, fontWeight: '800', color: colors.text, letterSpacing: -0.6 },
+    pageSubtitle: { fontSize: 12.5, color: colors.muted, marginTop: 2, marginBottom: spacing.lg },
+    statsGrid: { gap: spacing.sm },
+    statsRow: { flexDirection: 'row', gap: spacing.sm },
+    actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: spacing.lg },
+    action: {
+      width: '48.5%',
+      backgroundColor: colors.card,
+      borderRadius: radius.md,
+      borderWidth: 1,
+      borderColor: colors.border,
+      padding: spacing.md,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.sm,
+    },
+    actionIcon: {
+      width: 38,
+      height: 38,
+      borderRadius: 13,
+      backgroundColor: colors.primarySoft,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    actionLabel: { flex: 1, fontSize: 12, fontWeight: '700', color: colors.text },
+    nextEvent: { padding: spacing.md },
+    nextRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+    nextDate: {
+      width: 54,
+      height: 60,
+      borderRadius: radius.md,
+      backgroundColor: colors.primarySoft,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    nextDay: { fontSize: 21, fontWeight: '900', color: colors.primaryMid, letterSpacing: -0.5 },
+    nextMonth: { fontSize: 9, fontWeight: '800', color: colors.primaryMid, letterSpacing: 0.6 },
+    nextTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+    nextTitle: { flex: 1, fontSize: 14.5, fontWeight: '800', color: colors.text },
+    nextMeta: { fontSize: 11, color: colors.muted, marginTop: 2 },
+    nextRel: { fontSize: 10.5, color: colors.primaryMid, fontWeight: '800', marginTop: 4 },
+    emptyText: { fontSize: 12.5, color: colors.muted, paddingVertical: spacing.sm },
+    footer: { textAlign: 'center', fontSize: 10, color: colors.muted, marginTop: spacing.xl },
+  });

@@ -21,12 +21,25 @@ The mobile version of the IMSCCA web system. It is a **native Android app built 
 | Camera | `expo-camera` QR scanner, `expo-image-picker` receipt capture |
 | Notifications | `expo-notifications` local event/fee reminders |
 | QR display | `react-native-qrcode-svg` on the member's "My QR" screen |
+| Design | Mirrors the web app: `#111827` page, `#1F2937` surfaces, `#374151` borders, `#2E9B63`/`#3FBF7F` green, orange accents, real IMSCCA logo and web-style gradient stat cards |
+| Theme | Light / dark / system, persisted on the device; sun/moon toggle in every header and in Settings → Appearance |
 
 ### Screens
 
 **Member:** Sign in, invite registration, dashboard, events + registration, event details, fees + payment history, fee details + camera receipt upload, attendance history, My QR, activity history, reminders, profile, settings, help.
 
 **Officer / adviser / president:** Dashboard metrics, member directory + profile editing, member invitations, requirement CRUD (events, activities, fees), transactions + obligation creation, record payment, receipt review, QR check-in scanner, attendance records + adviser correction, approvals, reports, audit history, settings.
+
+### Design parity with the web app
+
+The mobile UI uses the same visual language as the React/Vite web app, adapted to native navigation:
+
+- **Colors:** dark page `#111827`, card/sidebar `#1F2937`, border `#374151`, primary green `#2E9B63` / `#3FBF7F`, orange `#F45D05`.
+- **Logo:** the real `logo.png` / `logo_dark.png` and `headerlogo.png` / `headerlogoDark.png` assets from `src/assets/`, not a placeholder letter.
+- **Typography and cards:** white-on-dark headings, muted gray metadata, rounded bordered cards, and the web dashboard's gradient stat cards (blue, green, red, purple for admin; green, amber, teal, orange for members).
+- **Login:** logo, green "Log In" heading, bordered dark card, full-width green button, and the "Don't have an account yet? Sign Up" link.
+- **Theme:** the sun/moon button in every header switches dark ↔ light instantly and is saved in AsyncStorage; `Settings → Appearance` also offers Dark / Light / System.
+- **App icon and splash:** regenerated from the IMSCCA logo; Android adaptive icon has a white background, the mark as the foreground, and a monochrome layer.
 
 ---
 
@@ -192,7 +205,7 @@ The script:
 4. Builds `arm64-v8a` + `armeabi-v7a` only (real phones; no emulator ABIs), keeping the APK smaller.
 5. Writes the APK to the repository root and `mobile/dist/`.
 
-Output: `IMSCCA-mobile-v1.0.0.apk`.
+Output: `IMSCCA-mobile-v1.1.0.apk`.
 
 Keystore details (keep the file to sign future updates):
 
@@ -206,28 +219,37 @@ Keystore details (keep the file to sign future updates):
 
 | Property | Value |
 | --- | --- |
-| File | `C:\IMMSCA_Mb\IMSCCA-mobile-v1.0.0.apk` |
-| Size | 52.7 MB (55,303,538 bytes) |
-| SHA-256 | `D7FF7CE207E837988268D05581B2346BBB332994BFBF9E965357F76D6898323D` |
+| File | `C:\IMMSCA_Mb\IMSCCA-mobile-v1.1.0.apk` |
+| Size | 53.6 MB (56,244,023 bytes) |
+| SHA-256 | `EBEC29E684F3F29FDD89BC336793168866C44218B2BC1D20A7ACD8C07FD6736E` |
 | Package | `com.imscca.mobile` |
-| Version | 1.0.0 (versionCode 1) |
+| Version | 1.1.0 (versionCode 2) |
 | SDK range | minSdk 24 · targetSdk 36 · compileSdk 37 |
 | ABIs | `arm64-v8a`, `armeabi-v7a` |
 | Permissions | CAMERA, POST_NOTIFICATIONS, SCHEDULE_EXACT_ALARM |
 | Signer | `CN=IMSCCA Mobile, OU=Student Organization, O=IMSCCA, L=Manila, ST=Metro Manila, C=PH` |
-| Download | <http://192.168.254.104/IMSCCA-mobile-v1.0.0.apk> |
+| Download | <http://192.168.254.104/IMSCCA-mobile-v1.1.0.apk> |
 | Download page | <http://192.168.254.104/imscca.html> |
 
 Install directly on the phone (same Wi-Fi) or over USB:
 
 ```powershell
-adb install -r C:\IMMSCA_Mb\IMSCCA-mobile-v1.0.0.apk
+adb install -r C:\IMMSCA_Mb\IMSCCA-mobile-v1.1.0.apk
 ```
+
+If the phone shows **“There was a problem parsing the package”**, Android could not read the file. Check these in order:
+
+1. **File size** — the APK must be exactly the byte count in the table above. A browser that stopped early leaves a smaller file; delete it and download again, or copy it over USB.
+2. **Install from Files** — open the phone's Files app → Downloads and tap the APK, not the browser's download bubble.
+3. **Android version** — the app requires Android 7.0 (API 24) or newer. Check Settings → About phone → Android version.
+4. **USB diagnosis** — connect the phone with USB debugging and run `powershell -ExecutionPolicy Bypass -File scripts\install-apk.ps1`. It prints the phone model, Android version, ABI, and the exact `adb` installer error.
+
+`scripts/install-apk.ps1` is included and finds the newest APK automatically.
 
 ### APK configuration already applied
 
 - `android.package`: `com.imscca.mobile`
-- `versionCode`: 1
+- `versionCode`: 2
 - Permissions: camera, notifications, exact alarms
 - Cleartext HTTP enabled for the LAN backend (`expo-build-properties`)
 - Camera / image picker / notifications config plugins with user-facing permission text
@@ -253,15 +275,15 @@ The sign-in screen also exposes "Server settings" before login, which is useful 
 | --- | --- |
 | `npx tsc --noEmit` | Pass (0 errors) |
 | `npx expo export --platform android` | Pass (Hermes bundle, 4.1 MB) |
-| `npx expo-doctor` | **20/20 checks passed** |
-| `npx expo install --check` | Dependencies up to date |
+| `npx expo-doctor` | **19/20** — 5 patch-level version advisories; no config failures (see progress doc) |
+| `npx expo install --check` | Patch updates suggested for `expo`, `expo-router`, `expo-secure-store`, `expo-status-bar`, `react-native-screens` |
 | Backend: mobile login → token | Pass |
 | Backend: current user, requirements, transactions, attendance, registrations, QR generation | Pass |
 | Backend: QR verify → record attendance (with slot) | Pass |
 | Backend: payment proof upload (PNG) → list → verify | Pass (served over HTTP 200) |
 | Backend: invite → validate → register → mobile login | Pass |
 | Backend: metrics, approvals, history, record payment, attendance correction, obligation creation | Pass |
-| Release APK (`gradlew assembleRelease`) | **Pass** — 52.7 MB, 7m 05s |
+| Release APK (`gradlew assembleRelease`) | **Pass** — v1.1.0, 53.6 MB, 14m 41s |
 | APK metadata (`aapt dump badging`) | **Pass** — package, version, SDKs, ABIs, permissions |
 | APK signature (`apksigner verify`) | **Pass** — `CN=IMSCCA Mobile` (local release key) |
 | Physical device launch | APK ready; run the checklist below after installing |
@@ -278,6 +300,8 @@ After the endpoint tests, the demo database was reseeded so the accounts and bal
 6. Sign in as `2024-0001` → Attendance → confirm the new record.
 7. Open Reminders → schedule → confirm the scheduled count and test notification.
 8. Turn Wi-Fi off after loading a screen → confirm the offline banner and cached data.
+9. Tap the sun/moon button → confirm the whole app switches theme instantly; close and reopen the app → the choice is remembered.
+10. Confirm the app icon and splash show the IMSCCA logo (not the old "I" placeholder).
 
 ---
 
@@ -363,6 +387,6 @@ scripts/
 - [x] Existing web application (repository, unchanged core)
 - [x] Developed mobile application source (`mobile/`)
 - [x] Source code for web and mobile
-- [x] **APK file** — `IMSCCA-mobile-v1.0.0.apk` (52.7 MB, signed; section 4.2)
+- [x] **APK file** — `IMSCCA-mobile-v1.1.0.apk` (53.6 MB, signed; section 4.2)
 - [x] Project documentation (this file)
 - [ ] Video presentation — use the outline in section 10

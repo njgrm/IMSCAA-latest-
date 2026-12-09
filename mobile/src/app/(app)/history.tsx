@@ -14,7 +14,7 @@ import {
   Segmented,
 } from '@/components/ui';
 import { actionLabel, formatDateTime, titleCase } from '@/lib/format';
-import { colors, radius, spacing } from '@/lib/theme';
+import { type Palette, radius, spacing, useTheme, useThemedStyles } from '@/lib/theme';
 import type { HistoryItem } from '@/lib/types';
 import { useApiQuery } from '@/lib/useApi';
 
@@ -42,6 +42,8 @@ function iconFor(action: string, entity: string): keyof typeof Ionicons.glyphMap
 export default function HistoryScreen() {
   const [filter, setFilter] = useState<Filter>('all');
   const [search, setSearch] = useState('');
+  const { colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const history = useApiQuery<HistoryResponse>('history', '/get_history.php', { page: 1, limit: 60 });
 
   const items = history.data?.items ?? [];
@@ -112,13 +114,14 @@ export default function HistoryScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  flex: { flex: 1 },
-  row: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm, padding: spacing.md, marginBottom: spacing.sm },
-  icon: { width: 36, height: 36, borderRadius: 12, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
-  action: { fontSize: 12.5, fontWeight: '800', color: colors.text },
-  meta: { fontSize: 10.5, color: colors.textSoft, marginTop: 1 },
-  time: { fontSize: 9.5, color: colors.muted, marginTop: 2 },
-  metadata: { fontSize: 9.5, color: colors.muted, marginTop: 3, lineHeight: 13 },
-  footer: { fontSize: 10, color: colors.muted, textAlign: 'center', marginTop: spacing.md, lineHeight: 15 },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    flex: { flex: 1 },
+    row: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm, padding: spacing.md, marginBottom: spacing.sm },
+    icon: { width: 36, height: 36, borderRadius: 12, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
+    action: { fontSize: 12.5, fontWeight: '800', color: colors.text },
+    meta: { fontSize: 10.5, color: colors.textSoft, marginTop: 1 },
+    time: { fontSize: 9.5, color: colors.muted, marginTop: 2 },
+    metadata: { fontSize: 9.5, color: colors.muted, marginTop: 3, lineHeight: 13 },
+    footer: { fontSize: 10, color: colors.muted, textAlign: 'center', marginTop: spacing.md, lineHeight: 15 },
+  });

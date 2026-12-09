@@ -5,7 +5,7 @@ import { Share, StyleSheet, Text, View } from 'react-native';
 import { AppHeader, Button, Card, Input, Screen, SectionTitle } from '@/components/ui';
 import { apiPost } from '@/lib/api';
 import { formatDate } from '@/lib/format';
-import { colors, radius, spacing } from '@/lib/theme';
+import { type Palette, radius, spacing, useTheme, useThemedStyles } from '@/lib/theme';
 import { useToast } from '@/lib/toast';
 
 interface InviteResponse {
@@ -17,6 +17,8 @@ interface InviteResponse {
 
 export default function InviteScreen() {
   const toast = useToast();
+  const { colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const [schoolId, setSchoolId] = useState('');
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
@@ -102,6 +104,7 @@ export default function InviteScreen() {
 }
 
 function Step({ n, text }: { n: number; text: string }) {
+  const styles = useThemedStyles(makeStyles);
   return (
     <View style={styles.step}>
       <View style={styles.stepNum}><Text style={styles.stepNumText}>{n}</Text></View>
@@ -110,21 +113,22 @@ function Step({ n, text }: { n: number; text: string }) {
   );
 }
 
-const styles = StyleSheet.create({
-  info: { flexDirection: 'row', gap: spacing.md, alignItems: 'flex-start', padding: spacing.lg, marginBottom: spacing.lg },
-  icon: { width: 44, height: 44, borderRadius: 14, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
-  infoText: { flex: 1, fontSize: 11.5, color: colors.textSoft, lineHeight: 17 },
-  result: { padding: spacing.lg },
-  successRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.md },
-  successIcon: { width: 26, height: 26, borderRadius: 13, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
-  successText: { fontSize: 13, fontWeight: '800', color: colors.text },
-  tokenLabel: { fontSize: 9.5, fontWeight: '800', color: colors.muted, letterSpacing: 0.8 },
-  token: { fontSize: 13, color: colors.primaryDark, fontFamily: 'monospace', backgroundColor: colors.input, padding: spacing.sm, borderRadius: radius.sm, marginTop: 4 },
-  expiry: { fontSize: 10.5, color: colors.muted, marginTop: spacing.sm },
-  steps: { padding: spacing.lg, marginTop: spacing.md },
-  stepsTitle: { fontSize: 13, fontWeight: '800', color: colors.text, marginBottom: spacing.sm },
-  step: { flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start', marginTop: spacing.sm },
-  stepNum: { width: 22, height: 22, borderRadius: 11, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
-  stepNumText: { fontSize: 11, fontWeight: '800', color: colors.primaryDark },
-  stepText: { flex: 1, fontSize: 11.5, color: colors.textSoft, lineHeight: 17 },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    info: { flexDirection: 'row', gap: spacing.md, alignItems: 'flex-start', padding: spacing.lg, marginBottom: spacing.lg },
+    icon: { width: 44, height: 44, borderRadius: 14, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
+    infoText: { flex: 1, fontSize: 11.5, color: colors.textSoft, lineHeight: 17 },
+    result: { padding: spacing.lg },
+    successRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.md },
+    successIcon: { width: 26, height: 26, borderRadius: 13, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
+    successText: { fontSize: 13, fontWeight: '800', color: colors.text },
+    tokenLabel: { fontSize: 9.5, fontWeight: '800', color: colors.muted, letterSpacing: 0.8 },
+    token: { fontSize: 13, color: colors.primaryMid, fontFamily: 'monospace', backgroundColor: colors.cardAlt, padding: spacing.sm, borderRadius: radius.sm, marginTop: 4 },
+    expiry: { fontSize: 10.5, color: colors.muted, marginTop: spacing.sm },
+    steps: { padding: spacing.lg, marginTop: spacing.md },
+    stepsTitle: { fontSize: 13, fontWeight: '800', color: colors.text, marginBottom: spacing.sm },
+    step: { flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start', marginTop: spacing.sm },
+    stepNum: { width: 22, height: 22, borderRadius: 11, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
+    stepNumText: { fontSize: 11, fontWeight: '800', color: colors.primaryMid },
+    stepText: { flex: 1, fontSize: 11.5, color: colors.textSoft, lineHeight: 17 },
+  });

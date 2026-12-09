@@ -6,7 +6,7 @@ import { RequirementCard } from '@/components/cards';
 import { AppHeader, EmptyState, ErrorView, IconButton, LoadingView, Screen, Segmented } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { fullName } from '@/lib/format';
-import { colors, spacing } from '@/lib/theme';
+import { type Palette, spacing, useTheme, useThemedStyles } from '@/lib/theme';
 import type { EventRegistration, Requirement } from '@/lib/types';
 import { useApiQuery } from '@/lib/useApi';
 
@@ -14,6 +14,8 @@ type Filter = 'upcoming' | 'registered' | 'past';
 
 export default function EventsScreen() {
   const { user } = useAuth();
+  const { colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const [filter, setFilter] = useState<Filter>('upcoming');
   const requirements = useApiQuery<Requirement[]>('requirements', '/get_requirement.php');
   const registrations = useApiQuery<EventRegistration[]>('registrations', '/get_event_registrations.php');
@@ -93,7 +95,8 @@ export default function EventsScreen() {
 }
 
 // The club name is shown on the dashboard; the events header only needs the member's name.
-const styles = StyleSheet.create({
-  hint: { flexDirection: 'row', gap: 6, alignItems: 'flex-start', marginTop: spacing.lg },
-  hintText: { flex: 1, fontSize: 11, color: colors.muted, lineHeight: 16 },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    hint: { flexDirection: 'row', gap: 6, alignItems: 'flex-start', marginTop: spacing.lg },
+    hintText: { flex: 1, fontSize: 11, color: colors.muted, lineHeight: 16 },
+  });

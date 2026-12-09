@@ -4,7 +4,9 @@ IMSCCA is a club operations system for member invitations, requirements, fees, a
 
 ## Mobile application (Android APK)
 
-The React Native / Expo client lives in [`mobile/`](mobile/) and connects to this same PHP/MySQL backend. It is built as an **.apk** with EAS, not a PWA. See [`MOBILE_APP.md`](MOBILE_APP.md) for features, setup, APK build steps, testing, and the video outline.
+The React Native / Expo client lives in [`mobile/`](mobile/) and connects to this same PHP/MySQL backend. It is built as a signed **.apk** (locally with Gradle, or with EAS), not a PWA. Its dark/light design follows the web app: `#111827` surfaces, IMSCCA green/orange accents, the real logo, web-style dashboard cards, and a sun/moon theme toggle. See [`MOBILE_APP.md`](MOBILE_APP.md) for features, setup, APK build steps, testing, and the video outline.
+
+**New session?** Read [`AGENTS.md`](AGENTS.md) → [`MOBILE_PROGRESS.md`](MOBILE_PROGRESS.md) → [`MOBILE_TESTING.md`](MOBILE_TESTING.md). The progress file records the current APK, next action, and what has actually been tested on a phone.
 
 ```powershell
 # starts Apache + MySQL, deploys the PHP backend, seeds demo data, prints the phone URL
@@ -15,7 +17,7 @@ npm install
 npx expo start
 ```
 
-A signed **APK** is already built: `IMSCCA-mobile-v1.0.0.apk`. On a phone on the same Wi-Fi, open <http://192.168.254.104/imscca.html> to download and install it.
+A signed **APK** is already built: `IMSCCA-mobile-v1.1.0.apk` (53.6 MB, SHA-256 `EBEC29E6…736E`). On a phone on the same Wi-Fi, open <http://192.168.254.104/imscca.html> to download and install it. For USB diagnosis/install, run `powershell -ExecutionPolicy Bypass -File scripts\install-apk.ps1`.
 
 ## Local startup
 
