@@ -2,8 +2,8 @@
 
 > **This is the first file to read in a new session.** It records what is finished, what is running, the exact APK, the next action, and what has actually been tested on a phone. Update it at the end of every session (append to the session log). Do not rely on chat history.
 
-**Last updated:** 2026-12-09 22:12 (local)
-**Status:** 🟢 **v1.1.0 APK built, verified, and published** · 🟡 device install/verification pending · 🟡 video pending
+**Last updated:** 2026-12-09 22:16 (local)
+**Status:** 🟢 **v1.1.0 APK built, verified, published, and committed** · 🟡 device install/verification pending · 🟡 video pending
 **Current release:** `IMSCCA-mobile-v1.1.0.apk` (redesigned UI)
 
 ---
@@ -60,7 +60,7 @@ The app is feature-complete for the rubric. The remaining work is **distribution
 | Download page | ✅ Live | <http://192.168.254.104/imscca.html> — placeholders filled, logo embedded |
 | Backend | ✅ Running | Apache :80, MySQL :3306; API tested 2026-12-09 22:00 |
 | Expo dev server | ⏸ Not running | Start with `cd mobile; npx expo start --lan` |
-| Git | 🟡 Uncommitted | Last commit `7e1a765` predates the redesign; 49+ changed files |
+| Git | ✅ Clean | `2c86b13` — v1.1.0 redesign, docs, and scripts committed |
 | Physical device | 🔴 Not connected | `adb devices` empty; old v1.0.0 parse error unresolved |
 | Video | 🔴 Not recorded | Outline in `MOBILE_APP.md` §9 |
 
@@ -124,7 +124,6 @@ The app is feature-complete for the rubric. The remaining work is **distribution
 
 | Task | Owner | Notes |
 | --- | --- | --- |
-| Commit redesign + docs | Agent | Run the commit command in section 10; do not commit APKs/keystores |
 | Install v1.1.0 on the phone | User/agent | Parse error must be resolved here |
 | Fill `MOBILE_TESTING.md` on real hardware | User/agent | QR, camera, notifications, offline, theme |
 | Record 5–10 minute video | User | Outline in `MOBILE_APP.md` §9 |
@@ -188,8 +187,10 @@ $apk='C:\IMMSCA_Mb\IMSCCA-mobile-v1.1.0.apk'
 Select-String C:\xampp\htdocs\imscca.html -Pattern '__SIZE__|__BYTES__|__HASH__'
 
 # 3. Commit source + docs (never the APK)
-git add AGENTS.md MOBILE_PROGRESS.md MOBILE_TESTING.md MOBILE_APP.md README.md mobile scripts
-git commit -m "feat(mobile): match web UI, add light/dark theme, ship v1.1.0"
+# Already committed as 2c86b13. Check before creating a new commit:
+git status --short
+# git add AGENTS.md MOBILE_PROGRESS.md MOBILE_TESTING.md MOBILE_APP.md README.md mobile scripts
+# git commit -m "docs: update mobile progress"
 
 # 4. Device install
 powershell -ExecutionPolicy Bypass -File scripts\install-apk.ps1
@@ -209,7 +210,8 @@ Append newest entries at the bottom. Keep it short but factual.
 | 2026-12-09 ~00:50 | Fix Expo Go notification crash | Guarded notification-channel call; rebuilt | v1.0.0 rebuilt, 52.7 MB | Install and test |
 | 2026-12-09 ~12:00 | Publish download page | `imscca.html`, APK in htdocs, docs | v1.0.0 | Report parse error → new plan |
 | 2026-12-09 ~21:00–22:09 | Match web UI + add theme | ThemeProvider/palettes, all screens restyled, logo/icons/splash, version 1.1.0 | v1.1.0 built/verified/published, 53.6 MB, SHA `EBEC…736E` | Install v1.1.0 on phone |
-| 2026-12-09 ~22:12 | Persist progress across sessions | `AGENTS.md`, `MOBILE_PROGRESS.md`, `MOBILE_TESTING.md`, `install-apk.ps1` | unchanged | Commit, install, run device checklist |
+| 2026-12-09 ~22:12 | Persist progress across sessions | `AGENTS.md`, `MOBILE_PROGRESS.md`, `MOBILE_TESTING.md`, `install-apk.ps1`, real-logo `make-brand-assets.ps1` | unchanged | Commit, install, run device checklist |
+| 2026-12-09 22:15 | Commit release state | Commit `2c86b13`; working tree clean; APK published to htdocs | v1.1.0 | Install v1.1.0 on phone |
 
 ---
 
