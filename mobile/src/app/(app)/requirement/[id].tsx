@@ -13,6 +13,7 @@ import {
   Screen,
   SectionTitle,
 } from '@/components/ui';
+import { DateTimeField } from '@/components/DateTimeField';
 import { apiDelete, apiPost } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { formatDate, money, titleCase } from '@/lib/format';
@@ -212,22 +213,8 @@ export default function RequirementEditScreen() {
         ))}
       </View>
 
-      <Input
-        label="START (YYYY-MM-DD HH:mm) *"
-        value={start}
-        onChangeText={setStart}
-        placeholder="2026-12-08 08:00"
-        autoCapitalize="none"
-        autoCorrect={false}
-      />
-      <Input
-        label="END (YYYY-MM-DD HH:mm) *"
-        value={end}
-        onChangeText={setEnd}
-        placeholder="2026-12-08 17:00"
-        autoCapitalize="none"
-        autoCorrect={false}
-      />
+      <DateTimeField label="START *" value={start} onChange={setStart} placeholder="Pick the start date and time" />
+      <DateTimeField label="END *" value={end} onChange={setEnd} placeholder="Pick the end date and time" />
       <Input label="LOCATION" value={location} onChangeText={setLocation} placeholder="e.g. University Auditorium" />
       {type === 'fee' ? (
         <Input label="AMOUNT DUE (₱) *" value={amount} onChangeText={setAmount} keyboardType="decimal-pad" placeholder="250.00" />

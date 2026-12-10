@@ -18,7 +18,7 @@ if (strlen($note) > 500) {
 
 try {
     $pdo = db();
-    $scope = $pdo->prepare('SELECT proof_id, user_id FROM payment_proofs WHERE proof_id = ? AND club_id = ?');
+    $scope = $pdo->prepare('SELECT proof_id, user_id, requirement_id FROM payment_proofs WHERE proof_id = ? AND club_id = ?');
     $scope->execute([$proofId, $actor['club_id']]);
     $proof = $scope->fetch(PDO::FETCH_ASSOC);
     if (!$proof) {
@@ -36,6 +36,23 @@ try {
         'status' => $status,
         'review_note' => $note !== '' ? $note : null,
     ]);
+
+    require_once __DIR__ . '/push.php';
+    $titleStmt = $pdo->prepare('SELECT title FROM requirements WHERE requirement_id = ?');
+    $titleStmt->execute([(int)$proof['requirement_id']]);
+    $feeTitle = (string)($titleStmt->fetchColumn() ?: 'your fee');
+    $message = 'Your receipt for ' . $feeTitle . ' was ' . $status . '.';
+    if ($note !== '') $message .= ' Note: ' . $note;
+    notify_users(
+        $pdo,
+        (int)$actor['club_id'],
+        [(int)$proof['user_id']],
+        'payment_proof_' . $status,
+        $status === 'verified' ? 'Receipt verified' : 'Receipt rejected',
+        $message,
+        '/fee/' . (int)$proof['requirement_id'],
+        (int)$actor['user_id']
+    );
 
     echo json_encode(['success' => true, 'proof_id' => $proofId, 'status' => $status]);
 } catch (PDOException $e) {

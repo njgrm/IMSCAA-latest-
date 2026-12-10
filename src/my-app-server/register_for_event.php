@@ -41,11 +41,12 @@ try {
             exit;
         }
 
-        // Check if event exists and is an event type
+        // Check if event exists and is an event type. Activities use the same
+        // registration flow (Fix 3), so both types are accepted here.
         $stmt = $pdo->prepare("
             SELECT requirement_id, title, requirement_type, status, end_datetime
             FROM requirements
-            WHERE requirement_id = ? AND club_id = ? AND requirement_type = 'event'
+            WHERE requirement_id = ? AND club_id = ? AND requirement_type IN ('event', 'activity')
         ");
         $stmt->execute([$eventId, $clubId]);
         $event = $stmt->fetch();
@@ -79,6 +80,17 @@ try {
             ");
             $stmt->execute([$userId, $eventId]);
 
+            require_once __DIR__ . '/push.php';
+            notify_operators(
+                $pdo,
+                $clubId,
+                'registration_cancelled',
+                'Registration cancelled',
+                user_display_name($pdo, $userId) . ' cancelled their registration for ' . $event['title'] . '.',
+                '/event/' . $eventId,
+                $userId
+            );
+
             echo json_encode([
                 'success' => true,
                 'message' => 'Successfully unregistered from event',
@@ -91,6 +103,17 @@ try {
                 VALUES (?, ?, ?, NOW())
             ");
             $stmt->execute([$userId, $eventId, $userId]);
+
+            require_once __DIR__ . '/push.php';
+            notify_operators(
+                $pdo,
+                $clubId,
+                'event_registration',
+                'New event registration',
+                user_display_name($pdo, $userId) . ' registered for ' . $event['title'] . '.',
+                '/event/' . $eventId,
+                $userId
+            );
 
             echo json_encode([
                 'success' => true,

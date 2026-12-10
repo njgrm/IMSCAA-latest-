@@ -100,6 +100,22 @@ try {
         $req_picture,
     ]);
 
+    // Push the new requirement to the members it applies to (Fix 3).
+    $newRequirementId = (int)$pdo->lastInsertId();
+    require_once __DIR__ . '/push.php';
+    notify_new_requirement(
+        $pdo,
+        (int)$club_id,
+        $newRequirementId,
+        $requirement_type,
+        $title,
+        $start_datetime,
+        $end_datetime,
+        $location,
+        (float)($requirement_type === 'fee' ? $amount_due : 0.0),
+        (int)$actor['user_id']
+    );
+
     // Return updated list
     $stmt2 = $pdo->prepare("
         SELECT 

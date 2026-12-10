@@ -129,6 +129,18 @@ try {
     if (!empty($invite['import_row_id'])) $pdo->prepare("UPDATE member_import_rows SET status='registered' WHERE row_id=?")->execute([$invite['import_row_id']]);
     audit_event($pdo, ['user_id'=>(int)$userId,'club_id'=>(int)$clubId,'role'=>strtolower($role)], 'account_registered', 'user', (int)$userId, (int)$userId);
     $pdo->commit();
+
+    require_once __DIR__ . '/push.php';
+    notify_operators(
+      $pdo,
+      (int)$clubId,
+      'member_registered',
+      'New member registered',
+      $fname . ' ' . $lname . ' joined the club.',
+      '/member/' . (int)$userId,
+      (int)$userId
+    );
+
     http_response_code(201);
     echo json_encode([
       'user_id' => $userId,

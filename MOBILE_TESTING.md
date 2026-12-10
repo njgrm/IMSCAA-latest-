@@ -151,6 +151,51 @@ Check these after installing **v1.3.0**. Test at 360 dp width if possible.
 
 ---
 
+## 2C. v1.4.0 fixes (`Fix3_IMSSCA.docx`)
+
+Check these after installing **v1.4.0**.
+
+**Login and theme**
+
+- [ ] The **DEMO ACCOUNTS** card is gone from the login screen.
+- [ ] The “IMSCCA Mobile · React Native + Expo · APK build” footer is gone.
+- [ ] A sun/moon button appears in the login top bar; tapping it switches light/dark immediately.
+- [ ] The chosen theme is still applied after signing in.
+
+**Registration**
+
+- [ ] **Course** opens a picker with the six listed programs (no typing required).
+- [ ] **Year** offers 1, 2, 3, 4; **Section** offers A, B, C, D.
+- [ ] Both **Password** and **Confirm password** have an eye button that shows/hides the text.
+- [ ] Completing the form still creates the account and signs in.
+
+**Activities and date fields**
+
+- [ ] Opening an **activity** and tapping **Register for this event** succeeds; no “Event not found” toast.
+- [ ] The registration appears again after leaving and reopening the activity.
+- [ ] Cancelling the registration also succeeds.
+- [ ] **Start** and **End** on the requirement form show a calendar icon.
+- [ ] Tapping the field opens a calendar; previous/next month, day tap, hour/minute steppers all respond.
+- [ ] **Set date** writes the chosen value back to the field and saves correctly.
+
+**Notifications**
+
+- [ ] With an officer account, creating an event/activity/fee triggers an alert on a member device.
+- [ ] Registering for an event shows an alert to officers/adviser (not to the member who registered).
+- [ ] Uploading a receipt alerts officers; verifying/rejecting it alerts the member.
+- [ ] Recording a payment or attendance alerts the member.
+- [ ] **More → Notifications → Alerts** lists the alerts; **Mark all read** clears the “new” badge.
+- [ ] While the app is open, a new alert also appears as a system notification.
+- [ ] Background push requires the Expo project id + FCM setup described in `MOBILE_APP.md` §12.3.
+
+**Notes:**
+
+```text
+
+```
+
+---
+
 ## 3. Member flows
 
 Sign in as `2024-0001` / `Member123!`.

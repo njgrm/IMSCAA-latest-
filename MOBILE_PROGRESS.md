@@ -2,9 +2,9 @@
 
 > **This is the first file to read in a new session.** It records what is finished, what is running, the exact APK, the next action, and what has actually been tested on a phone. Update it at the end of every session (append to the session log). Do not rely on chat history.
 
-**Last updated:** 2026-12-10 (local)
-**Status:** 🟢 **v1.3.0 APK built, verified, published, and committed** · 🟡 device install/verification pending · 🟡 video pending
-**Current release:** `IMSCCA-mobile-v1.3.0.apk` (Fix 2 layout corrections)
+**Last updated:** 2026-12-11 (local)
+**Status:** 🟢 **v1.4.0 APK built and published** · 🟡 device install/verification pending · 🟡 video pending
+**Current release:** `IMSCCA-mobile-v1.4.0.apk` (Fix 3: login, registration, activities, notifications)
 
 ---
 
@@ -15,7 +15,7 @@ Chat history is **not** carried into a new session. These files are. Start the n
 ```text
 Read AGENTS.md and MOBILE_PROGRESS.md first. Do not rely on previous chat history.
 Continue from MOBILE_PROGRESS.md section 2 (Next action).
-Current release: IMSCCA-mobile-v1.3.0.apk (53.6 MB, SHA-256 EEC326E1...BFF7).
+Current release: IMSCCA-mobile-v1.4.0.apk (53.7 MB, SHA-256 0A436CD6...F8A3F4).
 The remaining work is device installation/verification and the video. Update
 MOBILE_PROGRESS.md and MOBILE_TESTING.md at the end of the session.
 ```
@@ -26,7 +26,7 @@ If the agent does not read the files automatically, paste the prompt above or sa
 
 ## 1. Current objective
 
-Ship the corrected **v1.3.0** APK (the `Fix 2_IMSSCA.docx` layout pass), install it on the user’s Android phone, resolve the old “problem parsing the package” report, verify every correction in `MOBILE_TESTING.md` sections 2A and 2B, complete the device checklist, and record the 5–10 minute video.
+Ship the corrected **v1.4.0** APK (the `Fix3_IMSSCA.docx` pass: login cleanup + theme toggle, registration dropdowns and password eyes, activity registration + calendar pickers, and club notifications), install it on the user’s Android phone, resolve the old “problem parsing the package” report, verify every correction in `MOBILE_TESTING.md` sections 2A, 2B and 2C, complete the device checklist, and record the 5–10 minute video.
 
 The app is feature-complete for the rubric. The remaining work is **distribution and verification**, not new features.
 
@@ -36,10 +36,10 @@ The app is feature-complete for the rubric. The remaining work is **distribution
 
 ### Immediate (device)
 
-1. On the phone, open **<http://192.168.254.104/imscca.html>** and download **v1.3.0** (53.6 MB). Hard-refresh the page if an old cached copy appears.
+1. On the phone, open **<http://192.168.254.104/imscca.html>** and download **v1.4.0** (53.7 MB). Hard-refresh the page if an old cached copy appears.
 2. Before installing, check the file in **Files → Downloads**:
-   - exact size: **56,251,319 bytes (53.6 MB)**
-   - SHA-256: `EEC326E159AEC30354A1841724BBEE475ECB30B5981F3FABB0FA62BE2FB3BFF7`
+   - exact size: **56,271,199 bytes (53.7 MB)**
+   - SHA-256: `0A436CD63F60ED54780E1D8523C7DBFB87D71902E35FA68850186BE097F8A3F4`
 3. Tap the APK from **Files** (not the browser download bubble). Allow **Install unknown apps** when prompted.
 4. If Android still says **“There was a problem parsing the package”**:
    - the download is probably incomplete → delete and re-download, or
@@ -55,7 +55,7 @@ The app is feature-complete for the rubric. The remaining work is **distribution
 
 ### Then
 
-6. Verify the correction checklists in **`MOBILE_TESTING.md` sections 2A and 2B**, then run every other row and mark pass/fail with the date and phone model.
+6. Verify the correction checklists in **`MOBILE_TESTING.md` sections 2A, 2B and 2C**, then run every other row and mark pass/fail with the date and phone model.
 7. Record the video using `MOBILE_APP.md` section 10 outline (5–10 minutes).
 8. Source/docs are committed (`957dcdb`, `189bc12`); APKs stay git-ignored.
 
@@ -274,6 +274,7 @@ Append newest entries at the bottom. Keep it short but factual.
 | 2026-12-11 | Web dashboard only (mobile untouched): fit placeholder art + open full pages from cards | `RequirementImage` letterboxes the question-mark placeholder (the old `object-cover` cropped it into grey blobs) and falls back on broken URLs; new member pages `/my-payments` and `/my-events` with sidebar entries; the two dashboard cards now navigate and show a "View all" affordance; `tsc`, eslint and `npm run build` pass; verified in the browser as `2024-0001` | unchanged | Mobile next step unchanged: install v1.3.0 and run `MOBILE_TESTING.md` 2B |
 | 2026-12-11 | Web parity with the mobile fee screen: pay / upload proof | `FeeDetailModal` on `/my-payments` mirrors `mobile/…/fee/[id].tsx`: balance hero, take photo / choose image, browser-side compression to the 3 MB server cap (`src/utils/imageUpload.ts`), optional note, `upload_payment_proof.php`, receipts list with pending/verified/rejected + review note + lightbox, and officer-recorded payment history from `get_transaction_payments.php`; tsc, eslint, build pass; upload tested in-browser then test row/file removed | unchanged | Mobile next step unchanged |
 | 2026-12-11 | Web member summary cards open their pages | Total Paid / Pending / Completed are now links into `/my-payments` (with `?status=pending` / `?status=paid`); Upcoming Events links to `/my-events`; `/my-payments` gained All/Pending/Paid filter chips with counts that keep the URL in sync; metric row is 1 / 2 / 4 columns (base / sm / xl); tsc, eslint, build pass; clicked all four cards in the browser | unchanged | Mobile next step unchanged |
+| 2026-12-11 | Apply `Fix3_IMSSCA.docx` (mobile) | Login: demo card + footer removed, sun/moon theme toggle. Register: course/year/section picker sheets, eye buttons on both passwords. Activities: `register_for_event.php` + `get_event_registrations.php` accept `event`/`activity` (fixes “Event not found”); new `DateTimeField` calendar for requirement start/end. Notifications: `app_notifications` + `push_tokens` tables, `push.php`, `register_push_token.php`, `get_notifications.php`, `mark_notifications_read.php`, triggers on requirements/registration/proofs/payments/attendance/signup, mobile watcher + Alerts feed. Verified: tsc 0 errors, Android export bundles, PHP lint clean, activity registration returned success + operator alerts then test rows removed, notifier CLI test cleaned up | **v1.4.0** built 7m 43s, 53.7 MB, SHA `0A436CD6…F8A3F4`, published to htdocs (HTTP 200) | Install v1.4.0 on the phone, run `MOBILE_TESTING.md` 2C; background push still needs an Expo project id + FCM |
 
 ---
 

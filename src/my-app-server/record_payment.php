@@ -19,7 +19,8 @@ try {
     $pdo = db();
     $pdo->beginTransaction();
     $stmt = $pdo->prepare(
-        'SELECT t.transaction_id,t.user_id,t.amount_due,t.is_voided
+        'SELECT t.transaction_id,t.user_id,t.amount_due,t.is_voided,t.requirement_id,
+                r.title AS requirement_title
          FROM transactions t JOIN requirements r ON r.requirement_id=t.requirement_id
          JOIN users u ON u.user_id=t.user_id
          WHERE t.transaction_id=? AND r.club_id=? AND u.club_id=? FOR UPDATE'
@@ -53,6 +54,17 @@ try {
         'transaction_id'=>$transactionId,'amount'=>$amount,'payment_method'=>$method,'reference'=>$reference ?: null
     ]);
     $pdo->commit();
+    require_once __DIR__ . '/push.php';
+    notify_users(
+        $pdo,
+        (int)$actor['club_id'],
+        [(int)$transaction['user_id']],
+        'payment_recorded',
+        'Payment recorded',
+        '₱' . number_format($amount, 2) . ' was recorded for ' . ((string)($transaction['requirement_title'] ?: 'your fee')) . '.',
+        '/fee/' . (int)$transaction['requirement_id'],
+        (int)$actor['user_id']
+    );
     echo json_encode(['success'=>true,'duplicate'=>false,'payment_id'=>$paymentId] + $totals);
 } catch (Throwable $e) {
     if (isset($pdo) && $pdo->inTransaction()) $pdo->rollBack();

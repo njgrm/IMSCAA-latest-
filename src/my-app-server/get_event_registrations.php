@@ -67,7 +67,7 @@ try {
                 AND er.requirement_id = ar.requirement_id
             WHERE er.requirement_id = :requirement_id
                 AND r.club_id = :club_id
-                AND r.requirement_type = 'event'
+                AND r.requirement_type IN ('event', 'activity')
                 AND er.status = 'registered' {$memberFilter}
             ORDER BY u.user_lname, u.user_fname
         ");
@@ -110,7 +110,7 @@ try {
             LEFT JOIN attendance_records ar ON er.user_id = ar.user_id
                 AND er.requirement_id = ar.requirement_id
             WHERE r.club_id = :club_id
-                AND r.requirement_type = 'event'
+                AND r.requirement_type IN ('event', 'activity')
                 AND er.status = 'registered' {$memberFilter}
             ORDER BY r.start_datetime DESC, u.user_lname, u.user_fname
         ");
@@ -129,3 +129,4 @@ try {
     api_error(500, 'Unable to load event registrations.', 'DATABASE_ERROR');
 }
 ?>
+

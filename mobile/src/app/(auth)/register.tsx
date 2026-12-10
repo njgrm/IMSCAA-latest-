@@ -2,11 +2,22 @@ import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { AppHeader, Button, Card, Input, Screen } from '@/components/ui';
+import { AppHeader, Button, Card, Input, Screen, Select } from '@/components/ui';
 import { apiPost, apiRequest } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useToast } from '@/lib/toast';
 import { type Palette, radius, spacing, useTheme, useThemedStyles } from '@/lib/theme';
+
+const COURSES = [
+  'BS in Information Technology',
+  'BS in Information System',
+  'BS in Computer Engineering',
+  'BS in Electronics and Communication Engineering',
+  'BTV Teacher Education',
+  'BS in Industrial Technology',
+];
+const YEARS = ['1', '2', '3', '4'];
+const SECTIONS = ['A', 'B', 'C', 'D'];
 
 interface InviteInfo {
   valid: boolean;
@@ -38,6 +49,8 @@ export default function RegisterScreen() {
   const [section, setSection] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -158,13 +171,35 @@ export default function RegisterScreen() {
           </View>
           <Input label="LAST NAME *" value={lname} onChangeText={setLname} />
           <Input label="EMAIL *" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} />
-          <Input label="COURSE *" value={course} onChangeText={setCourse} placeholder="e.g. BS Information Technology" />
+          <Select label="COURSE *" value={course} options={COURSES} onChange={setCourse} placeholder="Select your course" />
           <View style={styles.twoCol}>
-            <Input label="YEAR *" value={year} onChangeText={setYear} keyboardType="number-pad" containerStyle={styles.flex} />
-            <Input label="SECTION *" value={section} onChangeText={setSection} autoCapitalize="characters" containerStyle={styles.flex} />
+            <Select label="YEAR *" value={year} options={YEARS} onChange={setYear} placeholder="Year" containerStyle={styles.flex} />
+            <Select label="SECTION *" value={section} options={SECTIONS} onChange={setSection} placeholder="Section" containerStyle={styles.flex} />
           </View>
-          <Input label="PASSWORD *" value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none" />
-          <Input label="CONFIRM PASSWORD *" value={confirm} onChangeText={setConfirm} secureTextEntry autoCapitalize="none" />
+          <Input
+            label="PASSWORD *"
+            value={password}
+            onChangeText={setPassword}
+            secureTextEntry={!showPassword}
+            autoCapitalize="none"
+            right={
+              <Pressable onPress={() => setShowPassword((value) => !value)} hitSlop={10} accessibilityRole="button" accessibilityLabel={showPassword ? 'Hide password' : 'Show password'}>
+                <Ionicons name={showPassword ? 'eye-off-outline' : 'eye-outline'} size={20} color={colors.muted} />
+              </Pressable>
+            }
+          />
+          <Input
+            label="CONFIRM PASSWORD *"
+            value={confirm}
+            onChangeText={setConfirm}
+            secureTextEntry={!showConfirm}
+            autoCapitalize="none"
+            right={
+              <Pressable onPress={() => setShowConfirm((value) => !value)} hitSlop={10} accessibilityRole="button" accessibilityLabel={showConfirm ? 'Hide password' : 'Show password'}>
+                <Ionicons name={showConfirm ? 'eye-off-outline' : 'eye-outline'} size={20} color={colors.muted} />
+              </Pressable>
+            }
+          />
 
           {error ? (
             <View style={styles.error}>

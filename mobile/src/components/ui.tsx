@@ -4,6 +4,7 @@ import React from 'react';
 import {
   ActivityIndicator,
   Image,
+  Modal,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -311,6 +312,78 @@ export function Input({
         {right ? <View style={styles.inputRight}>{right}</View> : null}
       </View>
       {error ? <Text style={styles.errorText}>{error}</Text> : null}
+    </View>
+  );
+}
+
+type SelectOption = string | { label: string; value: string };
+
+export function Select({
+  label,
+  value,
+  options,
+  onChange,
+  placeholder = 'Select an option',
+  error,
+  disabled = false,
+  containerStyle,
+}: {
+  label?: string;
+  value: string;
+  options: SelectOption[];
+  onChange: (value: string) => void;
+  placeholder?: string;
+  error?: string | null;
+  disabled?: boolean;
+  containerStyle?: StyleProp<ViewStyle>;
+}) {
+  const { colors, styles } = useUI();
+  const [open, setOpen] = React.useState(false);
+  const items = options.map((option) => (typeof option === 'string' ? { label: option, value: option } : option));
+  const selected = items.find((option) => option.value === value);
+
+  return (
+    <View style={[styles.field, containerStyle]}>
+      {label ? <Text style={styles.label}>{label}</Text> : null}
+      <Pressable
+        onPress={disabled ? undefined : () => setOpen(true)}
+        accessibilityRole="button"
+        accessibilityLabel={label ? `${label}: ${selected?.label ?? placeholder}` : selected?.label ?? placeholder}
+        style={({ pressed }) => [styles.inputWrap, error ? styles.inputError : null, pressed && !disabled && styles.pressed, disabled && styles.disabled]}
+      >
+        <Text style={[styles.selectValue, !selected && styles.selectPlaceholder]} numberOfLines={2}>
+          {selected?.label ?? placeholder}
+        </Text>
+        <Ionicons name="chevron-down" size={18} color={colors.muted} />
+      </Pressable>
+      {error ? <Text style={styles.errorText}>{error}</Text> : null}
+
+      <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
+        <Pressable style={styles.sheetBackdrop} onPress={() => setOpen(false)}>
+          <Pressable style={styles.sheet} onPress={() => undefined}>
+            <View style={styles.sheetHandle} />
+            <Text style={styles.sheetTitle}>{label ?? 'Choose an option'}</Text>
+            <ScrollView style={styles.sheetList} showsVerticalScrollIndicator={false}>
+              {items.map((option) => {
+                const active = option.value === value;
+                return (
+                  <Pressable
+                    key={option.value}
+                    onPress={() => {
+                      onChange(option.value);
+                      setOpen(false);
+                    }}
+                    style={({ pressed }) => [styles.sheetOption, pressed && styles.pressed]}
+                  >
+                    <Text style={[styles.sheetOptionText, active && styles.sheetOptionTextActive]}>{option.label}</Text>
+                    {active ? <Ionicons name="checkmark" size={18} color={colors.primaryMid} /> : null}
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+          </Pressable>
+        </Pressable>
+      </Modal>
     </View>
   );
 }
@@ -686,6 +759,33 @@ const makeStyles = (colors: Palette) =>
     input: { flex: 1, fontSize: 15, color: colors.text, paddingVertical: 12 },
     inputMultiline: { minHeight: 90, textAlignVertical: 'top' },
     inputRight: { paddingLeft: spacing.sm },
+    selectValue: { flex: 1, fontSize: 15, color: colors.text, paddingVertical: 14, paddingRight: spacing.sm, lineHeight: 20 },
+    selectPlaceholder: { color: colors.muted },
+    sheetBackdrop: { flex: 1, backgroundColor: 'rgba(3,7,18,0.65)', justifyContent: 'flex-end' },
+    sheet: {
+      backgroundColor: colors.card,
+      borderTopLeftRadius: radius.lg,
+      borderTopRightRadius: radius.lg,
+      borderWidth: 1,
+      borderColor: colors.border,
+      paddingHorizontal: spacing.lg,
+      paddingTop: spacing.sm,
+      paddingBottom: spacing.xl,
+      maxHeight: '78%',
+    },
+    sheetHandle: { alignSelf: 'center', width: 44, height: 4, borderRadius: 2, backgroundColor: colors.border, marginBottom: spacing.md },
+    sheetTitle: { fontSize: 15, fontWeight: '800', color: colors.text, marginBottom: spacing.sm },
+    sheetList: { maxHeight: 380 },
+    sheetOption: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.sm,
+      paddingVertical: 13,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.border,
+    },
+    sheetOptionText: { flex: 1, fontSize: 14.5, color: colors.text, lineHeight: 20 },
+    sheetOptionTextActive: { color: colors.primaryMid, fontWeight: '800' },
     errorText: { fontSize: 12, color: colors.danger, fontWeight: '600' },
     badge: { paddingHorizontal: 9, paddingVertical: 4, borderRadius: radius.pill, alignSelf: 'flex-start' },
     badgeSm: { paddingHorizontal: 7, paddingVertical: 2 },

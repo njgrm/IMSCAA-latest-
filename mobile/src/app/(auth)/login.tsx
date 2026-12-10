@@ -15,7 +15,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { BrandMark, Button, Input, Wordmark } from '@/components/ui';
+import { BrandMark, Button, Input, ThemeToggle, Wordmark } from '@/components/ui';
 import { getApiBase, normalizeBase, pingServer, setApiBase } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { type Palette, radius, spacing, useTheme, useThemedStyles } from '@/lib/theme';
@@ -23,12 +23,6 @@ import { useToast } from '@/lib/toast';
 
 const LOGO_LIGHT = require('../../../assets/brand/logo.png');
 const LOGO_DARK = require('../../../assets/brand/logo-dark.png');
-
-const DEMO_ACCOUNTS = [
-  { label: 'Adviser', school: 'ADV-0001', password: 'Admin123!' },
-  { label: 'President', school: 'PRES-0001', password: 'Officer123!' },
-  { label: 'Member', school: '2024-0001', password: 'Member123!' },
-];
 
 export default function LoginScreen() {
   const { signIn } = useAuth();
@@ -94,6 +88,7 @@ export default function LoginScreen() {
             <BrandMark size={34} />
             <Wordmark size={19} />
           </View>
+          <ThemeToggle size={38} />
         </View>
 
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.flex}>
@@ -180,29 +175,6 @@ export default function LoginScreen() {
                 </View>
               ) : null}
             </View>
-
-            <View style={styles.demo}>
-              <Text style={styles.demoTitle}>DEMO ACCOUNTS</Text>
-              <Text style={styles.demoHint}>Tap an account to fill the form.</Text>
-              <View style={styles.demoRow}>
-                {DEMO_ACCOUNTS.map((account) => (
-                  <Pressable
-                    key={account.school}
-                    onPress={() => {
-                      setSchoolId(account.school);
-                      setPassword(account.password);
-                      setError(null);
-                    }}
-                    style={({ pressed }) => [styles.demoChip, pressed && { opacity: 0.7 }]}
-                  >
-                    <Text style={styles.demoChipLabel}>{account.label}</Text>
-                    <Text style={styles.demoChipId}>{account.school}</Text>
-                  </Pressable>
-                ))}
-              </View>
-            </View>
-
-            <Text style={styles.footer}>IMSCCA Mobile · React Native + Expo · APK build</Text>
           </ScrollView>
         </KeyboardAvoidingView>
       </SafeAreaView>
@@ -279,22 +251,4 @@ const makeStyles = (colors: Palette) =>
     testOk: { color: colors.primaryMid },
     testBad: { color: colors.danger },
     serverCurrent: { fontSize: 10, color: colors.muted, marginTop: 6 },
-    demo: {
-      marginTop: spacing.lg,
-      backgroundColor: colors.card,
-      borderRadius: radius.md,
-      padding: spacing.md,
-      borderWidth: 1,
-      borderColor: colors.border,
-      width: '100%',
-      maxWidth: 520,
-      alignSelf: 'center',
-    },
-    demoTitle: { fontSize: 10, fontWeight: '800', color: colors.muted, letterSpacing: 0.8 },
-    demoHint: { fontSize: 11, color: colors.muted, marginTop: 2, marginBottom: spacing.sm },
-    demoRow: { flexDirection: 'row', gap: spacing.sm },
-    demoChip: { flex: 1, backgroundColor: colors.primarySoft, borderRadius: radius.sm, paddingVertical: spacing.sm, alignItems: 'center' },
-    demoChipLabel: { fontSize: 11, fontWeight: '800', color: colors.primaryMid },
-    demoChipId: { fontSize: 9, color: colors.muted, marginTop: 1 },
-    footer: { textAlign: 'center', fontSize: 10, color: colors.muted, marginTop: spacing.xl },
   });

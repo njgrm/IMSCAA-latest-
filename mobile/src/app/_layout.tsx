@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import React, { useEffect } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import NotificationWatcher from '@/components/NotificationWatcher';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { configureChannels } from '@/lib/notifications';
 import { spacing, ThemeProvider, useTheme } from '@/lib/theme';
@@ -32,6 +33,7 @@ function RootNavigator() {
 
   return (
     <>
+      <NotificationWatcher />
       <StatusBar style={isDark ? 'light' : 'dark'} />
       <Stack
         screenOptions={{

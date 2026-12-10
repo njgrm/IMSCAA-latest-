@@ -233,6 +233,18 @@ try {
 
         $pdo->commit();
 
+        require_once __DIR__ . '/push.php';
+        notify_users(
+            $pdo,
+            $clubId,
+            [(int)$userIdToRecord],
+            'attendance_recorded',
+            'Attendance recorded',
+            'You were marked ' . $attendanceStatus . ' for ' . $requirement['title'] . '.',
+            '/attendance/' . (int)$attendanceId,
+            (int)$verifierUserId
+        );
+
         echo json_encode([
             'success' => true,
             'message' => 'Attendance recorded successfully',

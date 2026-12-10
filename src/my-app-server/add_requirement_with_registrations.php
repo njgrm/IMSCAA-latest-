@@ -169,6 +169,32 @@ try {
         // Commit transaction
         $pdo->commit();
 
+        require_once __DIR__ . '/push.php';
+        $assigned = array_map(static fn(array $user): int => (int)$user['user_id'], $eligibleUsers ?? []);
+        if ($assigned) {
+            $when = strtotime($startDatetime) ?: time();
+            $dateText = date('M j, Y g:i A', $when);
+            $label = $requirementType === 'fee' ? 'Fee' : ($requirementType === 'activity' ? 'Activity' : 'Event');
+            $body = $label . ' "' . $title . '" is assigned to you';
+            if ($requirementType === 'fee') {
+                $body .= ' — ₱' . number_format((float)$amountDue, 2) . ' due ' . date('M j, Y', strtotime($endDatetime) ?: $when);
+            } else {
+                $body .= ' on ' . $dateText . ($location !== '' ? ' at ' . $location : '');
+            }
+            $body .= '.';
+            $link = $requirementType === 'fee' ? '/fee/' . $requirementId : '/event/' . $requirementId;
+            notify_users(
+                $pdo,
+                (int)$clubId,
+                $assigned,
+                'requirement_assigned',
+                'New ' . strtolower($label) . ': ' . $title,
+                $body,
+                $link,
+                (int)$userId
+            );
+        }
+
         $message = 'Requirement created successfully';
         if (in_array($requirementType, ['event', 'activity'])) {
             $message .= " with {$registeredCount} user registrations";

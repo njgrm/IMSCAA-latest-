@@ -1,5 +1,7 @@
 import * as Notifications from 'expo-notifications';
+import Constants from 'expo-constants';
 import { Platform } from 'react-native';
+import { apiPost } from './api';
 import { money, parseDate } from './format';
 import { readReminders, writeReminders } from './storage';
 import type { Requirement, Transaction } from './types';
@@ -45,6 +47,30 @@ export async function ensureNotificationPermissions(): Promise<boolean> {
     if (!current.canAskAgain) return false;
     const requested = await Notifications.requestPermissionsAsync();
     return requested.granted;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Registers this device with the backend so club alerts can be pushed even when
+ * the app is closed. Needs an Expo project id in app.json
+ * (`expo.extra.eas.projectId`); without one the app still receives the in-app
+ * feed and local notifications while it is running.
+ */
+export async function registerPushToken(): Promise<boolean> {
+  try {
+    const allowed = await ensureNotificationPermissions();
+    if (!allowed) return false;
+
+    const extra = (Constants.expoConfig?.extra ?? {}) as { eas?: { projectId?: string }; pushProjectId?: string };
+    const projectId = extra.pushProjectId ?? extra.eas?.projectId ?? (Constants as unknown as { easConfig?: { projectId?: string } }).easConfig?.projectId;
+    if (!projectId) return false;
+
+    const token = (await Notifications.getExpoPushTokenAsync({ projectId })).data;
+    if (!token) return false;
+    await apiPost('/register_push_token.php', { expo_token: token, platform: Platform.OS });
+    return true;
   } catch {
     return false;
   }

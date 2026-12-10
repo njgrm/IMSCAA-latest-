@@ -14,6 +14,8 @@ import {
   SectionTitle,
 } from '@/components/ui';
 import { formatDate, formatDateTime, money, num, relativeFromNow } from '@/lib/format';
+import { apiGet, apiPost } from '@/lib/api';
+import type { ServerAlert } from '@/components/NotificationWatcher';
 import {
   cancelAllReminders,
   ensureNotificationPermissions,
@@ -26,6 +28,14 @@ import { useToast } from '@/lib/toast';
 import type { Requirement, Transaction } from '@/lib/types';
 import { useApiQuery } from '@/lib/useApi';
 
+const alertIcon = (kind: string): keyof typeof Ionicons.glyphMap => {
+  if (kind.includes('payment') || kind.includes('fee')) return 'cash-outline';
+  if (kind.includes('attendance')) return 'checkmark-circle-outline';
+  if (kind.includes('registration') || kind.includes('event') || kind.includes('activity')) return 'calendar-outline';
+  if (kind.includes('member')) return 'person-add-outline';
+  return 'notifications-outline';
+};
+
 export default function NotificationsScreen() {
   const toast = useToast();
   const { colors } = useTheme();
@@ -35,6 +45,7 @@ export default function NotificationsScreen() {
   const [permission, setPermission] = useState('checking');
   const [scheduled, setScheduled] = useState(0);
   const [busy, setBusy] = useState(false);
+  const [alerts, setAlerts] = useState<ServerAlert[]>([]);
 
   const refreshPermission = async () => {
     const status = await Notifications.getPermissionsAsync();
@@ -42,9 +53,41 @@ export default function NotificationsScreen() {
     setScheduled(await scheduledReminderCount());
   };
 
+  const reloadAlerts = async () => {
+    try {
+      const feed = await apiGet<{ notifications: ServerAlert[]; unread: number }>('/get_notifications.php', { limit: 30 });
+      setAlerts(Array.isArray(feed?.notifications) ? feed.notifications : []);
+    } catch {
+      // The reminder sections stay usable when the alert feed is offline.
+    }
+  };
+
   useEffect(() => {
     void refreshPermission();
+    void reloadAlerts();
   }, []);
+
+  const openAlert = async (alert: ServerAlert) => {
+    if (!alert.is_read) {
+      try {
+        await apiPost('/mark_notifications_read.php', { notification_id: alert.notification_id });
+        void reloadAlerts();
+      } catch {
+        // Reading an alert is best-effort.
+      }
+    }
+    if (alert.link) router.push(alert.link as never);
+  };
+
+  const markAllRead = async () => {
+    try {
+      await apiPost('/mark_notifications_read.php', {});
+      await reloadAlerts();
+      toast.success('Alerts marked as read.');
+    } catch {
+      toast.error('Could not update the alerts.');
+    }
+  };
 
   const upcoming = useMemo(() => {
     const now = Date.now();
@@ -93,7 +136,7 @@ export default function NotificationsScreen() {
 
   return (
     <Screen refreshing={requirements.refreshing || transactions.refreshing} onRefresh={() => { requirements.refresh(); transactions.refresh(); void refreshPermission(); }}>
-      <AppHeader title="Reminders" subtitle="Notifications for events and fees" back onBack={() => router.back()} right={<Badge label={`${scheduled} scheduled`} />} />
+      <AppHeader title="Notifications" subtitle="Alerts, event and fee reminders" back onBack={() => router.back()} right={<Badge label={`${alerts.filter((item) => !item.is_read).length} new`} />} />
 
       <Card style={styles.status}>
         <View style={[styles.statusIcon, { backgroundColor: permission === 'granted' ? colors.primarySoft : colors.warningSoft }]}>
@@ -114,6 +157,32 @@ export default function NotificationsScreen() {
         <Button title="Test" icon="notifications-outline" variant="ghost" onPress={test} style={{ width: 96 }} />
       </View>
       <Button title="Clear all scheduled reminders" icon="trash-outline" variant="ghost" compact onPress={cancel} style={{ marginTop: spacing.sm }} />
+
+      <SectionTitle
+        title="Alerts"
+        action={alerts.some((item) => !item.is_read) ? 'Mark all read' : undefined}
+        onAction={() => void markAllRead()}
+      />
+      {alerts.slice(0, 12).map((alert) => (
+        <Card key={alert.notification_id} style={styles.row} onPress={() => void openAlert(alert)}>
+          <View style={styles.icon}>
+            <Ionicons name={alertIcon(alert.kind)} size={18} color={colors.primary} />
+          </View>
+          <View style={styles.flex}>
+            <Text style={styles.title} numberOfLines={2}>{alert.title}</Text>
+            <Text style={styles.meta} numberOfLines={2}>{alert.body}</Text>
+            <Text style={styles.alertTime}>{relativeFromNow(alert.created_at)}</Text>
+          </View>
+          {!alert.is_read ? <View style={styles.unreadDot} /> : <Ionicons name="chevron-forward" size={16} color={colors.border} />}
+        </Card>
+      ))}
+      {alerts.length === 0 ? (
+        <EmptyState
+          icon="notifications-outline"
+          title="No alerts yet"
+          message="New requirements, registrations, payments, and attendance updates will appear here."
+        />
+      ) : null}
 
       <SectionTitle title="Upcoming events" />
       {upcoming.map((item) => (
@@ -165,6 +234,8 @@ const makeStyles = (colors: Palette) =>
     icon: { width: 38, height: 38, borderRadius: 12, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
     title: { fontSize: 12.5, fontWeight: '700', color: colors.text },
     meta: { fontSize: 10, color: colors.muted, marginTop: 2 },
+    alertTime: { fontSize: 9.5, color: colors.muted, marginTop: 3, fontWeight: '600' },
+    unreadDot: { width: 9, height: 9, borderRadius: 5, backgroundColor: colors.primary },
     explainer: { padding: spacing.lg, marginTop: spacing.lg, backgroundColor: colors.card },
     explainerTitle: { fontSize: 12.5, fontWeight: '800', color: colors.text, marginBottom: 4 },
     explainerText: { fontSize: 10.5, color: colors.muted, lineHeight: 16 },

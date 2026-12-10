@@ -100,6 +100,20 @@ try {
         'path' => $relativePath,
     ]);
 
+    require_once __DIR__ . '/push.php';
+    $titleStmt = $pdo->prepare('SELECT title FROM requirements WHERE requirement_id = ?');
+    $titleStmt->execute([(int)$transaction['requirement_id']]);
+    $feeTitle = (string)($titleStmt->fetchColumn() ?: 'a fee');
+    notify_operators(
+        $pdo,
+        (int)$actor['club_id'],
+        'payment_proof_uploaded',
+        'Payment proof uploaded',
+        user_display_name($pdo, (int)$actor['user_id']) . ' uploaded a receipt for ' . $feeTitle . '.',
+        '/transaction/' . $transactionId,
+        (int)$actor['user_id']
+    );
+
     echo json_encode([
         'success' => true,
         'proof_id' => $proofId,

@@ -391,3 +391,53 @@ scripts/
 - [x] **APK file** — `IMSCCA-mobile-v1.3.0.apk` (signed; section 4.2)
 - [x] Project documentation (this file)
 - [ ] Video presentation — use the outline in section 10
+
+---
+
+## 12. Fix 3 changes (v1.4.0)
+
+Applied from `Fix3_IMSSCA.docx` in December 2026.
+
+### 12.1 Login and registration
+
+- Demo-account card and the “APK build” footer were removed from the login screen.
+- A sun/moon `ThemeToggle` now sits in the login top bar. It uses the same persisted `imscca.theme` choice as the dashboard, so the light/dark selection survives sign-in.
+- Registration uses dropdown sheets instead of free text for **Course**, **Year** (1–4) and **Section** (A–D). Courses: BS in Information Technology, BS in Information System, BS in Computer Engineering, BS in Electronics and Communication Engineering, BTV Teacher Education, BS in Industrial Technology.
+- Both password fields on registration have an eye button to show/hide the value.
+
+### 12.2 Activities
+
+- `register_for_event.php` and `get_event_registrations.php` accepted only `requirement_type = 'event'`, so registering for an **activity** returned “Event not found”. Both now accept `event` and `activity`, and the registration list in the app reflects it.
+- Requirement **start/end** fields use a new `DateTimeField`: a tappable field with a calendar icon that opens a month calendar (previous/next month, today marker) plus hour/minute steppers and a “Set date” confirmation.
+
+### 12.3 Notifications (server + app)
+
+New tables (migration `db_imscca/migrations/2026-12-11_notifications.sql`):
+
+| Table | Purpose |
+| --- | --- |
+| `app_notifications` | In-app alert feed: `user_id`, `kind`, `title`, `body`, `link`, `is_read` |
+| `push_tokens` | Expo push tokens per device (`expo_token`, `platform`) |
+
+New endpoints:
+
+| Endpoint | Purpose |
+| --- | --- |
+| `register_push_token.php` | Stores the device’s Expo push token for the signed-in user |
+| `get_notifications.php` | Returns the latest alerts + unread count for the user |
+| `mark_notifications_read.php` | Marks one alert, or all alerts, as read |
+
+Alerts are created by `push.php` (`notify_users`, `notify_members`, `notify_operators`, `notify_new_requirement`) and wired into:
+
+- `add_requirement.php` → every member of the club gets the new event/activity/fee.
+- `register_for_event.php` → officers/adviser get registrations and cancellations.
+- `upload_payment_proof.php` → officers get “payment proof uploaded”.
+- `review_payment_proof.php` → the member is told the receipt was verified/rejected, including the review note.
+- `record_payment.php` → the member is told a payment was recorded.
+- `record_attendance.php` → the member is told they were marked present/late/excused.
+- `register.php` (invite) → officers get “new member registered”.
+
+The app registers its push token on start (`registerPushToken`), polls the feed every 25 seconds while open, and raises a local notification for each new alert; tapping one opens the linked screen. The Notifications screen lists the alerts, marks them read, and keeps the existing local event/fee reminders.
+
+**Enabling background push:** the device token step only runs when `expo.extra.eas.projectId` (or `extra.pushProjectId`) is set in `mobile/app.json`. Real delivery while the app is closed also needs the FCM credentials attached to that Expo project. Until then the feed and local notifications work while the app is running, and the server-side push code is ready.
+
