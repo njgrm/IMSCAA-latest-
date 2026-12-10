@@ -35,7 +35,7 @@ export default function TabsLayout() {
           paddingTop: 6,
           paddingBottom: Platform.OS === 'ios' ? 22 : 8,
         },
-        tabBarLabelStyle: { fontSize: 10, fontWeight: '700' },
+        tabBarLabelStyle: { fontSize: 9, fontWeight: '700' },
         tabBarItemStyle: { borderRadius: 10 },
         sceneStyle: { backgroundColor: colors.bg },
       }}

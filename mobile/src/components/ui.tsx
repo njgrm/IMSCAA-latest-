@@ -129,7 +129,7 @@ export function AppHeader({
   right,
   large = false,
   style,
-  showTheme = true,
+  showTheme = false,
   showBrand = false,
 }: {
   title: string;
@@ -362,6 +362,7 @@ export function StatCard({
   tone = 'green',
   sub,
   style,
+  onPress,
 }: {
   label: string;
   value: string | number;
@@ -369,19 +370,20 @@ export function StatCard({
   tone?: StatTone | 'primary' | 'accent' | 'info' | 'danger';
   sub?: string;
   style?: StyleProp<ViewStyle>;
+  onPress?: () => void;
 }) {
   const { styles } = useUI();
   const resolved: StatTone =
     tone === 'primary' ? 'green' : tone === 'accent' ? 'orange' : tone === 'info' ? 'blue' : tone === 'danger' ? 'red' : tone;
   const gradient = statGradients[resolved];
-  return (
+  const content = (
     <LinearGradient colors={gradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.statCard, style]}>
       <View style={styles.statTop}>
-        <Text style={styles.statLabel} numberOfLines={1}>
+        <Text style={styles.statLabel} numberOfLines={2}>
           {label}
         </Text>
         <View style={styles.statIcon}>
-          <Ionicons name={icon} size={18} color="#FFFFFF" />
+          <Ionicons name={icon} size={16} color="#FFFFFF" />
         </View>
       </View>
       <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.65}>
@@ -389,6 +391,17 @@ export function StatCard({
       </Text>
       {sub ? <Text style={styles.statSub}>{sub}</Text> : null}
     </LinearGradient>
+  );
+  if (!onPress) return content;
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={`${label}: ${value}`}
+      style={({ pressed }) => [styles.statPress, pressed && styles.statPressed]}
+    >
+      {content}
+    </Pressable>
   );
 }
 
@@ -438,7 +451,7 @@ export function Segmented<T extends string>({
             onPress={() => onChange(option.value)}
             style={[styles.segment, active && styles.segmentActive]}
           >
-            <Text style={[styles.segmentText, active && styles.segmentTextActive]} numberOfLines={1}>
+            <Text style={[styles.segmentText, active && styles.segmentTextActive]} numberOfLines={2}>
               {option.label}
             </Text>
           </Pressable>
@@ -669,21 +682,25 @@ const makeStyles = (colors: Palette) =>
     statCard: {
       flex: 1,
       minWidth: 0,
+      minHeight: 96,
       borderRadius: radius.md,
       padding: spacing.md,
       overflow: 'hidden',
+      justifyContent: 'space-between',
     },
-    statTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
+    statPress: { flex: 1, minWidth: 0, borderRadius: radius.md },
+    statPressed: { opacity: 0.85, transform: [{ scale: 0.985 }] },
+    statTop: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: spacing.sm },
     statIcon: {
-      width: 32,
-      height: 32,
-      borderRadius: 16,
+      width: 29,
+      height: 29,
+      borderRadius: 15,
       alignItems: 'center',
       justifyContent: 'center',
       backgroundColor: 'rgba(255,255,255,0.18)',
     },
     statValue: { fontSize: 26, fontWeight: '800', color: '#FFFFFF', letterSpacing: -0.6, marginTop: spacing.sm },
-    statLabel: { flex: 1, fontSize: 12, color: 'rgba(255,255,255,0.92)', fontWeight: '600' },
+    statLabel: { flex: 1, fontSize: 11.5, lineHeight: 15, color: 'rgba(255,255,255,0.94)', fontWeight: '700' },
     statSub: { fontSize: 10, color: 'rgba(255,255,255,0.8)', marginTop: 2 },
     sectionTitle: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: spacing.xl, marginBottom: spacing.md },
     sectionTitleText: { fontSize: 16, fontWeight: '800', color: colors.text, letterSpacing: -0.2 },
@@ -697,9 +714,17 @@ const makeStyles = (colors: Palette) =>
       marginBottom: spacing.md,
     },
     segmentedScroll: { paddingRight: spacing.lg, marginBottom: spacing.md },
-    segment: { flex: 1, paddingVertical: 7, paddingHorizontal: 10, borderRadius: radius.sm, alignItems: 'center' },
+    segment: {
+      flex: 1,
+      minHeight: 34,
+      paddingVertical: 7,
+      paddingHorizontal: 4,
+      borderRadius: radius.sm,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
     segmentActive: { backgroundColor: colors.primary },
-    segmentText: { fontSize: 12, fontWeight: '700', color: colors.muted },
+    segmentText: { fontSize: 11, lineHeight: 14, fontWeight: '700', color: colors.muted, textAlign: 'center' },
     segmentTextActive: { color: '#FFFFFF' },
     search: {
       flexDirection: 'row',

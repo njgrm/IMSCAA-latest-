@@ -7,7 +7,6 @@ import {
   EmptyState,
   ErrorView,
   FAB,
-  IconButton,
   LoadingView,
   Screen,
   SearchBar,
@@ -67,7 +66,6 @@ export default function TransactionsScreen() {
           large
           title="Transactions"
           subtitle={`${list.length} obligations · ₱${totals.balance.toLocaleString('en-PH', { minimumFractionDigits: 2 })} outstanding`}
-          right={<IconButton icon="add" tone="primary" onPress={() => router.push({ pathname: '/transaction/[id]', params: { id: 'new' } })} accessibilityLabel="Add transaction" />}
         />
 
         <SearchBar value={search} onChangeText={setSearch} placeholder="Search member or fee" />

@@ -2,8 +2,8 @@
 
 > Only mark a check as passed if it was performed on the physical phone. Record the phone model, Android version, app version, and date. This file is the evidence log for the “testing” part of the rubric.
 
-**Current build under test:** `IMSCCA-mobile-v1.1.0.apk` (versionCode 2)  
-**APK SHA-256:** `EBEC29E684F3F29FDD89BC336793168866C44218B2BC1D20A7ACD8C07FD6736E`  
+**Current build under test:** `IMSCCA-mobile-v1.2.0.apk` (versionCode 3)
+**APK SHA-256:** `482840E9754E9321245E7A86DE0EB1F2F4C6FB49B9EA0E4191D1D9584CA2668D`
 **Download:** <http://192.168.254.104/imscca.html>
 
 ---
@@ -16,7 +16,7 @@
 | Phone model | _not run_ |
 | Android version | _not run_ |
 | ABI | _not run_ |
-| App version | 1.1.0 (expected) |
+| App version | 1.2.0 (expected) |
 | Backend URL used | `http://192.168.254.104/my-app-server` |
 | Install method | browser download / USB `adb install` |
 | Result | ⬜ Pass · ⬜ Fail · ⬜ Blocked |
@@ -28,12 +28,12 @@ If the APK does not install, fill the **Parse-error diagnosis** section before c
 ## 1. Install and launch
 
 - [ ] Phone is Android **7.0 (API 24) or newer**.
-- [ ] Downloaded file is exactly **56,244,023 bytes (53.6 MB)**.
+- [ ] Downloaded file is exactly **56,245,639 bytes (53.6 MB)**.
 - [ ] Installer completes without “problem parsing the package”.
 - [ ] App icon shows the IMSCCA logo (not the old “I”).
 - [ ] Splash shows the IMSCCA logo (light or dark according to system).
 - [ ] App opens to the **Log In** screen; no red error screen.
-- [ ] Sun/moon button is visible at the top right.
+- [ ] After signing in, the sun/moon button is visible at the top right of the dashboard.
 
 **Notes:**
 
@@ -55,6 +55,47 @@ If the APK does not install, fill the **Parse-error diagnosis** section before c
 - [ ] Sign in as `ADV-0001` / `Admin123!`.
 - [ ] Admin dashboard shows blue/green/red/purple stat cards.
 - [ ] Tab bar changes for admin (Members, Requirements, Money, More).
+
+**Notes:**
+
+```text
+
+```
+
+---
+
+## 2A. v1.2.0 UI corrections (`Fix_IMSSCA.docx`)
+
+Check these after installing **v1.2.0**. They map one-to-one to the correction document.
+
+**Summary cards and dashboards**
+
+- [ ] Member dashboard labels are complete: **Total Paid**, **Pending**, **Completed**, **Upcoming Events** (no “Upcoming Eve…”).
+- [ ] Admin dashboard labels are complete: **Total Members**, **Total Transactions**, **Pending Transactions**, **Attendance Rate** (no “Total Transact…”).
+- [ ] Tap each summary card → it opens the matching screen or filter (Fees, Events, Members, Transactions, Attendance records).
+- [ ] Next-event card shows the title, date/time, venue, and countdown without crowding or truncation.
+
+**Menus and icons**
+
+- [ ] Profile → MY IMSCCA and SUPPORT icons are clearly visible (same green as the Info Card icons).
+- [ ] More → QR Scanner, Approvals, Attendance, Reports icons are visible.
+- [ ] More → Invite a member, Member directory, Audit history, Reminders, Settings, Help icons are visible.
+- [ ] No duplicate add button: Requirements, Transactions, and Members show only the floating action button, not a second “+” in the header.
+
+**Text and headers**
+
+- [ ] Attendance filter chips show **All**, **Attended**, **Absent / Excused** completely.
+- [ ] Activity history chips show **All**, **Attendance**, **Money**, **Members** completely.
+- [ ] Event details header is one line and vertically aligned; the status badge sits in the event card, not beside the title.
+- [ ] Members list shows the full course/strand text (for example “BS Information Technology”), not “BS Informati…”.
+- [ ] Bottom tab **Requirements** is not truncated.
+
+**Theme**
+
+- [ ] The sun/moon button appears only on the dashboard (member, officer, adviser).
+- [ ] It is absent from login and from other screen headers.
+- [ ] Switching it changes the whole app, and the choice survives an app restart.
+- [ ] Profile, More, Settings, and Help show **version 1.2.0**.
 
 **Notes:**
 
@@ -221,7 +262,7 @@ Complete only if the APK fails to install.
 | --- | --- |
 | Download source | browser / USB / file manager |
 | Downloaded bytes | |
-| Expected bytes | 56,244,023 |
+| Expected bytes | 56,245,639 |
 | Android version | |
 | Phone ABI (`adb shell getprop ro.product.cpu.abi`) | |
 | `adb install -r` output | |
@@ -232,7 +273,7 @@ Interpretation:
 - **File smaller than expected** → truncated download; re-download or copy over USB.
 - **`INSTALL_FAILED_OLDER_SDK`** or Android < 7.0 → this Expo/RN build cannot run; do not spend time rebuilding the same stack.
 - **`INSTALL_FAILED_INVALID_APK` / parse error with a full-size file** → capture `adb install` output and compare the APK hash; try the USB install path.
-- **`INSTALL_FAILED_UPDATE_INCOMPATIBLE`** → an old build signed with a different key is installed; uninstall the old IMSCCA app once, then install v1.1.0.
+- **`INSTALL_FAILED_UPDATE_INCOMPATIBLE`** → an old build signed with a different key is installed; uninstall the old IMSCCA app once, then install v1.2.0.
 
 ---
 

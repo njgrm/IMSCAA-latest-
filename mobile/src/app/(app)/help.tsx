@@ -4,6 +4,7 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { AppHeader, Card, Screen, SectionTitle } from '@/components/ui';
 import { getApiBase } from '@/lib/api';
+import { APP_VERSION } from '@/lib/appInfo';
 import { type Palette, spacing, useTheme, useThemedStyles } from '@/lib/theme';
 
 export default function HelpScreen() {
@@ -46,7 +47,7 @@ export default function HelpScreen() {
       </Card>
 
       <Card style={styles.meta}>
-        <Text style={styles.metaText}>App version 1.0.0</Text>
+        <Text style={styles.metaText}>App version {APP_VERSION}</Text>
         <Text style={styles.metaText}>Expo SDK 58 · React Native 0.88</Text>
         <Text style={styles.metaText}>API: {getApiBase()}</Text>
       </Card>

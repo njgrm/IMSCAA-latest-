@@ -16,13 +16,13 @@ The mobile version of the IMSCCA web system. It is a **native Android app built 
 | Framework | Expo SDK 58, React Native 0.88, TypeScript, Expo Router |
 | Backend | Existing PHP 8.2 endpoints + MariaDB 10.4 (XAMPP), unchanged business logic |
 | Auth | School ID + password → 30-day bearer token (hashed at rest) |
-| APK build | EAS Build profile `preview` with `android.buildType: "apk"` |
+| APK build | Local Gradle release via `scripts\build-apk.ps1` (EAS `preview` profile with `android.buildType: "apk"` also available) |
 | State / offline | AsyncStorage response cache, NetInfo offline banner |
 | Camera | `expo-camera` QR scanner, `expo-image-picker` receipt capture |
 | Notifications | `expo-notifications` local event/fee reminders |
 | QR display | `react-native-qrcode-svg` on the member's "My QR" screen |
 | Design | Mirrors the web app: `#111827` page, `#1F2937` surfaces, `#374151` borders, `#2E9B63`/`#3FBF7F` green, orange accents, real IMSCCA logo and web-style gradient stat cards |
-| Theme | Light / dark / system, persisted on the device; sun/moon toggle in every header and in Settings → Appearance |
+| Theme | Light / dark / system, persisted on the device; one sun/moon toggle on the dashboard (all roles) plus Settings → Appearance |
 
 ### Screens
 
@@ -38,7 +38,7 @@ The mobile UI uses the same visual language as the React/Vite web app, adapted t
 - **Logo:** the real `logo.png` / `logo_dark.png` and `headerlogo.png` / `headerlogoDark.png` assets from `src/assets/`, not a placeholder letter.
 - **Typography and cards:** white-on-dark headings, muted gray metadata, rounded bordered cards, and the web dashboard's gradient stat cards (blue, green, red, purple for admin; green, amber, teal, orange for members).
 - **Login:** logo, green "Log In" heading, bordered dark card, full-width green button, and the "Don't have an account yet? Sign Up" link.
-- **Theme:** the sun/moon button in every header switches dark ↔ light instantly and is saved in AsyncStorage; `Settings → Appearance` also offers Dark / Light / System.
+- **Theme:** a single sun/moon button on the dashboard (shown for member, officer, and adviser roles) switches dark ↔ light instantly and is saved in AsyncStorage. It is intentionally not repeated in every header; `Settings → Appearance` also offers Dark / Light / System.
 - **App icon and splash:** regenerated from the IMSCCA logo; Android adaptive icon has a white background, the mark as the foreground, and a monochrome layer.
 
 ---
@@ -205,7 +205,7 @@ The script:
 4. Builds `arm64-v8a` + `armeabi-v7a` only (real phones; no emulator ABIs), keeping the APK smaller.
 5. Writes the APK to the repository root and `mobile/dist/`.
 
-Output: `IMSCCA-mobile-v1.1.0.apk`.
+Output: `IMSCCA-mobile-v1.2.0.apk`.
 
 Keystore details (keep the file to sign future updates):
 
@@ -219,22 +219,22 @@ Keystore details (keep the file to sign future updates):
 
 | Property | Value |
 | --- | --- |
-| File | `C:\IMMSCA_Mb\IMSCCA-mobile-v1.1.0.apk` |
-| Size | 53.6 MB (56,244,023 bytes) |
-| SHA-256 | `EBEC29E684F3F29FDD89BC336793168866C44218B2BC1D20A7ACD8C07FD6736E` |
+| File | `C:\IMMSCA_Mb\IMSCCA-mobile-v1.2.0.apk` |
+| Size | 53.6 MB (56,245,639 bytes) |
+| SHA-256 | `482840E9754E9321245E7A86DE0EB1F2F4C6FB49B9EA0E4191D1D9584CA2668D` |
 | Package | `com.imscca.mobile` |
-| Version | 1.1.0 (versionCode 2) |
+| Version | 1.2.0 (versionCode 3) |
 | SDK range | minSdk 24 · targetSdk 36 · compileSdk 37 |
 | ABIs | `arm64-v8a`, `armeabi-v7a` |
 | Permissions | CAMERA, POST_NOTIFICATIONS, SCHEDULE_EXACT_ALARM |
 | Signer | `CN=IMSCCA Mobile, OU=Student Organization, O=IMSCCA, L=Manila, ST=Metro Manila, C=PH` |
-| Download | <http://192.168.254.104/IMSCCA-mobile-v1.1.0.apk> |
+| Download | <http://192.168.254.104/IMSCCA-mobile-v1.2.0.apk> |
 | Download page | <http://192.168.254.104/imscca.html> |
 
 Install directly on the phone (same Wi-Fi) or over USB:
 
 ```powershell
-adb install -r C:\IMMSCA_Mb\IMSCCA-mobile-v1.1.0.apk
+adb install -r C:\IMMSCA_Mb\IMSCCA-mobile-v1.2.0.apk
 ```
 
 If the phone shows **“There was a problem parsing the package”**, Android could not read the file. Check these in order:
@@ -283,7 +283,7 @@ The sign-in screen also exposes "Server settings" before login, which is useful 
 | Backend: payment proof upload (PNG) → list → verify | Pass (served over HTTP 200) |
 | Backend: invite → validate → register → mobile login | Pass |
 | Backend: metrics, approvals, history, record payment, attendance correction, obligation creation | Pass |
-| Release APK (`gradlew assembleRelease`) | **Pass** — v1.1.0, 53.6 MB, 14m 41s |
+| Release APK (`gradlew assembleRelease`) | **Pass** — v1.2.0, 53.6 MB, 16m 12s |
 | APK metadata (`aapt dump badging`) | **Pass** — package, version, SDKs, ABIs, permissions |
 | APK signature (`apksigner verify`) | **Pass** — `CN=IMSCCA Mobile` (local release key) |
 | Physical device launch | APK ready; run the checklist below after installing |
@@ -300,7 +300,7 @@ After the endpoint tests, the demo database was reseeded so the accounts and bal
 6. Sign in as `2024-0001` → Attendance → confirm the new record.
 7. Open Reminders → schedule → confirm the scheduled count and test notification.
 8. Turn Wi-Fi off after loading a screen → confirm the offline banner and cached data.
-9. Tap the sun/moon button → confirm the whole app switches theme instantly; close and reopen the app → the choice is remembered.
+9. On the dashboard, tap the single sun/moon button → confirm the whole app switches theme instantly; close and reopen the app → the choice is remembered.
 10. Confirm the app icon and splash show the IMSCCA logo (not the old "I" placeholder).
 
 ---
@@ -387,6 +387,6 @@ scripts/
 - [x] Existing web application (repository, unchanged core)
 - [x] Developed mobile application source (`mobile/`)
 - [x] Source code for web and mobile
-- [x] **APK file** — `IMSCCA-mobile-v1.1.0.apk` (53.6 MB, signed; section 4.2)
+- [x] **APK file** — `IMSCCA-mobile-v1.2.0.apk` (signed; section 4.2)
 - [x] Project documentation (this file)
 - [ ] Video presentation — use the outline in section 10

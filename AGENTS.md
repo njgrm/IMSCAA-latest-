@@ -37,9 +37,9 @@ If those files disagree, prefer the most recently updated one and fix the stale 
 
 ## 3. Current milestone (update this only when the milestone changes)
 
-- The mobile UI was rebuilt to match the web app: dark navy surfaces, IMSCCA green/orange palette, real logo, web-style dashboard cards, and a persisted dark/light theme toggle.
-- **v1.1.0** is the release that contains the redesign. The previous **v1.0.0** APK has the old light-green UI.
-- The remaining work is release/verification, not feature development: build and verify v1.1.0, publish it, install it on the phone, resolve the reported “problem parsing the package” error, run the device checklist, and record the 5–10 minute video.
+- The mobile UI matches the web app: dark navy surfaces, IMSCCA green/orange palette, real logo, web-style dashboard cards, and a persisted dark/light theme toggle on the dashboard.
+- **v1.2.0** is the current release. It contains the redesign plus the `Fix_IMSSCA.docx` corrections (label truncation, pressable stat cards, icon contrast, header cleanup, single theme toggle, no duplicate add buttons). **v1.1.0** was the redesign-only build; **v1.0.0** has the old light-green UI.
+- The remaining work is release/verification, not feature development: install v1.2.0 on the phone, resolve the reported “problem parsing the package” error, verify the correction checklist, run the device checklist, and record the 5–10 minute video.
 - Current build/install status and exact next commands live in **`MOBILE_PROGRESS.md`**. Never assume the APK is current just because a file exists.
 
 ---
@@ -154,7 +154,7 @@ Then update `C:\xampp\htdocs\imscca.html` with the new filename, byte count, MB 
 - **Routing:** every file under `mobile/src/app/` is a route; `_layout.tsx` files define navigators. Keep non-route code in `src/components/` or `src/lib/`.
 - **Theme:** `src/lib/theme.tsx` exports `darkColors`, `lightColors`, `ThemeProvider`, `useTheme()`, `useThemedStyles()`, `statGradients`, `spacing`, and `radius`.
   - Never add a static `colors` import; it was removed deliberately. Use `const { colors } = useTheme()` for inline colors and `useThemedStyles(makeStyles)` for `StyleSheet` values.
-  - Default theme is **dark** (matches the web screenshots); the user can switch via the sun/moon button or Settings → Appearance. The choice is stored under AsyncStorage key `imscca.theme`.
+  - Default theme is **dark** (matches the web screenshots); the user can switch via the single sun/moon button on the dashboard or Settings → Appearance. The choice is stored under AsyncStorage key `imscca.theme`.
   - Admin dashboard stat tones: blue / green / red / purple. Member dashboard: green / amber / teal / orange.
 - **Brand:** use `BrandMark` and `Wordmark` from `src/components/ui.tsx`; source images are in `mobile/assets/brand/`.
 - **API:** use `apiGet`/`apiPost`/`apiDelete` from `src/lib/api.ts`. They attach the bearer token and cache successful GETs for offline display.
@@ -173,7 +173,7 @@ Then update `C:\xampp\htdocs\imscca.html` with the new filename, byte count, MB 
 5. **EAS needs interactive Expo login** — the submitted APK is built locally. EAS profiles still exist in `mobile/eas.json` if the user later logs in.
 6. **Expo Doctor patch warnings** — as of 2026-12-09 it reports 5 patch-level mismatches (`expo`, `expo-router`, `expo-secure-store`, `expo-status-bar`, `react-native-screens`). This is advisory; TypeScript and the Android bundle pass. If you run `npx expo install --fix`, rebuild and retest the APK.
 7. **Stale download page** — `C:\xampp\htdocs\imscca.html` must never be published with `__SIZE__`, `__BYTES__`, or `__HASH__` placeholders. Fill them from the built artifact.
-8. **Old APK confusion** — `IMSCCA-mobile-v1.0.0.apk` is the old light-green UI. Do not hand it out after v1.1.0 is verified.
+8. **Old APK confusion** — `IMSCCA-mobile-v1.0.0.apk` has the old light-green UI and `v1.1.0` predates the correction pass. Hand out `IMSCCA-mobile-v1.2.0.apk` only.
 
 ---
 

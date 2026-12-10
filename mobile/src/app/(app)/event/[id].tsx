@@ -86,7 +86,6 @@ export default function EventDetailScreen() {
         subtitle={requirement.requirement_type === 'activity' ? 'Activity' : 'Event'}
         back
         onBack={() => router.back()}
-        right={<Badge label={requirement.status} />}
       />
 
       <Card style={styles.hero}>
@@ -96,7 +95,10 @@ export default function EventDetailScreen() {
         </View>
         <View style={styles.flex}>
           <Text style={styles.title}>{requirement.title}</Text>
-          <Text style={styles.countdown}>{hasEnded ? 'This event has ended' : relativeFromNow(requirement.start_datetime)}</Text>
+          <View style={styles.statusRow}>
+            <Text style={styles.countdown}>{hasEnded ? 'This event has ended' : relativeFromNow(requirement.start_datetime)}</Text>
+            <Badge label={requirement.status} size="sm" />
+          </View>
           {isRegistered && !hasEnded ? <Badge label="You are registered" /> : null}
         </View>
       </Card>
@@ -160,7 +162,8 @@ const makeStyles = (colors: Palette) =>
     dateDay: { fontSize: 24, fontWeight: '900', color: colors.primaryMid, letterSpacing: -0.6 },
     dateMonth: { fontSize: 10, fontWeight: '800', color: colors.primaryMid, letterSpacing: 0.7 },
     title: { fontSize: 18, fontWeight: '900', color: colors.text, letterSpacing: -0.3, lineHeight: 24 },
-    countdown: { fontSize: 11.5, color: colors.primaryMid, fontWeight: '700', marginVertical: 4 },
+    statusRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: spacing.sm, marginTop: 4 },
+    countdown: { fontSize: 11.5, color: colors.primaryMid, fontWeight: '700' },
     section: { marginTop: spacing.md, padding: spacing.lg },
     description: { fontSize: 13, color: colors.textSoft, lineHeight: 20 },
     kvBox: { marginTop: spacing.md },

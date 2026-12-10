@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import React from 'react';
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { AppHeader, Avatar, Badge, Card, Divider, Screen } from '@/components/ui';
+import { APP_VERSION, APP_VERSION_LABEL } from '@/lib/appInfo';
 import { useAuth } from '@/lib/auth';
 import { fullName, titleCase } from '@/lib/format';
 import { type Palette, radius, spacing, useTheme, useThemedStyles } from '@/lib/theme';
@@ -54,7 +55,7 @@ export default function ProfileScreen() {
       <Text style={styles.section}>SUPPORT</Text>
       <Card padded={false}>
         <MenuItem icon="help-circle-outline" label="How check-in works" hint="Scan, verify, record" onPress={() => router.push('/help')} />
-        <MenuItem icon="information-circle-outline" label="About IMSCCA" hint="Version 1.0.0 · APK" onPress={() => router.push('/help')} last />
+        <MenuItem icon="information-circle-outline" label="About IMSCCA" hint={`Version ${APP_VERSION} · APK`} onPress={() => router.push('/help')} last />
       </Card>
 
       <Pressable onPress={confirmLogout} style={({ pressed }) => [styles.logout, pressed && { opacity: 0.75 }]}>
@@ -62,7 +63,7 @@ export default function ProfileScreen() {
         <Text style={styles.logoutText}>Sign out</Text>
       </Pressable>
 
-      <Text style={styles.footer}>IMSCCA Mobile · React Native (Expo SDK 58)</Text>
+      <Text style={styles.footer}>{APP_VERSION_LABEL}</Text>
     </Screen>
   );
 }
@@ -74,7 +75,7 @@ function Row({ label, value, icon }: { label: string; value: string; icon: keyof
     <View style={styles.row}>
       <Ionicons name={icon} size={17} color={colors.primary} />
       <Text style={styles.rowLabel}>{label}</Text>
-      <Text style={styles.rowValue} numberOfLines={1}>{value}</Text>
+      <Text style={styles.rowValue} numberOfLines={2}>{value}</Text>
     </View>
   );
 }
@@ -97,7 +98,7 @@ function MenuItem({
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [styles.menu, !last && styles.menuBorder, pressed && { opacity: 0.7 }]}>
       <View style={styles.menuIcon}>
-        <Ionicons name={icon} size={18} color={colors.primaryDark} />
+        <Ionicons name={icon} size={18} color={colors.primary} />
       </View>
       <View style={styles.flex}>
         <Text style={styles.menuLabel}>{label}</Text>

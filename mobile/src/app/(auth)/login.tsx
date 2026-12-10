@@ -15,7 +15,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { BrandMark, Button, Input, ThemeToggle, Wordmark } from '@/components/ui';
+import { BrandMark, Button, Input, Wordmark } from '@/components/ui';
 import { getApiBase, normalizeBase, pingServer, setApiBase } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { type Palette, radius, spacing, useTheme, useThemedStyles } from '@/lib/theme';
@@ -94,7 +94,6 @@ export default function LoginScreen() {
             <BrandMark size={34} />
             <Wordmark size={19} />
           </View>
-          <ThemeToggle />
         </View>
 
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.flex}>

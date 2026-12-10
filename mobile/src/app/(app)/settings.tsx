@@ -15,6 +15,7 @@ import {
   Segmented,
 } from '@/components/ui';
 import { DEFAULT_API_URL, getApiBase, pingServer, setApiBase } from '@/lib/api';
+import { APP_ABOUT_LINE } from '@/lib/appInfo';
 import { useAuth } from '@/lib/auth';
 import { cancelAllReminders, scheduledReminderCount, sendTestNotification } from '@/lib/notifications';
 import { clearCache } from '@/lib/storage';
@@ -89,7 +90,7 @@ export default function SettingsScreen() {
 
       <SectionTitle title="Appearance" />
       <Card style={styles.card}>
-        <Text style={styles.help}>Use the same light and dark themes as the web app. The sun/moon button in the header switches instantly.</Text>
+        <Text style={styles.help}>Use the same light and dark themes as the web app. The sun/moon button on the dashboard switches the whole app instantly.</Text>
         <Segmented
           value={mode}
           onChange={setMode}
@@ -159,8 +160,8 @@ export default function SettingsScreen() {
 
       <Card style={[styles.card, { marginTop: spacing.lg }]}>
         <Text style={styles.aboutTitle}>IMSCCA Mobile</Text>
-        <Text style={styles.about}>Version 1.0.0 · Expo SDK 58 · React Native 0.88</Text>
-        <Text style={styles.about}>Android APK · built with EAS</Text>
+        <Text style={styles.about}>{APP_ABOUT_LINE}</Text>
+        <Text style={styles.about}>Android APK · built locally</Text>
       </Card>
     </Screen>
   );
@@ -181,7 +182,7 @@ function SettingRow({
   const styles = useThemedStyles(makeStyles);
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [styles.setting, pressed && { opacity: 0.7 }]}>
-      <View style={styles.settingIcon}><Ionicons name={icon} size={17} color={colors.primaryDark} /></View>
+      <View style={styles.settingIcon}><Ionicons name={icon} size={17} color={colors.primary} /></View>
       <View style={styles.flex}>
         <Text style={styles.settingLabel}>{label}</Text>
         <Text style={styles.settingHint}>{hint}</Text>

@@ -4,11 +4,9 @@ import { StyleSheet, Text, View } from 'react-native';
 import { MemberRow } from '@/components/cards';
 import {
   AppHeader,
-  Button,
   EmptyState,
   ErrorView,
   FAB,
-  IconButton,
   LoadingView,
   Screen,
   SearchBar,
@@ -56,7 +54,6 @@ export default function MembersScreen() {
           large
           title="Members"
           subtitle={`${list.length} account${list.length === 1 ? '' : 's'} · ${counts.officers} officer${counts.officers === 1 ? '' : 's'}`}
-          right={<IconButton icon="person-add-outline" tone="primary" onPress={() => router.push('/invite')} accessibilityLabel="Invite member" />}
         />
 
         <SearchBar value={search} onChangeText={setSearch} placeholder="Search name, school ID, or email" />

@@ -3,8 +3,8 @@
 > **This is the first file to read in a new session.** It records what is finished, what is running, the exact APK, the next action, and what has actually been tested on a phone. Update it at the end of every session (append to the session log). Do not rely on chat history.
 
 **Last updated:** 2026-12-10 (local)
-**Status:** 🟢 **v1.1.0 APK built, verified, published, and committed** · 🟡 device install/verification pending · 🟡 video pending
-**Current release:** `IMSCCA-mobile-v1.1.0.apk` (redesigned UI)
+**Status:** 🟢 **v1.2.0 APK built, verified, and published** · 🟡 device install/verification pending · 🟡 video pending
+**Current release:** `IMSCCA-mobile-v1.2.0.apk` (Fix_IMSSCA corrections)
 
 ---
 
@@ -15,7 +15,7 @@ Chat history is **not** carried into a new session. These files are. Start the n
 ```text
 Read AGENTS.md and MOBILE_PROGRESS.md first. Do not rely on previous chat history.
 Continue from MOBILE_PROGRESS.md section 2 (Next action).
-Current release: IMSCCA-mobile-v1.1.0.apk (53.6 MB, SHA-256 EBEC29E6...736E).
+Current release: IMSCCA-mobile-v1.2.0.apk (53.6 MB, SHA-256 482840E9...668D).
 The remaining work is device installation/verification and the video. Update
 MOBILE_PROGRESS.md and MOBILE_TESTING.md at the end of the session.
 ```
@@ -26,7 +26,7 @@ If the agent does not read the files automatically, paste the prompt above or sa
 
 ## 1. Current objective
 
-Ship the redesigned **v1.1.0** APK, install it on the user’s Android phone, resolve the old “problem parsing the package” report, complete the device checklist, and record the 5–10 minute video.
+Ship the corrected **v1.2.0** APK (the `Fix_IMSSCA.docx` UI pass), install it on the user’s Android phone, resolve the old “problem parsing the package” report, verify every correction in `MOBILE_TESTING.md` section 2A, complete the device checklist, and record the 5–10 minute video.
 
 The app is feature-complete for the rubric. The remaining work is **distribution and verification**, not new features.
 
@@ -36,10 +36,10 @@ The app is feature-complete for the rubric. The remaining work is **distribution
 
 ### Immediate (device)
 
-1. On the phone, open **<http://192.168.254.104/imscca.html>** and download **v1.1.0** (53.6 MB). Hard-refresh the page if an old cached copy appears.
+1. On the phone, open **<http://192.168.254.104/imscca.html>** and download **v1.2.0** (53.6 MB). Hard-refresh the page if an old cached copy appears.
 2. Before installing, check the file in **Files → Downloads**:
-   - exact size: **56,244,023 bytes (53.6 MB)**
-   - SHA-256: `EBEC29E684F3F29FDD89BC336793168866C44218B2BC1D20A7ACD8C07FD6736E`
+   - exact size: **56,245,639 bytes (53.6 MB)**
+   - SHA-256: `482840E9754E9321245E7A86DE0EB1F2F4C6FB49B9EA0E4191D1D9584CA2668D`
 3. Tap the APK from **Files** (not the browser download bubble). Allow **Install unknown apps** when prompted.
 4. If Android still says **“There was a problem parsing the package”**:
    - the download is probably incomplete → delete and re-download, or
@@ -55,7 +55,7 @@ The app is feature-complete for the rubric. The remaining work is **distribution
 
 ### Then
 
-6. Run every row in **[`MOBILE_TESTING.md`](MOBILE_TESTING.md)** and mark pass/fail with the date and phone model.
+6. Verify the correction checklist in **`MOBILE_TESTING.md` section 2A**, then run every other row and mark pass/fail with the date and phone model.
 7. Record the video using `MOBILE_APP.md` section 10 outline (5–10 minutes).
 8. Commit the redesign, new docs, and APK metadata (APK itself is git-ignored).
 
@@ -66,17 +66,18 @@ The app is feature-complete for the rubric. The remaining work is **distribution
 | Item | State | Details |
 | --- | --- | --- |
 | Mobile source | ✅ Complete | `mobile/` — Expo SDK 58, RN 0.88, Expo Router |
-| UI redesign | ✅ Complete | Web-matched palette, real logo, web login/dashboard, theme toggle |
-| Light/dark theme | ✅ Implemented | Default **dark**; sun/moon button in headers; Settings → Appearance; persisted in AsyncStorage |
+| UI redesign | ✅ Complete | Web-matched palette, real logo, web login/dashboard |
+| v1.2.0 corrections | ✅ Applied | Stat-card text + press actions, icon contrast, header/filter/member metadata truncation, duplicate add buttons removed |
+| Light/dark theme | ✅ Implemented | Default **dark**; **one** sun/moon button on the dashboard for all roles; Settings → Appearance; persisted in AsyncStorage |
 | App icon / splash | ✅ Replaced | Generated from the real IMSCCA logo (regular, adaptive, monochrome, light/dark splash) |
-| TypeScript | ✅ Pass | `npx tsc --noEmit` — 0 errors (last run 2026-12-09 22:05) |
-| Android bundle | ✅ Pass | Release build bundled 1,654 modules successfully |
-| APK v1.1.0 | ✅ Built + verified | 53.6 MB · v2 signed · minSdk 24 · targetSdk 36 · arm64-v8a + armeabi-v7a |
-| APK download | ✅ Published | <http://192.168.254.104/IMSCCA-mobile-v1.1.0.apk> |
-| Download page | ✅ Live | <http://192.168.254.104/imscca.html> — placeholders filled, logo embedded |
-| Backend | ✅ Running | Apache :80, MySQL :3306; API tested 2026-12-09 22:00 |
+| TypeScript | ✅ Pass | `npx tsc --noEmit` — 0 errors (last run 2026-12-10) |
+| Android bundle | ✅ Pass | `npx expo export -p android` bundled 1,655 modules (2026-12-10) |
+| APK v1.2.0 | ✅ Built + verified | 53.6 MB · v2 signed · minSdk 24 · targetSdk 36 · arm64-v8a + armeabi-v7a |
+| APK download | ✅ Published | <http://192.168.254.104/IMSCCA-mobile-v1.2.0.apk> |
+| Download page | ✅ Live | <http://192.168.254.104/imscca.html> — v1.2.0 size/hash filled |
+| Backend | ✅ Running | Apache :80, MySQL :3306; `mobile_login.php` tested 2026-12-10 |
 | Expo dev server | ⏸ Not running | Start with `cd mobile; npx expo start --lan` |
-| Git | ✅ Clean | `2c86b13` — v1.1.0 redesign, docs, and scripts committed |
+| Git | 🟡 Uncommitted | v1.2.0 correction pass + docs (commit at end of session) |
 | Physical device | 🔴 Not connected | `adb devices` empty; old v1.0.0 parse error unresolved |
 | Video | 🔴 Not recorded | Outline in `MOBILE_APP.md` section 10 |
 
@@ -86,21 +87,21 @@ The app is feature-complete for the rubric. The remaining work is **distribution
 
 | Property | Value |
 | --- | --- |
-| File | `C:\IMMSCA_Mb\IMSCCA-mobile-v1.1.0.apk` |
-| Copies | `mobile\dist\IMSCCA-mobile-v1.1.0.apk`, `C:\xampp\htdocs\IMSCCA-mobile-v1.1.0.apk` |
-| Size | **53.6 MB (56,244,023 bytes)** |
-| SHA-256 | `EBEC29E684F3F29FDD89BC336793168866C44218B2BC1D20A7ACD8C07FD6736E` |
+| File | `C:\IMMSCA_Mb\IMSCCA-mobile-v1.2.0.apk` |
+| Copies | `mobile\dist\IMSCCA-mobile-v1.2.0.apk`, `C:\xampp\htdocs\IMSCCA-mobile-v1.2.0.apk` |
+| Size | **53.6 MB (56,245,639 bytes)** |
+| SHA-256 | `482840E9754E9321245E7A86DE0EB1F2F4C6FB49B9EA0E4191D1D9584CA2668D` |
 | Package | `com.imscca.mobile` |
-| Version | **1.1.0** (versionCode **2**) |
+| Version | **1.2.0** (versionCode **3**) |
 | SDK | minSdk 24 · targetSdk 36 · compileSdk 37 |
 | ABIs | `arm64-v8a`, `armeabi-v7a` |
-| Signature | APK Signature Scheme v2 · `CN=IMSCCA Mobile` · same key as v1.0.0 (installs as an update) |
+| Signature | APK Signature Scheme v2 · `CN=IMSCCA Mobile` · same key as v1.0.0/v1.1.0 (installs as an update) |
 | Verification | `apksigner verify` pass · `zipalign -c -P 16` pass · `aapt dump badging` pass |
-| Build | Local Gradle release, `14m 41s`, signed by `scripts/build-apk.ps1` |
-| Download | <http://192.168.254.104/IMSCCA-mobile-v1.1.0.apk> |
+| Build | Local Gradle release, `16m 12s`, signed by `scripts/build-apk.ps1` |
+| Download | <http://192.168.254.104/IMSCCA-mobile-v1.2.0.apk> |
 | Page | <http://192.168.254.104/imscca.html> |
 
-**Old release:** `IMSCCA-mobile-v1.0.0.apk` (55,303,806 bytes, SHA `D7FF…8323D`) has the old light-green UI and the reported parse error. Keep only for rollback/diagnosis; do not hand it out.
+**Old releases:** `IMSCCA-mobile-v1.1.0.apk` (56,244,023 bytes, SHA `EBEC…736E`) has the redesign but not the `Fix_IMSSCA` corrections. `IMSCCA-mobile-v1.0.0.apk` (55,303,806 bytes, SHA `D7FF…8323D`) has the old light-green UI and the reported parse error. Keep both only for rollback/diagnosis; hand out v1.2.0.
 
 ---
 
@@ -114,7 +115,7 @@ The app is feature-complete for the rubric. The remaining work is **distribution
 - Mobile-specific: camera QR scanner, image-picker receipt upload, local event/fee reminders, offline cache/banner.
 - Backend: `mobile_login.php`, `mobile_logout.php`, receipt upload/list/review endpoints, bearer bridge in `bootstrap.php`, migration for tokens/proofs.
 
-### Design parity (v1.1.0)
+### Design parity (v1.2.0)
 
 - Dark palette from the web app: `#111827` page, `#1F2937` cards, `#374151` borders.
 - Green `#2E9B63` / `#3FBF7F`, orange `#F45D05`.
@@ -122,15 +123,28 @@ The app is feature-complete for the rubric. The remaining work is **distribution
 - Web-style gradient stat cards:
   - admin: blue (members), green (transactions), red (pending), purple (attendance)
   - member: green (paid), amber (pending), teal (completed), orange (events)
-- Header sun/moon toggle, persisted; Settings → Appearance (Dark/Light/System).
+- Single dashboard sun/moon toggle (member, officer, adviser), persisted; Settings → Appearance (Dark/Light/System).
 - Full app icon/splash regeneration from the real logo.
+
+### Correction pass (v1.2.0, from `Fix_IMSSCA.docx`)
+
+- **Summary/stat cards:** labels wrap to two lines instead of truncating (“Total Transactions”, “Pending Transactions”, “Attendance Rate”, “Upcoming Events”); cards are pressable and open the matching screen or filter.
+- **Icons:** Profile and More menu icons use the same visible green as the Info Card (no more dark-green on dark-green); History, Settings, Approvals, and QR/Reports share the fix.
+- **Attendance filters:** segmented labels use a smaller responsive type scale, so “Attended” and “Absent / Excused” are complete; Activity history’s “Attendance” chip fits too.
+- **Event details:** removed the status badge and theme button from the header so the title stays on one line; the status badge now sits beside the countdown.
+- **Member list:** course/strand metadata wraps instead of showing “BS Informati…”.
+- **Admin dashboard:** “Add requirement” and the other quick actions wrap to two lines; no truncated labels.
+- **Duplicate add buttons:** removed the header “+” from Requirements and Transactions and the header invite icon from Members; the floating action button is the single entry point.
+- **Theme control:** the sun/moon button now appears only on the dashboard (all roles) and still changes every screen; removed from login and all other headers.
+- **Version display:** Profile/More/Settings/Help read the version from `app.json` via `expo-constants` (no more hard-coded 1.0.0).
+- **App version:** 1.2.0 (versionCode 3).
 
 ### Documentation
 
 - `AGENTS.md` — session entry point and rules.
 - `MOBILE_PROGRESS.md` — this live handoff.
 - `MOBILE_TESTING.md` — device checklist/results.
-- `MOBILE_APP.md` — full feature/build/API/test/video documentation (updated to v1.1.0).
+- `MOBILE_APP.md` — full feature/build/API/test/video documentation (updated to v1.2.0).
 - `mobile/AGENTS.md` — Expo-specific rules.
 - `scripts/install-apk.ps1` — USB install and parse-error diagnostics.
 
@@ -140,7 +154,7 @@ The app is feature-complete for the rubric. The remaining work is **distribution
 
 | Task | Owner | Notes |
 | --- | --- | --- |
-| Install v1.1.0 on the phone | User/agent | Parse error must be resolved here |
+| Install v1.2.0 on the phone | User/agent | Parse error must be resolved here |
 | Fill `MOBILE_TESTING.md` on real hardware | User/agent | QR, camera, notifications, offline, theme |
 | Record 5–10 minute video | User | Outline in `MOBILE_APP.md` section 10 |
 | Optional: apply Expo patch updates | Agent | `npx expo install --fix`; then rebuild and retest |
@@ -172,7 +186,14 @@ The app is feature-complete for the rubric. The remaining work is **distribution
 | 2026-12-09 22:07 | v1.1.0 release build | ✅ `BUILD SUCCESSFUL in 14m 41s` |
 | 2026-12-09 22:08 | APK metadata/signature/alignment | ✅ v1.1.0 code 2, v2 signed, 16 KB aligned |
 | 2026-12-09 22:09 | Publish + HTTP check | ✅ APK 200, 56,244,023 bytes, correct MIME; page 200 |
-| — | Physical install | ❌ Not performed |
+| 2026-12-10 | `Fix_IMSSCA.docx` corrections applied | ✅ Stat cards, icons, headers, filters, member metadata, duplicate buttons, theme placement |
+| 2026-12-10 | `npx tsc --noEmit` | ✅ 0 errors |
+| 2026-12-10 | `npx expo export -p android` | ✅ Bundled 1,655 modules |
+| 2026-12-10 | Backend `mobile_login.php` (member) | ✅ `success=True`, Miguel Torres, token issued |
+| 2026-12-10 | v1.2.0 release build | ✅ `BUILD SUCCESSFUL in 16m 12s` |
+| 2026-12-10 | APK metadata/signature/alignment | ✅ v1.2.0 code 3, v2 signed, 16 KB aligned, both ABIs |
+| 2026-12-10 | Publish + HTTP check | ✅ APK 200, 56,245,639 bytes, correct MIME; page 200 |
+| — | Physical install | ❌ Not performed (no device attached) |
 
 ---
 
@@ -195,20 +216,23 @@ The app is feature-complete for the rubric. The remaining work is **distribution
 cd C:\IMMSCA_Mb
 
 # 1. Verify the APK that will be published
-$apk='C:\IMMSCA_Mb\IMSCCA-mobile-v1.1.0.apk'
+$apk='C:\IMMSCA_Mb\IMSCCA-mobile-v1.2.0.apk'
 (Get-Item $apk).Length
 (Get-FileHash $apk -Algorithm SHA256).Hash
 
 # 2. Confirm the download page has no placeholders
 Select-String C:\xampp\htdocs\imscca.html -Pattern '__SIZE__|__BYTES__|__HASH__'
 
-# 3. Commit source + docs (never the APK)
-# Already committed as 2c86b13. Check before creating a new commit:
-git status --short
-# git add AGENTS.md MOBILE_PROGRESS.md MOBILE_TESTING.md MOBILE_APP.md README.md mobile scripts
-# git commit -m "docs: update mobile progress"
+# 3. Publish (v1.2.0 is already live; rerun after a rebuild)
+Copy-Item $apk C:\xampp\htdocs\ -Force
+curl.exe -sI http://192.168.254.104/IMSCCA-mobile-v1.2.0.apk
 
-# 4. Device install
+# 4. Commit source + docs (never the APK)
+git status --short
+# git add AGENTS.md MOBILE_PROGRESS.md MOBILE_TESTING.md MOBILE_APP.md README.md mobile
+# git commit -m "fix(mobile): apply Fix_IMSSCA corrections for v1.2.0"
+
+# 5. Device install
 powershell -ExecutionPolicy Bypass -File scripts\install-apk.ps1
 ```
 
@@ -228,6 +252,7 @@ Append newest entries at the bottom. Keep it short but factual.
 | 2026-12-09 ~21:00–22:09 | Match web UI + add theme | ThemeProvider/palettes, all screens restyled, logo/icons/splash, version 1.1.0 | v1.1.0 built/verified/published, 53.6 MB, SHA `EBEC…736E` | Install v1.1.0 on phone |
 | 2026-12-09 ~22:12 | Persist progress across sessions | `AGENTS.md`, `MOBILE_PROGRESS.md`, `MOBILE_TESTING.md`, `install-apk.ps1`, real-logo `make-brand-assets.ps1` | unchanged | Commit, install, run device checklist |
 | 2026-12-09 22:15 | Commit release state | Commit `2c86b13`; working tree clean; APK published to htdocs | v1.1.0 | Install v1.1.0 on phone |
+| 2026-12-10 | Apply `Fix_IMSSCA.docx` corrections | Stat-card wrapping + press actions, icon contrast, Event details header, member metadata, segmented labels, duplicate add buttons removed, dashboard-only theme toggle, dynamic version; tsc + bundle pass | v1.2.0 built 16m 12s, 53.6 MB, SHA `4828…668D`, published | Install v1.2.0, verify `MOBILE_TESTING.md` 2A |
 
 ---
 

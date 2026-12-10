@@ -105,7 +105,7 @@ export default function ApprovalsScreen() {
                 <Ionicons
                   name={request.type === 'transaction' ? 'cash-outline' : request.type === 'attendance' ? 'checkmark-done-outline' : request.type === 'user' ? 'person-remove-outline' : 'document-text-outline'}
                   size={19}
-                  color={colors.primaryDark}
+                  color={colors.primary}
                 />
               </View>
               <View style={styles.flex}>

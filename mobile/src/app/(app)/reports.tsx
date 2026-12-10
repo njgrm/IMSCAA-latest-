@@ -92,12 +92,30 @@ export default function ReportsScreen() {
       <AppHeader title="Reports" subtitle="Operational summary for the club" back onBack={() => router.back()} />
 
       <View style={styles.stats}>
-        <StatCard label="Members" value={metrics.data?.total_members ?? members.data?.length ?? 0} icon="people" tone="blue" />
-        <StatCard label="Transactions" value={tx.length} icon="receipt" tone="green" />
+        <StatCard
+          label="Members"
+          value={metrics.data?.total_members ?? members.data?.length ?? 0}
+          icon="people"
+          tone="blue"
+          onPress={() => router.push('/members')}
+        />
+        <StatCard label="Transactions" value={tx.length} icon="receipt" tone="green" onPress={() => router.push('/transactions')} />
       </View>
       <View style={styles.stats}>
-        <StatCard label="Unpaid" value={totals.unpaid + totals.partial} icon="alert-circle" tone="red" />
-        <StatCard label="Attendance" value={`${attendanceStats.rate}%`} icon="checkmark-done-circle" tone="purple" />
+        <StatCard
+          label="Unpaid"
+          value={totals.unpaid + totals.partial}
+          icon="alert-circle"
+          tone="red"
+          onPress={() => router.push('/transactions')}
+        />
+        <StatCard
+          label="Attendance"
+          value={`${attendanceStats.rate}%`}
+          icon="checkmark-done-circle"
+          tone="purple"
+          onPress={() => router.push('/attendance-records')}
+        />
       </View>
 
       <SectionTitle title="Collections" />

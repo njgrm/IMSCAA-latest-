@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import React from 'react';
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { AppHeader, Avatar, Badge, Card, Divider, Screen, SectionTitle } from '@/components/ui';
+import { APP_VERSION_LABEL } from '@/lib/appInfo';
 import { useAuth } from '@/lib/auth';
 import { fullName, titleCase } from '@/lib/format';
 import { type Palette, radius, spacing, useTheme, useThemedStyles } from '@/lib/theme';
@@ -62,7 +63,7 @@ export default function MoreScreen() {
         <Ionicons name="log-out-outline" size={20} color={colors.danger} />
         <Text style={styles.logoutText}>Sign out</Text>
       </Pressable>
-      <Text style={styles.footer}>IMSCCA Mobile · v1.0.0</Text>
+      <Text style={styles.footer}>{APP_VERSION_LABEL}</Text>
     </Screen>
   );
 }
@@ -83,7 +84,7 @@ function Tool({
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
   const palette = {
-    primary: { bg: colors.primarySoft, fg: colors.primaryDark },
+    primary: { bg: colors.primarySoft, fg: colors.primary },
     accent: { bg: colors.accentSoft, fg: colors.accent },
     info: { bg: colors.infoSoft, fg: colors.info },
   }[tone];
@@ -116,7 +117,7 @@ function Menu({
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [styles.menu, !last && styles.menuBorder, pressed && { opacity: 0.7 }]}>
       <View style={styles.menuIcon}>
-        <Ionicons name={icon} size={18} color={colors.primaryDark} />
+        <Ionicons name={icon} size={18} color={colors.primary} />
       </View>
       <View style={styles.flex}>
         <Text style={styles.menuLabel}>{label}</Text>

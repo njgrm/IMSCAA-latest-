@@ -137,12 +137,36 @@ export default function HomeScreen() {
           <>
             <View style={styles.statsGrid}>
               <View style={styles.statsRow}>
-                <StatCard label="Total Members" value={metrics.data?.total_members ?? members.data?.length ?? 0} icon="people" tone="blue" />
-                <StatCard label="Total Transactions" value={metrics.data?.total_transactions ?? myTransactions.length} icon="receipt" tone="green" />
+                <StatCard
+                  label="Total Members"
+                  value={metrics.data?.total_members ?? members.data?.length ?? 0}
+                  icon="people"
+                  tone="blue"
+                  onPress={() => router.push('/members')}
+                />
+                <StatCard
+                  label="Total Transactions"
+                  value={metrics.data?.total_transactions ?? myTransactions.length}
+                  icon="receipt"
+                  tone="green"
+                  onPress={() => router.push('/transactions')}
+                />
               </View>
               <View style={styles.statsRow}>
-                <StatCard label="Pending Transactions" value={metrics.data?.pending_payments ?? unpaidFees.length} icon="alert-circle" tone="red" />
-                <StatCard label="Attendance Rate" value={`${metrics.data?.attendance_rate ?? attendanceRate}%`} icon="checkmark-done-circle" tone="purple" />
+                <StatCard
+                  label="Pending Transactions"
+                  value={metrics.data?.pending_payments ?? unpaidFees.length}
+                  icon="alert-circle"
+                  tone="red"
+                  onPress={() => router.push('/transactions')}
+                />
+                <StatCard
+                  label="Attendance Rate"
+                  value={`${metrics.data?.attendance_rate ?? attendanceRate}%`}
+                  icon="checkmark-done-circle"
+                  tone="purple"
+                  onPress={() => router.push('/attendance-records')}
+                />
               </View>
             </View>
 
@@ -179,12 +203,18 @@ export default function HomeScreen() {
           <>
             <View style={styles.statsGrid}>
               <View style={styles.statsRow}>
-                <StatCard label="Total Paid" value={money(totalPaid)} icon="wallet" tone="green" />
-                <StatCard label="Pending" value={money(outstanding)} icon="alert-circle" tone="amber" />
+                <StatCard label="Total Paid" value={money(totalPaid)} icon="wallet" tone="green" onPress={() => router.push('/fees')} />
+                <StatCard label="Pending" value={money(outstanding)} icon="alert-circle" tone="amber" onPress={() => router.push('/fees')} />
               </View>
               <View style={styles.statsRow}>
-                <StatCard label="Completed" value={completedPayments} icon="checkmark-circle" tone="teal" />
-                <StatCard label="Upcoming Events" value={upcomingEvents.length} icon="calendar" tone="orange" />
+                <StatCard label="Completed" value={completedPayments} icon="checkmark-circle" tone="teal" onPress={() => router.push('/fees')} />
+                <StatCard
+                  label="Upcoming Events"
+                  value={upcomingEvents.length}
+                  icon="calendar"
+                  tone="orange"
+                  onPress={() => router.push('/events')}
+                />
               </View>
             </View>
 
@@ -208,10 +238,10 @@ export default function HomeScreen() {
                       <Text style={styles.nextTitle} numberOfLines={2}>{nextEvent.title}</Text>
                       {registeredIds.has(nextEvent.requirement_id) ? <Badge label="registered" size="sm" /> : null}
                     </View>
-                    <Text style={styles.nextMeta} numberOfLines={1}>
+                    <Text style={styles.nextMeta} numberOfLines={2}>
                       {formatDateTime(nextEvent.start_datetime)}
                     </Text>
-                    <Text style={styles.nextMeta} numberOfLines={1}>
+                    <Text style={styles.nextMeta} numberOfLines={2}>
                       {nextEvent.location || 'Venue to be announced'}
                     </Text>
                     <Text style={styles.nextRel}>{relativeFromNow(nextEvent.start_datetime)}</Text>
@@ -254,9 +284,9 @@ function QuickAction({ icon, label, onPress }: { icon: keyof typeof Ionicons.gly
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [styles.action, pressed && { opacity: 0.75 }]}>
       <View style={styles.actionIcon}>
-        <Ionicons name={icon} size={21} color={colors.primaryMid} />
+        <Ionicons name={icon} size={20} color={colors.primaryMid} />
       </View>
-      <Text style={styles.actionLabel} numberOfLines={1}>{label}</Text>
+      <Text style={styles.actionLabel} numberOfLines={2}>{label}</Text>
     </Pressable>
   );
 }
@@ -292,6 +322,7 @@ const makeStyles = (colors: Palette) =>
     actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: spacing.lg },
     action: {
       width: '48.5%',
+      minHeight: 64,
       backgroundColor: colors.card,
       borderRadius: radius.md,
       borderWidth: 1,
@@ -302,19 +333,19 @@ const makeStyles = (colors: Palette) =>
       gap: spacing.sm,
     },
     actionIcon: {
-      width: 38,
-      height: 38,
-      borderRadius: 13,
+      width: 36,
+      height: 36,
+      borderRadius: 12,
       backgroundColor: colors.primarySoft,
       alignItems: 'center',
       justifyContent: 'center',
     },
-    actionLabel: { flex: 1, fontSize: 12, fontWeight: '700', color: colors.text },
+    actionLabel: { flex: 1, fontSize: 11.5, lineHeight: 15, fontWeight: '700', color: colors.text },
     nextEvent: { padding: spacing.md },
     nextRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
     nextDate: {
       width: 54,
-      height: 60,
+      height: 64,
       borderRadius: radius.md,
       backgroundColor: colors.primarySoft,
       alignItems: 'center',
@@ -323,9 +354,9 @@ const makeStyles = (colors: Palette) =>
     nextDay: { fontSize: 21, fontWeight: '900', color: colors.primaryMid, letterSpacing: -0.5 },
     nextMonth: { fontSize: 9, fontWeight: '800', color: colors.primaryMid, letterSpacing: 0.6 },
     nextTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-    nextTitle: { flex: 1, fontSize: 14.5, fontWeight: '800', color: colors.text },
-    nextMeta: { fontSize: 11, color: colors.muted, marginTop: 2 },
-    nextRel: { fontSize: 10.5, color: colors.primaryMid, fontWeight: '800', marginTop: 4 },
+    nextTitle: { flex: 1, fontSize: 14.5, fontWeight: '800', color: colors.text, lineHeight: 19 },
+    nextMeta: { fontSize: 11, lineHeight: 15.5, color: colors.muted, marginTop: 3 },
+    nextRel: { fontSize: 10.5, color: colors.primaryMid, fontWeight: '800', marginTop: 5 },
     emptyText: { fontSize: 12.5, color: colors.muted, paddingVertical: spacing.sm },
     footer: { textAlign: 'center', fontSize: 10, color: colors.muted, marginTop: spacing.xl },
   });

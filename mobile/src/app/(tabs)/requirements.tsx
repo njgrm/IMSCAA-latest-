@@ -7,7 +7,6 @@ import {
   EmptyState,
   ErrorView,
   FAB,
-  IconButton,
   LoadingView,
   Screen,
   SearchBar,
@@ -48,7 +47,6 @@ export default function RequirementsScreen() {
           large
           title="Requirements"
           subtitle={`${counts.event} events · ${counts.activity} activities · ${counts.fee} fees`}
-          right={<IconButton icon="add" tone="primary" onPress={() => router.push({ pathname: '/requirement/[id]', params: { id: 'new' } })} accessibilityLabel="Add requirement" />}
         />
 
         <SearchBar value={search} onChangeText={setSearch} placeholder="Search requirements" />

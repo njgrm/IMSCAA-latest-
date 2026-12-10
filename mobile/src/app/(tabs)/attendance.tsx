@@ -64,9 +64,9 @@ export default function AttendanceScreen() {
           </View>
         </View>
         <View style={styles.stats}>
-          <StatCard label="Present" value={summary.present} icon="checkmark-circle" />
-          <StatCard label="Late" value={summary.late} icon="time" tone="accent" />
-          <StatCard label="Absent" value={summary.absent} icon="close-circle" tone="danger" />
+          <StatCard label="Present" value={summary.present} icon="checkmark-circle" onPress={() => setFilter('present')} />
+          <StatCard label="Late" value={summary.late} icon="time" tone="accent" onPress={() => setFilter('present')} />
+          <StatCard label="Absent" value={summary.absent} icon="close-circle" tone="danger" onPress={() => setFilter('absent')} />
         </View>
         <Button title="Show my QR code" icon="qr-code-outline" variant="secondary" onPress={() => router.push('/my-qr')} style={{ marginTop: spacing.md }} />
       </Card>

@@ -81,7 +81,7 @@ export default function HistoryScreen() {
       {visible.map((item) => (
         <Card key={item.audit_id} style={styles.row}>
           <View style={styles.icon}>
-            <Ionicons name={iconFor(item.action, item.entity_type)} size={17} color={colors.primaryDark} />
+            <Ionicons name={iconFor(item.action, item.entity_type)} size={17} color={colors.primary} />
           </View>
           <View style={styles.flex}>
             <Text style={styles.action} numberOfLines={1}>{actionLabel(item.action)}</Text>

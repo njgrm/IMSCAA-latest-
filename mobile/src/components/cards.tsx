@@ -53,8 +53,8 @@ export function RequirementCard({
             {requirement.title}
           </Text>
           <View style={styles.metaRow}>
-            <Ionicons name={isFee ? 'cash-outline' : 'time-outline'} size={13} color={colors.muted} />
-            <Text style={styles.metaText} numberOfLines={1}>
+            <Ionicons name={isFee ? 'cash-outline' : 'time-outline'} size={13} color={colors.muted} style={styles.metaIcon} />
+            <Text style={styles.metaText} numberOfLines={2}>
               {isFee
                 ? `Due ${formatDate(requirement.end_datetime)} · ${money(amount)}`
                 : `${formatDate(requirement.start_datetime)} · ${formatTime(requirement.start_datetime)}`}
@@ -62,8 +62,8 @@ export function RequirementCard({
           </View>
           {requirement.location && !isFee ? (
             <View style={styles.metaRow}>
-              <Ionicons name="location-outline" size={13} color={colors.muted} />
-              <Text style={styles.metaText} numberOfLines={1}>
+              <Ionicons name="location-outline" size={13} color={colors.muted} style={styles.metaIcon} />
+              <Text style={styles.metaText} numberOfLines={2}>
                 {requirement.location}
               </Text>
             </View>
@@ -151,7 +151,7 @@ export function AttendanceCard({
           <Text style={styles.attTitle} numberOfLines={2}>
             {record.event_title}
           </Text>
-          <Text style={styles.attSub} numberOfLines={1}>
+          <Text style={styles.attSub} numberOfLines={2}>
             {showMember ? `${record.user_fname} ${record.user_lname} · ` : ''}
             {formatDateTime(record.scan_datetime)}
             {record.slot_name ? ` · ${record.slot_name}` : ''}
@@ -175,14 +175,16 @@ export function MemberRow({ member, onPress }: { member: Member; onPress?: () =>
       <View style={styles.memberInner}>
         <Avatar name={fullName(member)} size={42} />
         <View style={styles.flex}>
-          <Text style={styles.memberName} numberOfLines={1}>
-            {fullName(member)}
-          </Text>
-          <Text style={styles.memberMeta} numberOfLines={1}>
+          <View style={styles.memberTitleRow}>
+            <Text style={styles.memberName} numberOfLines={1}>
+              {fullName(member)}
+            </Text>
+            <Badge label={member.role} size="sm" />
+          </View>
+          <Text style={styles.memberMeta}>
             {member.school_id} · {member.course || 'No course'} {member.year ? `· ${member.year}` : ''}
           </Text>
         </View>
-        <Badge label={member.role} size="sm" />
         <Ionicons name="chevron-forward" size={17} color={colors.muted} />
       </View>
     </Card>
@@ -208,8 +210,9 @@ const makeStyles = (colors: Palette) =>
     dateMonthFee: { color: colors.accent },
     reqBody: { flex: 1, gap: 3 },
     reqTitle: { fontSize: 14, fontWeight: '700', color: colors.text, lineHeight: 19 },
-    metaRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-    metaText: { fontSize: 11, color: colors.muted, flex: 1 },
+    metaRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 4 },
+    metaIcon: { marginTop: 2 },
+    metaText: { fontSize: 11, lineHeight: 15, color: colors.muted, flex: 1 },
     badgeRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 5, marginTop: 3 },
     txCard: { marginBottom: spacing.md, padding: spacing.md, gap: spacing.sm },
     txTop: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
@@ -238,6 +241,7 @@ const makeStyles = (colors: Palette) =>
     attNotes: { fontSize: 10, color: colors.textSoft, marginTop: 2, fontStyle: 'italic' },
     memberRow: { marginBottom: spacing.sm },
     memberInner: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md },
-    memberName: { fontSize: 13.5, fontWeight: '700', color: colors.text },
-    memberMeta: { fontSize: 10.5, color: colors.muted, marginTop: 2 },
+    memberTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+    memberName: { flex: 1, fontSize: 13.5, fontWeight: '700', color: colors.text },
+    memberMeta: { fontSize: 10.5, lineHeight: 14.5, color: colors.muted, marginTop: 3 },
   });
