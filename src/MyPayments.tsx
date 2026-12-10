@@ -1,7 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 import Sidebar from './components/Sidebar';
 import MemberPaymentCard from './components/MemberPaymentCard';
+import FeeDetailModal from './components/FeeDetailModal';
 
 interface Transaction {
   transaction_id: number;
@@ -32,6 +35,7 @@ const MyPayments: React.FC = () => {
   const [clubId, setClubId] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [openFee, setOpenFee] = useState<Transaction | null>(null);
 
   useEffect(() => {
     fetch('/my-app-server/get_current_user.php', { credentials: 'include' })
@@ -95,6 +99,7 @@ const MyPayments: React.FC = () => {
   return (
     <div className="flex min-h-screen min-w-0 w-full bg-gray-900 text-white">
       <Sidebar />
+      <ToastContainer position="top-right" theme="dark" />
       <div className="flex min-w-0 flex-1 flex-col sm:ml-64">
         <header className="flex items-center gap-3 border-b border-gray-700 bg-gray-800 px-4 py-4">
           <Link
@@ -155,18 +160,40 @@ const MyPayments: React.FC = () => {
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                {latestTxns.map(tx => (
-                  <MemberPaymentCard
-                    key={tx.transaction_id}
-                    transaction={tx}
-                    requirement={feeRequirementMap[tx.requirement_id]}
-                  />
-                ))}
+                {latestTxns.map(tx => {
+                  const requirement = feeRequirementMap[tx.requirement_id];
+                  const due = requirement && requirement.amount_due != null ? Number(requirement.amount_due) : 0;
+                  const paid = Number(tx.amount_paid) || 0;
+                  return (
+                    <MemberPaymentCard
+                      key={tx.transaction_id}
+                      transaction={tx}
+                      requirement={requirement}
+                      actions={
+                        <button
+                          type="button"
+                          onClick={() => setOpenFee(tx)}
+                          className="w-full rounded-lg bg-primary-600 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-primary-500"
+                        >
+                          {paid < due ? 'Pay / upload receipt' : 'View receipts'}
+                        </button>
+                      }
+                    />
+                  );
+                })}
               </div>
             </>
           )}
         </main>
       </div>
+
+      {openFee && (
+        <FeeDetailModal
+          transaction={openFee}
+          requirement={feeRequirementMap[openFee.requirement_id]}
+          onClose={() => setOpenFee(null)}
+        />
+      )}
     </div>
   );
 };

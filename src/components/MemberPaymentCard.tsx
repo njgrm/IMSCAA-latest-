@@ -22,9 +22,10 @@ interface MemberPaymentCardProps {
   transaction: MemberPaymentTransaction;
   requirement?: MemberPaymentRequirement | null;
   className?: string;
+  actions?: React.ReactNode;
 }
 
-const MemberPaymentCard: React.FC<MemberPaymentCardProps> = ({ transaction, requirement, className = '' }) => {
+const MemberPaymentCard: React.FC<MemberPaymentCardProps> = ({ transaction, requirement, className = '', actions }) => {
   const amountPaid = typeof transaction.amount_paid === 'number'
     ? transaction.amount_paid
     : parseFloat(String(transaction.amount_paid)) || 0;
@@ -99,6 +100,8 @@ const MemberPaymentCard: React.FC<MemberPaymentCardProps> = ({ transaction, requ
             {transaction.payment_status}
           </span>
         </div>
+
+        {actions ? <div className="mt-3">{actions}</div> : null}
       </div>
     </div>
   );
