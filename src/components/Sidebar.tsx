@@ -16,6 +16,7 @@ interface NavItem {
   label: string;
   sub?: NavItem[];
   icon?: React.ReactNode;
+  memberOnly?: boolean;
 }
 
 const navItems: NavItem[] = [
@@ -26,6 +27,26 @@ const navItems: NavItem[] = [
       <svg className="w-5 h-5 mr-2 text-current" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
         <path d="M13.5 2c-.178 0-.356.013-.492.022l-.074.005a1 1 0 0 0-.934.998V11a1 1 0 0 0 1 1h7.975a1 1 0 0 0 .998-.934l.005-.074A7.04 7.04 0 0 0 22 10.5 8.5 8.5 0 0 0 13.5 2Z"/>
         <path d="M11 6.025a1 1 0 0 0-1.065-.998 8.5 8.5 0 1 0 9.038 9.039A1 1 0 0 0 17.975 13H11V6.025Z"/>
+      </svg>
+    )
+  },
+  { 
+    to: '/my-payments', 
+    label: 'My Payments',
+    memberOnly: true,
+    icon: (
+      <svg className="w-5 h-5 mr-2 text-current" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 20 20">
+        <path d="M4 4a2 2 0 00-2 2v4a2 2 0 002 2V6h10a2 2 0 00-2-2H4zm2 6a2 2 0 012-2h8a2 2 0 012 2v4a2 2 0 01-2 2H8a2 2 0 01-2-2v-4zm6 4a2 2 0 100-4 2 2 0 000 4z"/>
+      </svg>
+    )
+  },
+  { 
+    to: '/my-events', 
+    label: 'Upcoming Events',
+    memberOnly: true,
+    icon: (
+      <svg className="w-5 h-5 mr-2 text-current" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
+        <path fillRule="evenodd" d="M5 5a1 1 0 0 0 1-1 1 1 0 1 1 2 0 1 1 0 0 0 1 1h1a1 1 0 0 0 1-1 1 1 0 1 1 2 0 1 1 0 0 0 1 1h1a1 1 0 0 0 1-1 1 1 0 1 1 2 0 1 1 0 0 0 1 1 2 2 0 0 1 2 2v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a2 2 0 0 1 2-2ZM3 19v-7a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Zm6.01-6a1 1 0 1 0-2 0 1 1 0 0 0 2 0Zm2 0a1 1 0 1 1 2 0 1 1 0 0 1-2 0Zm6 0a1 1 0 1 0-2 0 1 1 0 0 0 2 0Zm-10 4a1 1 0 1 1 2 0 1 1 0 0 1-2 0Zm6 0a1 1 0 1 0-2 0 1 1 0 0 0 2 0Zm2 0a1 1 0 1 1 2 0 1 1 0 0 1-2 0Z" clipRule="evenodd"/>
       </svg>
     )
   },
@@ -120,13 +141,14 @@ const Sidebar: React.FC = () => {
 
   const filteredNavItems = React.useMemo(() => {
     if (userRole === 'member') {
-      return navItems.filter(item => ['dashboard', 'history'].includes(item.label.toLowerCase()));
+      return navItems.filter(item => item.memberOnly || ['dashboard', 'history'].includes(item.label.toLowerCase()));
     }
+    const adminItems = navItems.filter(item => !item.memberOnly);
     // Only show Approvals for adviser
     if (userRole !== 'adviser') {
-      return navItems.filter(item => item.label !== 'Approvals');
+      return adminItems.filter(item => item.label !== 'Approvals');
     }
-    return navItems;
+    return adminItems;
   }, [userRole]);
 
   // Find active item and manage submenu states

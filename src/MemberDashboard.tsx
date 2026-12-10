@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import Sidebar from './components/Sidebar';
-import placeholderImage from './assets/questionPlaceholder.png';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import QRCodeDisplay from './components/QRCodeDisplay';
+import MemberPaymentCard from './components/MemberPaymentCard';
+import MemberEventCard from './components/MemberEventCard';
 
 interface Transaction {
   transaction_id: number;
@@ -376,8 +378,21 @@ const MemberDashboard: React.FC = () => {
             </div>
 
             {/* Payments Card - Takes 2 columns */}
-            <div className="bg-gray-800 rounded-lg shadow p-4 lg:col-span-2">
-              <h2 className="text-lg font-bold mb-4 text-primary-400">My Payments</h2>
+            <div className="group relative bg-gray-800 rounded-lg shadow p-4 lg:col-span-2 transition-shadow duration-200 hover:shadow-lg">
+              <Link
+                to="/my-payments"
+                aria-label="Open My Payments"
+                className="absolute inset-0 z-0 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-400"
+              />
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-lg font-bold text-primary-400">My Payments</h2>
+                <span className="flex items-center gap-1 text-xs font-medium text-primary-400 group-hover:text-primary-300">
+                  View all
+                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                  </svg>
+                </span>
+              </div>
               {loading ? (
                 <div className="flex items-center justify-center h-32">
                   <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary-400"></div>
@@ -392,91 +407,33 @@ const MemberDashboard: React.FC = () => {
                 </div>
               ) : (
                 <div className="space-y-4 overflow-y-auto max-h-[66vh]">
-                  {latestTxns.map((tx) => {
-                    const req = feeRequirementMap[tx.requirement_id];
-                    const amountPaid = typeof tx.amount_paid === 'number' ? tx.amount_paid : parseFloat(tx.amount_paid as any) || 0;
-                    const amountDue = req && req.amount_due != null && !isNaN(Number(req.amount_due)) ? Number(req.amount_due) : 0;
-                    
-                    return (
-                      <div key={tx.transaction_id} className="border border-gray-600 rounded-lg overflow-hidden">
-                        {/* Payment Image - Full width like events */}
-                        <img
-                          src={req?.req_picture || placeholderImage}
-                          alt={req?.title || 'Fee'}
-                          className="w-full h-48 object-cover"
-                        />
-                        
-                        <div className="p-3">
-                          <h3 className="font-medium text-white text-sm mb-2">
-                            {req?.title || '—'}
-                          </h3>
-                          
-                          <div className="text-xs text-gray-400 space-y-1 mb-3">
-                            {/* Due Date with SVG icon */}
-                            <div className="flex items-center">
-                              <svg className="w-4 h-4 text-gray-500 dark:text-primary-400 mr-2" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
-                                <path fillRule="evenodd" d="M5 5a1 1 0 0 0 1-1 1 1 0 1 1 2 0 1 1 0 0 0 1 1h1a1 1 0 0 0 1-1 1 1 0 1 1 2 0 1 1 0 0 0 1 1h1a1 1 0 0 0 1-1 1 1 0 1 1 2 0 1 1 0 0 0 1 1 2 2 0 0 1 2 2v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a2 2 0 0 1 2-2ZM3 19v-7a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Zm6.01-6a1 1 0 1 0-2 0 1 1 0 0 0 2 0Zm2 0a1 1 0 1 1 2 0 1 1 0 0 1-2 0Zm6 0a1 1 0 1 0-2 0 1 1 0 0 0 2 0Zm-10 4a1 1 0 1 1 2 0 1 1 0 0 1-2 0Zm6 0a1 1 0 1 0-2 0 1 1 0 0 0 2 0Zm2 0a1 1 0 1 1 2 0 1 1 0 0 1-2 0Z" clipRule="evenodd"/>
-                              </svg>
-                              Due: {req?.end_datetime ? new Date(req.end_datetime.replace(' ', 'T')).toLocaleDateString() : req?.start_datetime ? new Date(req.start_datetime.replace(' ', 'T')).toLocaleDateString() : 'Not specified'}
-                            </div>
-                            
-                            {/* Amount Info with SVG icon */}
-                            <div className="flex items-center">
-                              <svg className="w-4 h-4 text-gray-500 dark:text-primary-400 mr-2" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
-                                <path d="M12 7.205c4.418 0 8-1.165 8-2.602S16.418 2 12 2s-8 1.165-8 2.603S7.582 7.205 12 7.205ZM12 22c4.963 0 8-1.686 8-2.603v-4.404c-.052.032-.112.06-.165.09a7.75 7.75 0 0 1-.745.387c-.193.088-.394.173-.6.253-.063.024-.124.05-.189.073a18.934 18.934 0 0 1-6.3.998c-2.135.027-4.26-.31-6.3-.998-.065-.024-.126-.05-.189-.073a10.143 10.143 0 0 1-.852-.373 7.75 7.75 0 0 1-.493-.267c-.053-.03-.113-.058-.165-.09v4.404C4 20.315 7.037 22 12 22Zm7.09-13.928a9.91 9.91 0 0 1-.6.253c-.063.025-.124.05-.189.074a18.935 18.935 0 0 1-6.3.998c-2.135.027-4.26-.31-6.3-.998-.065-.024-.126-.05-.189-.074a10.163 10.163 0 0 1-.852-.372 7.816 7.816 0 0 1-.493-.268c-.055-.03-.115-.058-.167-.09V12c0 .917 3.037 2.603 8 2.603s8-1.686 8-2.603V7.596c-.052.031-.112.059-.165.09a7.816 7.816 0 0 1-.493.268 9.91 9.91 0 0 1-.252.145Z"/>
-                              </svg>
-                              Paid: ₱{amountPaid.toFixed(2)} / ₱{amountDue.toFixed(2)}
-                            </div>
-                            <div className="font-medium text-gray-300">
-                              Balance remaining: ₱{Math.max(amountDue - amountPaid, 0).toFixed(2)}
-                            </div>
-                          </div>
-                          
-                          {tx.description && (
-                            <p className="text-xs text-gray-300 mb-3 line-clamp-2">
-                              {tx.description}
-                            </p>
-                          )}
-                          
-                          {/* Payment Progress Bar */}
-                          <div className="mb-3">
-                            <div className="flex justify-between text-xs text-gray-400 mb-1">
-                              <span>Payment Progress</span>
-                              <span>{amountDue > 0 ? ((amountPaid / amountDue) * 100).toFixed(0) : 0}%</span>
-                            </div>
-                            <div className="w-full bg-gray-700 rounded-full h-2">
-                              <div 
-                                className={`h-2 rounded-full ${
-                                  tx.payment_status === 'paid' ? 'bg-green-500' :
-                                  tx.payment_status === 'partial' ? 'bg-yellow-500' :
-                                  'bg-red-500'
-                                }`}
-                                style={{ width: `${amountDue > 0 ? Math.min((amountPaid / amountDue) * 100, 100) : 0}%` }}
-                              ></div>
-                            </div>
-                          </div>
-                          
-                          {/* Status Badge */}
-                          <div>
-                             <span className={`inline-block px-2 py-1 text-xs font-medium rounded-full ${
-                              tx.payment_status === 'paid' ? 'bg-green-900 text-green-300' :
-                              tx.payment_status === 'partial' ? 'bg-yellow-900 text-yellow-300' :
-                              'bg-red-900 text-red-300'
-                            }`}>
-                              {tx.payment_status}
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })}
+                  {latestTxns.map((tx) => (
+                    <MemberPaymentCard
+                      key={tx.transaction_id}
+                      transaction={tx}
+                      requirement={feeRequirementMap[tx.requirement_id]}
+                    />
+                  ))}
                 </div>
               )}
             </div>
 
             {/* Events Card - Takes 2 columns */}
-            <div className="bg-gray-800 rounded-lg shadow p-4 lg:col-span-2">
-              <h2 className="text-lg font-bold mb-4 text-primary-400">Upcoming Events</h2>
+            <div className="group relative bg-gray-800 rounded-lg shadow p-4 lg:col-span-2 transition-shadow duration-200 hover:shadow-lg">
+              <Link
+                to="/my-events"
+                aria-label="Open Upcoming Events"
+                className="absolute inset-0 z-0 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-400"
+              />
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-lg font-bold text-primary-400">Upcoming Events</h2>
+                <span className="flex items-center gap-1 text-xs font-medium text-primary-400 group-hover:text-primary-300">
+                  View all
+                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                  </svg>
+                </span>
+              </div>
               {loading ? (
                 <div className="flex items-center justify-center h-32">
                   <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary-400"></div>
@@ -491,98 +448,16 @@ const MemberDashboard: React.FC = () => {
                 </div>
               ) : (
                 <div className="space-y-4 overflow-y-auto max-h-[66vh]">
-                  {eventRequirements.map(ev => {
-                    const eventTimeSlots = timeSlots.filter(slot => slot.requirement_id === ev.requirement_id);
-                    
-                    return (
-                      <div key={ev.requirement_id} className="border border-gray-600 rounded-lg overflow-hidden">
-                        {/* Event Image - Full width */}
-                        <img
-                          src={ev.req_picture || placeholderImage}
-                          alt={ev.title}
-                          className="w-full h-48 object-cover"
-                        />
-                        
-                        <div className="p-3">
-                          <h3 className="font-medium text-white text-sm mb-2">
-                            {ev.title}
-                          </h3>
-                          
-                          <div className="text-xs text-gray-400 space-y-1 mb-3">
-                            {/* Date with SVG icon */}
-                            <div className="flex items-center">
-                              <svg className="w-4 h-4 text-gray-500 dark:text-primary-400 mr-2" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
-                                <path fillRule="evenodd" d="M5 5a1 1 0 0 0 1-1 1 1 0 1 1 2 0 1 1 0 0 0 1 1h1a1 1 0 0 0 1-1 1 1 0 1 1 2 0 1 1 0 0 0 1 1h1a1 1 0 0 0 1-1 1 1 0 1 1 2 0 1 1 0 0 0 1 1 2 2 0 0 1 2 2v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a2 2 0 0 1 2-2ZM3 19v-7a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Zm6.01-6a1 1 0 1 0-2 0 1 1 0 0 0 2 0Zm2 0a1 1 0 1 1 2 0 1 1 0 0 1-2 0Zm6 0a1 1 0 1 0-2 0 1 1 0 0 0 2 0Zm-10 4a1 1 0 1 1 2 0 1 1 0 0 1-2 0Zm6 0a1 1 0 1 0-2 0 1 1 0 0 0 2 0Zm2 0a1 1 0 1 1 2 0 1 1 0 0 1-2 0Z" clipRule="evenodd"/>
-                              </svg>
-                              {ev.start_datetime ? new Date(ev.start_datetime.replace(' ', 'T')).toLocaleDateString() : ''}
-                            </div>
-                            
-                            {/* Location with SVG icon */}
-                            {ev.location && (
-                              <div className="flex items-center">
-                                <svg className="w-4 h-4 text-gray-500 dark:text-primary-400 mr-2" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
-                                  <path fillRule="evenodd" d="M11.906 1.994a8.002 8.002 0 0 1 8.09 8.421 7.996 7.996 0 0 1-1.297 3.957.996.996 0 0 1-.133.204l-.108.129c-.178.243-.37.477-.573.699l-5.112 6.224a1 1 0 0 1-1.545 0L5.982 15.26l-.002-.002a18.146 18.146 0 0 1-.309-.38l-.133-.163a.999.999 0 0 1-.13-.202 7.995 7.995 0 0 1 6.498-12.518ZM15 9.997a3 3 0 1 1-5.999 0 3 3 0 0 1 5.999 0Z" clipRule="evenodd"/>
-                                </svg>
-                                {ev.location}
-                              </div>
-                            )}
-                          </div>
-                          
-                          {ev.description && (
-                            <p className="text-xs text-gray-300 mb-3 line-clamp-2">
-                              {ev.description}
-                            </p>
-                          )}
-                          
-                          {eventTimeSlots.length > 0 && (
-                            <div className="mb-3 p-2 bg-gray-700 rounded">
-                              <div className="text-xs font-medium text-gray-300 mb-2 flex items-center">
-                                <svg className="w-4 h-4 text-gray-500 dark:text-primary-400 mr-1" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
-                                  <path fillRule="evenodd" d="M2 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10S2 17.523 2 12Zm11-4a1 1 0 1 0-2 0v4a1 1 0 0 0 .293.707l3 3a1 1 0 0 0 1.414-1.414L13 11.586V8Z" clipRule="evenodd"/>
-                                </svg>
-                                Attendance Time Slots:
-                              </div>
-                              <div className="space-y-1">
-                                {eventTimeSlots.slice(0, 2).map(slot => (
-                                  <div key={slot.slot_id} className="flex items-center text-xs">
-                                    <span className="inline-block w-2 h-2 bg-green-400 rounded-full mr-2"></span>
-                                    <span className="text-gray-400">
-                                      {slot.slot_name}: {slot.start_time} - {slot.end_time}
-                                    </span>
-                                  </div>
-                                ))}
-                                {eventTimeSlots.length > 2 && (
-                                  <div className="text-xs text-gray-500 ml-4">
-                                    +{eventTimeSlots.length - 2} more slots
-                                  </div>
-                                )}
-                              </div>
-                            </div>
-                          )}
-                          
-                          <div>
-                            <span className={`inline-block px-2 py-1 text-xs font-medium rounded-full ${
-                              ev.status === 'scheduled' ? 'bg-blue-900 text-blue-300' :
-                              ev.status === 'ongoing' ? 'bg-green-900 text-green-300' :
-                              'bg-gray-700 text-gray-300'
-                            }`}>
-                               {ev.status}
-                             </span>
-                           </div>
-                           <button
-                             type="button"
-                             disabled={registrationBusy === ev.requirement_id}
-                             onClick={() => void toggleEventRegistration(ev.requirement_id)}
-                             className="mt-3 w-full rounded bg-primary-600 px-3 py-2 text-sm font-medium text-white hover:bg-primary-500 disabled:cursor-wait disabled:opacity-60"
-                           >
-                             {registrationBusy === ev.requirement_id
-                               ? 'Updating...'
-                               : registeredEvents.has(ev.requirement_id) ? 'Cancel registration' : 'Register for event'}
-                           </button>
-                        </div>
-                      </div>
-                    );
-                  })}
+                  {eventRequirements.map(ev => (
+                    <MemberEventCard
+                      key={ev.requirement_id}
+                      event={ev}
+                      timeSlots={timeSlots.filter(slot => slot.requirement_id === ev.requirement_id)}
+                      registered={registeredEvents.has(ev.requirement_id)}
+                      busy={registrationBusy === ev.requirement_id}
+                      onToggleRegistration={() => void toggleEventRegistration(ev.requirement_id)}
+                    />
+                  ))}
                 </div>
               )}
             </div>

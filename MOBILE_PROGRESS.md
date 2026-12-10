@@ -271,6 +271,7 @@ Append newest entries at the bottom. Keep it short but factual.
 | 2026-12-09 22:15 | Commit release state | Commit `2c86b13`; working tree clean; APK published to htdocs | v1.1.0 | Install v1.1.0 on phone |
 | 2026-12-10 | Apply `Fix_IMSSCA.docx` corrections | Stat-card wrapping + press actions, icon contrast, Event details header, member metadata, segmented labels, duplicate add buttons removed, dashboard-only theme toggle, dynamic version; tsc + bundle pass | v1.2.0 built 16m 12s, 53.6 MB, SHA `4828…668D`, published | Install v1.2.0, verify `MOBILE_TESTING.md` 2A |
 | 2026-12-10 | Apply `Fix 2_IMSSCA.docx` layout pass | History friendly metadata + badge placement, Excused attendance card/filter, 2×2 stats, member row structure, 16 pt gutters, FAB clearance, Reqs tab; tsc + bundle pass | v1.3.0 built 10m 14s, 53.6 MB, SHA `EEC3…BFF7`, published | Install v1.3.0, verify `MOBILE_TESTING.md` 2B |
+| 2026-12-11 | Web dashboard only (mobile untouched): fit placeholder art + open full pages from cards | `RequirementImage` letterboxes the question-mark placeholder (the old `object-cover` cropped it into grey blobs) and falls back on broken URLs; new member pages `/my-payments` and `/my-events` with sidebar entries; the two dashboard cards now navigate and show a "View all" affordance; `tsc`, eslint and `npm run build` pass; verified in the browser as `2024-0001` | unchanged | Mobile next step unchanged: install v1.3.0 and run `MOBILE_TESTING.md` 2B |
 
 ---
 

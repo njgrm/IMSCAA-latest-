@@ -7,7 +7,7 @@ import { ThemeContext } from './theme/ThemeContext';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import QRCodeDisplay from './components/QRCodeDisplay';
-import placeholderImage from './assets/questionPlaceholder.png';
+import RequirementImage from './components/RequirementImage';
 
 interface QRCodeData {
   qr_id: number;
@@ -819,11 +819,7 @@ const Dashboard: React.FC = () => {
                         return (
                           <div key={tx.transaction_id} className="border border-gray-200 dark:border-gray-600 rounded-lg overflow-hidden hover:shadow-md transition-shadow duration-200">
                             {/* Payment Image - Full width */}
-                            <img
-                              src={req?.req_picture || placeholderImage}
-                              alt={req?.title || 'Fee'}
-                              className="w-full h-48 object-cover"
-                            />
+                            <RequirementImage src={req?.req_picture} alt={req?.title || 'Fee'} />
                             
                             <div className="p-3">
                               <h3 className="font-medium text-gray-900 dark:text-white text-sm mb-2">
@@ -927,11 +923,7 @@ const Dashboard: React.FC = () => {
                       return (
                         <div key={event.requirement_id} className="border border-gray-200 dark:border-gray-600 rounded-lg overflow-hidden hover:shadow-md transition-shadow duration-200">
                           {/* Event Image - Full width */}
-                          <img
-                            src={event.req_picture || placeholderImage}
-                            alt={event.title}
-                            className="w-full h-48 object-cover"
-                          />
+                          <RequirementImage src={event.req_picture} alt={event.title} />
                           
                           <div className="p-3">
                             <h3 className="font-medium text-gray-900 dark:text-white text-sm mb-2">

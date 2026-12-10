@@ -26,6 +26,8 @@ interface DeletionRequestStatusEvent {
 const socket = io(window.location.origin, { autoConnect: false, transports: ['websocket', 'polling'] });
 
 const MemberDashboard = React.lazy(() => import('./MemberDashboard'));
+const MyPayments = React.lazy(() => import('./MyPayments'));
+const MyEvents = React.lazy(() => import('./MyEvents'));
 const History = React.lazy(() => import('./History'));
 const Dashboard = React.lazy(() => import('./Dashboard'));
 const Crud = React.lazy(() => import('./crud'));
@@ -76,7 +78,7 @@ function AppRoutes() {
   const userClubId = user?.club_id || null;
 
   useEffect(() => {
-    const titles: Record<string, string> = { '/':'IMSCCA','/landing':'IMSCCA','/login':'Sign In | IMSCCA','/register':'Register | IMSCCA','/dashboard':'Dashboard | IMSCCA','/members':'Members | IMSCCA','/requirements':'Requirements | IMSCCA','/transactions':'Transactions | IMSCCA','/attendance/list':'Attendance List | IMSCCA','/attendance/config':'Attendance Configuration | IMSCCA','/attendance/scan':'QR Scanner | IMSCCA','/approvals':'Approvals | IMSCCA','/reports/attendance-report':'Attendance Report | IMSCCA','/reports/transaction-report':'Transaction Report | IMSCCA','/history':'History | IMSCCA' };
+    const titles: Record<string, string> = { '/':'IMSCCA','/landing':'IMSCCA','/login':'Sign In | IMSCCA','/register':'Register | IMSCCA','/dashboard':'Dashboard | IMSCCA','/my-payments':'My Payments | IMSCCA','/my-events':'Upcoming Events | IMSCCA','/members':'Members | IMSCCA','/requirements':'Requirements | IMSCCA','/transactions':'Transactions | IMSCCA','/attendance/list':'Attendance List | IMSCCA','/attendance/config':'Attendance Configuration | IMSCCA','/attendance/scan':'QR Scanner | IMSCCA','/approvals':'Approvals | IMSCCA','/reports/attendance-report':'Attendance Report | IMSCCA','/reports/transaction-report':'Transaction Report | IMSCCA','/history':'History | IMSCCA' };
     document.title = titles[pathname] || 'IMSCCA';
   }, [pathname]);
 
@@ -187,6 +189,22 @@ function AppRoutes() {
             ) : (
               <Dashboard />
             )}
+          </ProtectedRoute>
+        } />
+
+        <Route path="/my-payments" element={
+          <ProtectedRoute>
+            <Suspense fallback={<div className="bg-gray-900 min-h-screen flex items-center justify-center text-white">Loading...</div>}>
+              <MyPayments />
+            </Suspense>
+          </ProtectedRoute>
+        } />
+
+        <Route path="/my-events" element={
+          <ProtectedRoute>
+            <Suspense fallback={<div className="bg-gray-900 min-h-screen flex items-center justify-center text-white">Loading...</div>}>
+              <MyEvents />
+            </Suspense>
           </ProtectedRoute>
         } />
 
