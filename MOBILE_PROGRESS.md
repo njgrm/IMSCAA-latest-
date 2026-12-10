@@ -3,7 +3,7 @@
 > **This is the first file to read in a new session.** It records what is finished, what is running, the exact APK, the next action, and what has actually been tested on a phone. Update it at the end of every session (append to the session log). Do not rely on chat history.
 
 **Last updated:** 2026-12-10 (local)
-**Status:** 🟢 **v1.2.0 APK built, verified, and published** · 🟡 device install/verification pending · 🟡 video pending
+**Status:** 🟢 **v1.2.0 APK built, verified, published, and committed** · 🟡 device install/verification pending · 🟡 video pending
 **Current release:** `IMSCCA-mobile-v1.2.0.apk` (Fix_IMSSCA corrections)
 
 ---
@@ -77,7 +77,7 @@ The app is feature-complete for the rubric. The remaining work is **distribution
 | Download page | ✅ Live | <http://192.168.254.104/imscca.html> — v1.2.0 size/hash filled |
 | Backend | ✅ Running | Apache :80, MySQL :3306; `mobile_login.php` tested 2026-12-10 |
 | Expo dev server | ⏸ Not running | Start with `cd mobile; npx expo start --lan` |
-| Git | 🟡 Uncommitted | v1.2.0 correction pass + docs (commit at end of session) |
+| Git | ✅ Clean | `70212cb` — v1.2.0 corrections, docs, and release metadata |
 | Physical device | 🔴 Not connected | `adb devices` empty; old v1.0.0 parse error unresolved |
 | Video | 🔴 Not recorded | Outline in `MOBILE_APP.md` section 10 |
 
