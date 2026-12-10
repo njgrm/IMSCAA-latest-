@@ -77,7 +77,7 @@ The app is feature-complete for the rubric. The remaining work is **distribution
 | Download page | ✅ Live | <http://192.168.254.104/imscca.html> — v1.2.0 size/hash filled |
 | Backend | ✅ Running | Apache :80, MySQL :3306; `mobile_login.php` tested 2026-12-10 |
 | Expo dev server | ⏸ Not running | Start with `cd mobile; npx expo start --lan` |
-| Git | ✅ Clean | `70212cb` — v1.2.0 corrections, docs, and release metadata |
+| Git | ✅ Clean | v1.2.0 corrections, docs, and release metadata committed |
 | Physical device | 🔴 Not connected | `adb devices` empty; old v1.0.0 parse error unresolved |
 | Video | 🔴 Not recorded | Outline in `MOBILE_APP.md` section 10 |
 
