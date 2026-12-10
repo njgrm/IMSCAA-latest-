@@ -212,10 +212,10 @@ export default function FeeDetailScreen() {
           <Card key={proof.proof_id} style={styles.proof} onPress={() => uri && setPreview(uri)}>
             {uri ? <Image source={{ uri }} style={styles.thumb} resizeMode="cover" /> : <View style={styles.thumb} />}
             <View style={styles.flex}>
-              <Text style={styles.proofTitle} numberOfLines={1}>{proof.user_fname} {proof.user_lname}</Text>
-              <Text style={styles.proofMeta} numberOfLines={1}>{formatDateTime(proof.created_at)}</Text>
-              {proof.note ? <Text style={styles.proofNote} numberOfLines={1}>{proof.note}</Text> : null}
-              {proof.review_note ? <Text style={styles.proofNote} numberOfLines={1}>Review: {proof.review_note}</Text> : null}
+              <Text style={styles.proofTitle} numberOfLines={2}>{proof.user_fname} {proof.user_lname}</Text>
+              <Text style={styles.proofMeta} numberOfLines={2}>{formatDateTime(proof.created_at)}</Text>
+              {proof.note ? <Text style={styles.proofNote} numberOfLines={2}>{proof.note}</Text> : null}
+              {proof.review_note ? <Text style={styles.proofNote} numberOfLines={2}>Review: {proof.review_note}</Text> : null}
             </View>
             <Badge label={proof.status} size="sm" />
           </Card>

@@ -273,7 +273,7 @@ export default function TransactionScreen() {
             <Card style={styles.summary}>
               <View style={styles.summaryRow}>
                 <Text style={styles.summaryLabel}>Fee</Text>
-                <Text style={styles.summaryValue} numberOfLines={1}>{fee?.title || 'Select a fee'}</Text>
+                <Text style={styles.summaryValue} numberOfLines={2}>{fee?.title || 'Select a fee'}</Text>
               </View>
               <View style={styles.summaryRow}>
                 <Text style={styles.summaryLabel}>Members</Text>
@@ -368,7 +368,7 @@ export default function TransactionScreen() {
             <View style={styles.flex}>
               <Text style={styles.proofName}>{proof.user_fname} {proof.user_lname}</Text>
               <Text style={styles.proofMeta}>{formatDateTime(proof.created_at)}</Text>
-              {proof.note ? <Text style={styles.proofMeta} numberOfLines={1}>{proof.note}</Text> : null}
+              {proof.note ? <Text style={styles.proofMeta} numberOfLines={2}>{proof.note}</Text> : null}
               <View style={styles.proofActions}>
                 <Badge label={proof.status} size="sm" />
                 {proof.status === 'pending' ? (

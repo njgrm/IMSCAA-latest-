@@ -13,7 +13,14 @@ import {
   SearchBar,
   Segmented,
 } from '@/components/ui';
-import { actionLabel, formatDateTime, titleCase } from '@/lib/format';
+import { formatDateTime } from '@/lib/format';
+import {
+  historyActorLine,
+  historyCategory,
+  historyDetail,
+  historyTitle,
+  type HistoryCategory,
+} from '@/lib/historyDisplay';
 import { type Palette, radius, spacing, useTheme, useThemedStyles } from '@/lib/theme';
 import type { HistoryItem } from '@/lib/types';
 import { useApiQuery } from '@/lib/useApi';
@@ -27,16 +34,49 @@ interface HistoryResponse {
 }
 
 type Filter = 'all' | 'attendance' | 'money' | 'members';
+type IconName = keyof typeof Ionicons.glyphMap;
 
-function iconFor(action: string, entity: string): keyof typeof Ionicons.glyphMap {
-  const value = `${action} ${entity}`.toLowerCase();
-  if (value.includes('payment') || value.includes('transaction')) return 'cash-outline';
-  if (value.includes('attendance')) return 'checkmark-done-outline';
-  if (value.includes('member') || value.includes('user') || value.includes('invite')) return 'person-outline';
-  if (value.includes('requirement') || value.includes('event')) return 'document-text-outline';
-  if (value.includes('login') || value.includes('session')) return 'log-in-outline';
-  if (value.includes('delete') || value.includes('denied') || value.includes('void')) return 'trash-outline';
-  return 'pulse-outline';
+function iconFor(category: HistoryCategory, action: string): IconName {
+  if (category === 'Session') {
+    return action.toLowerCase().includes('logout') ? 'log-out-outline' : 'log-in-outline';
+  }
+  switch (category) {
+    case 'Payment':
+      return 'cash-outline';
+    case 'Attendance':
+      return 'checkmark-done-outline';
+    case 'Member':
+      return 'person-outline';
+    case 'Requirement':
+      return 'document-text-outline';
+    case 'Club':
+      return 'people-outline';
+    case 'Request':
+      return 'swap-horizontal-outline';
+    default:
+      return 'pulse-outline';
+  }
+}
+
+function categoryTone(category: HistoryCategory, colors: Palette): { bg: string; fg: string } {
+  switch (category) {
+    case 'Session':
+      return { bg: colors.infoSoft, fg: colors.info };
+    case 'Payment':
+      return { bg: colors.primarySoft, fg: colors.primaryMid };
+    case 'Attendance':
+      return { bg: colors.purpleSoft, fg: colors.purple };
+    case 'Member':
+      return { bg: colors.accentSoft, fg: colors.accent };
+    case 'Requirement':
+      return { bg: colors.cardAlt, fg: colors.textSoft };
+    case 'Club':
+      return { bg: colors.primarySoft, fg: colors.primary };
+    case 'Request':
+      return { bg: colors.warningSoft, fg: colors.warning };
+    default:
+      return { bg: colors.cardAlt, fg: colors.muted };
+  }
 }
 
 export default function HistoryScreen() {
@@ -50,12 +90,23 @@ export default function HistoryScreen() {
 
   const visible = useMemo(() => {
     return items.filter((item) => {
-      const haystack = `${item.action} ${item.entity_type} ${item.actor_name || ''} ${item.subject_name || ''}`.toLowerCase();
-      if (filter === 'attendance' && !haystack.includes('attendance')) return false;
-      if (filter === 'money' && !(haystack.includes('payment') || haystack.includes('transaction') || haystack.includes('fee'))) return false;
-      if (filter === 'members' && !(haystack.includes('member') || haystack.includes('user') || haystack.includes('invite'))) return false;
+      const category = historyCategory(item);
+      if (filter === 'attendance' && category !== 'Attendance') return false;
+      if (filter === 'money' && category !== 'Payment') return false;
+      if (filter === 'members' && category !== 'Member') return false;
       const needle = search.trim().toLowerCase();
-      return !needle || haystack.includes(needle);
+      if (!needle) return true;
+      const haystack = [
+        historyTitle(item),
+        historyActorLine(item),
+        historyDetail(item) || '',
+        category,
+        item.action,
+        item.entity_type,
+      ]
+        .join(' ')
+        .toLowerCase();
+      return haystack.includes(needle);
     });
   }, [items, filter, search]);
 
@@ -78,30 +129,33 @@ export default function HistoryScreen() {
         ]}
       />
 
-      {visible.map((item) => (
-        <Card key={item.audit_id} style={styles.row}>
-          <View style={styles.icon}>
-            <Ionicons name={iconFor(item.action, item.entity_type)} size={17} color={colors.primary} />
-          </View>
-          <View style={styles.flex}>
-            <Text style={styles.action} numberOfLines={1}>{actionLabel(item.action)}</Text>
-            <Text style={styles.meta} numberOfLines={1}>
-              {item.actor_name || 'System'}
-              {item.subject_name ? ` → ${item.subject_name}` : ''}
-            </Text>
-            <Text style={styles.time}>{formatDateTime(item.created_at)}</Text>
-            {item.metadata ? (
-              <Text style={styles.metadata} numberOfLines={2}>
-                {Object.entries(item.metadata)
-                  .filter(([, value]) => value !== null && value !== undefined && value !== '')
-                  .map(([key, value]) => `${titleCase(key)}: ${typeof value === 'object' ? JSON.stringify(value) : String(value)}`)
-                  .join(' · ')}
+      {visible.map((item) => {
+        const category = historyCategory(item);
+        const tone = categoryTone(category, colors);
+        const detail = historyDetail(item);
+        return (
+          <Card key={item.audit_id} style={styles.row}>
+            <View style={[styles.icon, { backgroundColor: tone.bg }]}>
+              <Ionicons name={iconFor(category, item.action)} size={17} color={tone.fg} />
+            </View>
+            <View style={styles.flex}>
+              <Text style={styles.action} numberOfLines={2}>
+                {historyTitle(item)}
               </Text>
-            ) : null}
-          </View>
-          <Badge label={item.entity_type} size="sm" />
-        </Card>
-      ))}
+              <Text style={styles.meta} numberOfLines={2}>
+                {historyActorLine(item)}
+              </Text>
+              <View style={styles.dateRow}>
+                <Text style={styles.time}>{formatDateTime(item.created_at)}</Text>
+                <View style={styles.badgeEnd}>
+                  <Badge label={category} size="sm" tone={tone} />
+                </View>
+              </View>
+              {detail ? <Text style={styles.metadata}>{detail}</Text> : null}
+            </View>
+          </Card>
+        );
+      })}
 
       {visible.length === 0 ? (
         <EmptyState icon="time-outline" title="No activity found" message="Actions such as sign-ins, payments, approvals, and attendance changes are recorded here." />
@@ -118,10 +172,12 @@ const makeStyles = (colors: Palette) =>
   StyleSheet.create({
     flex: { flex: 1 },
     row: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm, padding: spacing.md, marginBottom: spacing.sm },
-    icon: { width: 36, height: 36, borderRadius: 12, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
-    action: { fontSize: 12.5, fontWeight: '800', color: colors.text },
-    meta: { fontSize: 10.5, color: colors.textSoft, marginTop: 1 },
-    time: { fontSize: 9.5, color: colors.muted, marginTop: 2 },
-    metadata: { fontSize: 9.5, color: colors.muted, marginTop: 3, lineHeight: 13 },
+    icon: { width: 36, height: 36, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
+    action: { fontSize: 13, lineHeight: 18, fontWeight: '800', color: colors.text },
+    meta: { fontSize: 10.5, lineHeight: 15, color: colors.textSoft, marginTop: 2 },
+    dateRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 6, marginTop: 3 },
+    badgeEnd: { marginLeft: 'auto' },
+    time: { fontSize: 9.5, lineHeight: 13, color: colors.muted },
+    metadata: { fontSize: 10, lineHeight: 15, color: colors.muted, marginTop: 3 },
     footer: { fontSize: 10, color: colors.muted, textAlign: 'center', marginTop: spacing.md, lineHeight: 15 },
   });

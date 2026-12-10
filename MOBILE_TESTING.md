@@ -2,8 +2,8 @@
 
 > Only mark a check as passed if it was performed on the physical phone. Record the phone model, Android version, app version, and date. This file is the evidence log for the “testing” part of the rubric.
 
-**Current build under test:** `IMSCCA-mobile-v1.2.0.apk` (versionCode 3)
-**APK SHA-256:** `482840E9754E9321245E7A86DE0EB1F2F4C6FB49B9EA0E4191D1D9584CA2668D`
+**Current build under test:** `IMSCCA-mobile-v1.3.0.apk` (versionCode 4)
+**APK SHA-256:** `EEC326E159AEC30354A1841724BBEE475ECB30B5981F3FABB0FA62BE2FB3BFF7`
 **Download:** <http://192.168.254.104/imscca.html>
 
 ---
@@ -16,7 +16,7 @@
 | Phone model | _not run_ |
 | Android version | _not run_ |
 | ABI | _not run_ |
-| App version | 1.2.0 (expected) |
+| App version | 1.3.0 (expected) |
 | Backend URL used | `http://192.168.254.104/my-app-server` |
 | Install method | browser download / USB `adb install` |
 | Result | ⬜ Pass · ⬜ Fail · ⬜ Blocked |
@@ -28,7 +28,7 @@ If the APK does not install, fill the **Parse-error diagnosis** section before c
 ## 1. Install and launch
 
 - [ ] Phone is Android **7.0 (API 24) or newer**.
-- [ ] Downloaded file is exactly **56,245,639 bytes (53.6 MB)**.
+- [ ] Downloaded file is exactly **56,251,319 bytes (53.6 MB)**.
 - [ ] Installer completes without “problem parsing the package”.
 - [ ] App icon shows the IMSCCA logo (not the old “I”).
 - [ ] Splash shows the IMSCCA logo (light or dark according to system).
@@ -54,7 +54,7 @@ If the APK does not install, fill the **Parse-error diagnosis** section before c
 - [ ] Sign out → returns to Log In.
 - [ ] Sign in as `ADV-0001` / `Admin123!`.
 - [ ] Admin dashboard shows blue/green/red/purple stat cards.
-- [ ] Tab bar changes for admin (Members, Requirements, Money, More).
+- [ ] Tab bar changes for admin (Members, Reqs, Money, More).
 
 **Notes:**
 
@@ -66,7 +66,7 @@ If the APK does not install, fill the **Parse-error diagnosis** section before c
 
 ## 2A. v1.2.0 UI corrections (`Fix_IMSSCA.docx`)
 
-Check these after installing **v1.2.0**. They map one-to-one to the correction document.
+Check these after installing **v1.3.0**; they were introduced in v1.2.0 and must still pass.
 
 **Summary cards and dashboards**
 
@@ -95,7 +95,53 @@ Check these after installing **v1.2.0**. They map one-to-one to the correction d
 - [ ] The sun/moon button appears only on the dashboard (member, officer, adviser).
 - [ ] It is absent from login and from other screen headers.
 - [ ] Switching it changes the whole app, and the choice survives an app restart.
-- [ ] Profile, More, Settings, and Help show **version 1.2.0**.
+- [ ] Profile, More, Settings, and Help show **version 1.3.0**.
+
+**Notes:**
+
+```text
+
+```
+
+---
+
+## 2B. v1.3.0 layout corrections (`Fix 2_IMSSCA.docx`)
+
+Check these after installing **v1.3.0**. Test at 360 dp width if possible.
+
+**Activity history**
+
+- [ ] Titles and names are not truncated; the badge is on the date row, not beside the title.
+- [ ] Sign-in/sign-out rows show one name when actor and target are the same.
+- [ ] Sign-in rows show **“via mobile app”**, never **“Client: react-native”**.
+- [ ] Sign-out rows do not show **“Method: POST”**.
+- [ ] Payment-proof rows show **“Proof of payment attached”**, never a file path.
+- [ ] Payment rows show **“₱250.00 · GCash”**, not raw metadata keys.
+- [ ] Badges show **Session / Payment / Attendance / Member**, never a repeat of the title.
+- [ ] Login and logout both use the same icon family (log-in/log-out).
+
+**Attendance records**
+
+- [ ] Stat cards are a 2×2 grid; **Present** is never split into “Presen / t”.
+- [ ] Four counts are shown: Present, Late, Absent, **Excused**.
+- [ ] The four counts add up to the total in the header.
+- [ ] Filter tabs are **All / Present / Late / Absent / Excused**.
+- [ ] Excused uses a purple shield icon, not the same clock as Late.
+- [ ] Each row shows event → member name → date (`Dec 8 · 9:15 AM · Morning Check-in`) → italic note → status badge.
+
+**Members**
+
+- [ ] Line 1 is the full name + role; line 2 is the School ID; line 3 is **“BS Information Technology · Year 1”**.
+- [ ] No stray “· 1” or unlabeled year number.
+- [ ] The last member card is fully visible above the **Invite** FAB.
+- [ ] Bottom tab reads **Reqs** and is not truncated.
+
+**Global**
+
+- [ ] Screen gutters are 16 pt; cards use 12–16 pt padding; cards are separated by 8–12 pt.
+- [ ] Metadata uses the **“ · ”** separator; no “•” appears in metadata.
+- [ ] No visible “…” on names, titles, labels, amounts, or badges at 360 dp.
+- [ ] Profile, More, Settings, and Help show **version 1.3.0**.
 
 **Notes:**
 
@@ -262,7 +308,7 @@ Complete only if the APK fails to install.
 | --- | --- |
 | Download source | browser / USB / file manager |
 | Downloaded bytes | |
-| Expected bytes | 56,245,639 |
+| Expected bytes | 56,251,319 |
 | Android version | |
 | Phone ABI (`adb shell getprop ro.product.cpu.abi`) | |
 | `adb install -r` output | |
@@ -273,7 +319,7 @@ Interpretation:
 - **File smaller than expected** → truncated download; re-download or copy over USB.
 - **`INSTALL_FAILED_OLDER_SDK`** or Android < 7.0 → this Expo/RN build cannot run; do not spend time rebuilding the same stack.
 - **`INSTALL_FAILED_INVALID_APK` / parse error with a full-size file** → capture `adb install` output and compare the APK hash; try the USB install path.
-- **`INSTALL_FAILED_UPDATE_INCOMPATIBLE`** → an old build signed with a different key is installed; uninstall the old IMSCCA app once, then install v1.2.0.
+- **`INSTALL_FAILED_UPDATE_INCOMPATIBLE`** → an old build signed with a different key is installed; uninstall the old IMSCCA app once, then install v1.3.0.
 
 ---
 

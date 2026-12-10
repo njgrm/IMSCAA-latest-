@@ -62,7 +62,12 @@ export default function TabsLayout() {
       />
       <Tabs.Screen
         name="requirements"
-        options={{ title: 'Requirements', href: isAdmin ? undefined : null, tabBarIcon: tabIcon('document-text', 'document-text-outline') }}
+        options={{
+          title: 'Reqs',
+          tabBarAccessibilityLabel: 'Requirements',
+          href: isAdmin ? undefined : null,
+          tabBarIcon: tabIcon('document-text', 'document-text-outline'),
+        }}
       />
       <Tabs.Screen
         name="transactions"

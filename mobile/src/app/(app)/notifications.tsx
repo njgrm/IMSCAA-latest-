@@ -120,8 +120,8 @@ export default function NotificationsScreen() {
         <Card key={item.requirement_id} style={styles.row} onPress={() => router.push({ pathname: '/event/[id]', params: { id: String(item.requirement_id) } })}>
           <View style={styles.icon}><Ionicons name="calendar-outline" size={18} color={colors.primary} /></View>
           <View style={styles.flex}>
-            <Text style={styles.title} numberOfLines={1}>{item.title}</Text>
-            <Text style={styles.meta} numberOfLines={1}>{formatDateTime(item.start_datetime)} · {relativeFromNow(item.start_datetime)}</Text>
+            <Text style={styles.title} numberOfLines={2}>{item.title}</Text>
+            <Text style={styles.meta} numberOfLines={2}>{formatDateTime(item.start_datetime)} · {relativeFromNow(item.start_datetime)}</Text>
           </View>
           <Ionicons name="chevron-forward" size={16} color={colors.border} />
         </Card>
@@ -133,8 +133,8 @@ export default function NotificationsScreen() {
         <Card key={item.transaction_id} style={styles.row} onPress={() => router.push({ pathname: '/fee/[id]', params: { id: String(item.requirement_id) } })}>
           <View style={[styles.icon, { backgroundColor: colors.accentSoft }]}><Ionicons name="cash-outline" size={18} color={colors.accent} /></View>
           <View style={styles.flex}>
-            <Text style={styles.title} numberOfLines={1}>{item.description || 'Fee'}</Text>
-            <Text style={styles.meta} numberOfLines={1}>Balance {money(item.balance)} · due {formatDate(item.due_date)}</Text>
+            <Text style={styles.title} numberOfLines={2}>{item.description || 'Fee'}</Text>
+            <Text style={styles.meta} numberOfLines={2}>Balance {money(item.balance)} · due {formatDate(item.due_date)}</Text>
           </View>
           <Ionicons name="chevron-forward" size={16} color={colors.border} />
         </Card>

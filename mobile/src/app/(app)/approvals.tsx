@@ -109,7 +109,7 @@ export default function ApprovalsScreen() {
                 />
               </View>
               <View style={styles.flex}>
-                <Text style={styles.title} numberOfLines={1}>{request.target_summary || `${titleCase(request.type)} #${request.target_id}`}</Text>
+                <Text style={styles.title} numberOfLines={2}>{request.target_summary || `${titleCase(request.type)} #${request.target_id}`}</Text>
                 <Text style={styles.meta}>Requested by {request.requested_by_fname} {request.requested_by_lname} · {formatDateTime(request.requested_at)}</Text>
               </View>
               <Badge label={request.status} />

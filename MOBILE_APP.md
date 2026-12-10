@@ -39,6 +39,7 @@ The mobile UI uses the same visual language as the React/Vite web app, adapted t
 - **Typography and cards:** white-on-dark headings, muted gray metadata, rounded bordered cards, and the web dashboard's gradient stat cards (blue, green, red, purple for admin; green, amber, teal, orange for members).
 - **Login:** logo, green "Log In" heading, bordered dark card, full-width green button, and the "Don't have an account yet? Sign Up" link.
 - **Theme:** a single sun/moon button on the dashboard (shown for member, officer, and adviser roles) switches dark ↔ light instantly and is saved in AsyncStorage. It is intentionally not repeated in every header; `Settings → Appearance` also offers Dark / Light / System.
+- **Text-safe lists:** names and titles wrap to two lines, narrow stat/filter labels shrink instead of splitting a word, and metadata consistently uses the middle dot `·`. Activity history translates audit metadata into plain language; Attendance records show all four statuses, including Excused.
 - **App icon and splash:** regenerated from the IMSCCA logo; Android adaptive icon has a white background, the mark as the foreground, and a monochrome layer.
 
 ---
@@ -205,7 +206,7 @@ The script:
 4. Builds `arm64-v8a` + `armeabi-v7a` only (real phones; no emulator ABIs), keeping the APK smaller.
 5. Writes the APK to the repository root and `mobile/dist/`.
 
-Output: `IMSCCA-mobile-v1.2.0.apk`.
+Output: `IMSCCA-mobile-v1.3.0.apk`.
 
 Keystore details (keep the file to sign future updates):
 
@@ -219,22 +220,22 @@ Keystore details (keep the file to sign future updates):
 
 | Property | Value |
 | --- | --- |
-| File | `C:\IMMSCA_Mb\IMSCCA-mobile-v1.2.0.apk` |
-| Size | 53.6 MB (56,245,639 bytes) |
-| SHA-256 | `482840E9754E9321245E7A86DE0EB1F2F4C6FB49B9EA0E4191D1D9584CA2668D` |
+| File | `C:\IMMSCA_Mb\IMSCCA-mobile-v1.3.0.apk` |
+| Size | 53.6 MB (56,251,319 bytes) |
+| SHA-256 | `EEC326E159AEC30354A1841724BBEE475ECB30B5981F3FABB0FA62BE2FB3BFF7` |
 | Package | `com.imscca.mobile` |
-| Version | 1.2.0 (versionCode 3) |
+| Version | 1.3.0 (versionCode 4) |
 | SDK range | minSdk 24 · targetSdk 36 · compileSdk 37 |
 | ABIs | `arm64-v8a`, `armeabi-v7a` |
 | Permissions | CAMERA, POST_NOTIFICATIONS, SCHEDULE_EXACT_ALARM |
 | Signer | `CN=IMSCCA Mobile, OU=Student Organization, O=IMSCCA, L=Manila, ST=Metro Manila, C=PH` |
-| Download | <http://192.168.254.104/IMSCCA-mobile-v1.2.0.apk> |
+| Download | <http://192.168.254.104/IMSCCA-mobile-v1.3.0.apk> |
 | Download page | <http://192.168.254.104/imscca.html> |
 
 Install directly on the phone (same Wi-Fi) or over USB:
 
 ```powershell
-adb install -r C:\IMMSCA_Mb\IMSCCA-mobile-v1.2.0.apk
+adb install -r C:\IMMSCA_Mb\IMSCCA-mobile-v1.3.0.apk
 ```
 
 If the phone shows **“There was a problem parsing the package”**, Android could not read the file. Check these in order:
@@ -283,7 +284,7 @@ The sign-in screen also exposes "Server settings" before login, which is useful 
 | Backend: payment proof upload (PNG) → list → verify | Pass (served over HTTP 200) |
 | Backend: invite → validate → register → mobile login | Pass |
 | Backend: metrics, approvals, history, record payment, attendance correction, obligation creation | Pass |
-| Release APK (`gradlew assembleRelease`) | **Pass** — v1.2.0, 53.6 MB, 16m 12s |
+| Release APK (`gradlew assembleRelease`) | **Pass** — v1.3.0, 53.6 MB, 10m 14s |
 | APK metadata (`aapt dump badging`) | **Pass** — package, version, SDKs, ABIs, permissions |
 | APK signature (`apksigner verify`) | **Pass** — `CN=IMSCCA Mobile` (local release key) |
 | Physical device launch | APK ready; run the checklist below after installing |
@@ -387,6 +388,6 @@ scripts/
 - [x] Existing web application (repository, unchanged core)
 - [x] Developed mobile application source (`mobile/`)
 - [x] Source code for web and mobile
-- [x] **APK file** — `IMSCCA-mobile-v1.2.0.apk` (signed; section 4.2)
+- [x] **APK file** — `IMSCCA-mobile-v1.3.0.apk` (signed; section 4.2)
 - [x] Project documentation (this file)
 - [ ] Video presentation — use the outline in section 10

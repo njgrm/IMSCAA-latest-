@@ -363,6 +363,7 @@ export function StatCard({
   sub,
   style,
   onPress,
+  labelLines = 2,
 }: {
   label: string;
   value: string | number;
@@ -371,6 +372,8 @@ export function StatCard({
   sub?: string;
   style?: StyleProp<ViewStyle>;
   onPress?: () => void;
+  /** Use 1 on narrow cards so a label shrinks instead of breaking a word. */
+  labelLines?: 1 | 2;
 }) {
   const { styles } = useUI();
   const resolved: StatTone =
@@ -379,7 +382,12 @@ export function StatCard({
   const content = (
     <LinearGradient colors={gradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.statCard, style]}>
       <View style={styles.statTop}>
-        <Text style={styles.statLabel} numberOfLines={2}>
+        <Text
+          style={styles.statLabel}
+          numberOfLines={labelLines}
+          adjustsFontSizeToFit={labelLines === 1}
+          minimumFontScale={0.8}
+        >
           {label}
         </Text>
         <View style={styles.statIcon}>
@@ -451,7 +459,12 @@ export function Segmented<T extends string>({
             onPress={() => onChange(option.value)}
             style={[styles.segment, active && styles.segmentActive]}
           >
-            <Text style={[styles.segmentText, active && styles.segmentTextActive]} numberOfLines={2}>
+            <Text
+              style={[styles.segmentText, active && styles.segmentTextActive]}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.7}
+            >
               {option.label}
             </Text>
           </Pressable>
@@ -617,14 +630,15 @@ const makeStyles = (colors: Palette) =>
   StyleSheet.create({
     flex: { flex: 1 },
     screen: { flex: 1, backgroundColor: colors.bg },
-    scrollContent: { paddingHorizontal: spacing.xl, paddingBottom: spacing.xxxl * 2 },
+    // 16pt screen gutter; the bottom padding clears the 54pt FAB plus 24pt breathing room.
+    scrollContent: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xxxl * 2 + spacing.lg },
     pressed: { opacity: 0.82 },
     disabled: { opacity: 0.55 },
     header: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: spacing.sm,
-      paddingHorizontal: spacing.xl,
+      paddingHorizontal: spacing.lg,
       paddingTop: spacing.sm,
       paddingBottom: spacing.md,
     },

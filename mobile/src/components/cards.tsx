@@ -101,10 +101,10 @@ export function TransactionCard({
     <Card onPress={onPress} style={styles.txCard}>
       <View style={styles.txTop}>
         <View style={styles.flex}>
-          <Text style={styles.txTitle} numberOfLines={1}>
+          <Text style={styles.txTitle} numberOfLines={2}>
             {memberName || feeTitle || transaction.description || 'Fee'}
           </Text>
-          <Text style={styles.txSub} numberOfLines={1}>
+          <Text style={styles.txSub} numberOfLines={2}>
             {feeTitle && memberName ? feeTitle : transaction.description || titleCase(transaction.type)}
           </Text>
         </View>
@@ -137,32 +137,44 @@ export function AttendanceCard({
   showMember?: boolean;
 }) {
   const { colors, styles } = useCardTheme();
+  const status = record.attendance_status;
+  const visual =
+    status === 'absent'
+      ? { icon: 'close' as const, fg: colors.danger, bg: colors.dangerSoft }
+      : status === 'excused'
+        ? { icon: 'shield-checkmark' as const, fg: colors.purple, bg: colors.purpleSoft }
+        : status === 'late'
+          ? { icon: 'time' as const, fg: colors.warning, bg: colors.warningSoft }
+          : { icon: 'checkmark' as const, fg: colors.primaryMid, bg: colors.primarySoft };
+
   return (
     <Card onPress={onPress} style={styles.attCard}>
       <View style={styles.attRow}>
-        <View style={styles.attIcon}>
-          <Ionicons
-            name={record.attendance_status === 'present' ? 'checkmark' : record.attendance_status === 'absent' ? 'close' : 'time'}
-            size={18}
-            color={record.attendance_status === 'absent' ? colors.danger : record.attendance_status === 'present' ? colors.primaryMid : colors.warning}
-          />
+        <View style={[styles.attIcon, { backgroundColor: visual.bg }]}>
+          <Ionicons name={visual.icon} size={18} color={visual.fg} />
         </View>
         <View style={styles.flex}>
           <Text style={styles.attTitle} numberOfLines={2}>
             {record.event_title}
           </Text>
+          {showMember ? (
+            <Text style={styles.attMember} numberOfLines={2}>
+              {record.user_fname} {record.user_lname}
+            </Text>
+          ) : null}
           <Text style={styles.attSub} numberOfLines={2}>
-            {showMember ? `${record.user_fname} ${record.user_lname} · ` : ''}
             {formatDateTime(record.scan_datetime)}
             {record.slot_name ? ` · ${record.slot_name}` : ''}
           </Text>
           {record.notes ? (
-            <Text style={styles.attNotes} numberOfLines={1}>
+            <Text style={styles.attNotes} numberOfLines={2}>
               {record.notes}
             </Text>
           ) : null}
+          <View style={styles.attStatus}>
+            <Badge label={status} size="sm" />
+          </View>
         </View>
-        <Badge label={record.attendance_status} size="sm" />
       </View>
     </Card>
   );
@@ -170,19 +182,23 @@ export function AttendanceCard({
 
 export function MemberRow({ member, onPress }: { member: Member; onPress?: () => void }) {
   const { colors, styles } = useCardTheme();
+  const yearLabel = member.year ? `Year ${member.year}` : '';
   return (
     <Card onPress={onPress} padded={false} style={styles.memberRow}>
       <View style={styles.memberInner}>
         <Avatar name={fullName(member)} size={42} />
         <View style={styles.flex}>
           <View style={styles.memberTitleRow}>
-            <Text style={styles.memberName} numberOfLines={1}>
+            <Text style={styles.memberName} numberOfLines={2}>
               {fullName(member)}
             </Text>
             <Badge label={member.role} size="sm" />
           </View>
+          <Text style={styles.memberSchool} numberOfLines={1}>
+            {member.school_id}
+          </Text>
           <Text style={styles.memberMeta}>
-            {member.school_id} · {member.course || 'No course'} {member.year ? `· ${member.year}` : ''}
+            {[member.course || 'No course', yearLabel].filter(Boolean).join(' · ')}
           </Text>
         </View>
         <Ionicons name="chevron-forward" size={17} color={colors.muted} />
@@ -227,21 +243,23 @@ const makeStyles = (colors: Palette) =>
     txDueText: { fontSize: 10, color: colors.muted },
     txRel: { fontSize: 10, color: colors.muted, marginLeft: 'auto' },
     attCard: { marginBottom: spacing.sm, padding: spacing.md },
-    attRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+    attRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
     attIcon: {
       width: 36,
       height: 36,
       borderRadius: 12,
-      backgroundColor: colors.cardAlt,
       alignItems: 'center',
       justifyContent: 'center',
     },
-    attTitle: { fontSize: 13, fontWeight: '700', color: colors.text },
-    attSub: { fontSize: 10.5, color: colors.muted, marginTop: 2 },
-    attNotes: { fontSize: 10, color: colors.textSoft, marginTop: 2, fontStyle: 'italic' },
+    attTitle: { fontSize: 13, lineHeight: 18, fontWeight: '700', color: colors.text },
+    attMember: { fontSize: 11, lineHeight: 15, color: colors.textSoft, marginTop: 3 },
+    attSub: { fontSize: 10.5, lineHeight: 14, color: colors.muted, marginTop: 2 },
+    attNotes: { fontSize: 10, lineHeight: 14, color: colors.textSoft, marginTop: 3, fontStyle: 'italic' },
+    attStatus: { alignSelf: 'flex-start', marginTop: 6 },
     memberRow: { marginBottom: spacing.sm },
     memberInner: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md },
-    memberTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-    memberName: { flex: 1, fontSize: 13.5, fontWeight: '700', color: colors.text },
-    memberMeta: { fontSize: 10.5, lineHeight: 14.5, color: colors.muted, marginTop: 3 },
+    memberTitleRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
+    memberName: { flex: 1, fontSize: 13.5, lineHeight: 18, fontWeight: '700', color: colors.text },
+    memberSchool: { fontSize: 10.5, lineHeight: 14, color: colors.muted, marginTop: 2 },
+    memberMeta: { fontSize: 10.5, lineHeight: 14.5, color: colors.textSoft, marginTop: 2 },
   });

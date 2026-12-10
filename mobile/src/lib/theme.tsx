@@ -24,6 +24,7 @@ export type Palette = {
   infoSoft: string;
   blue: string;
   purple: string;
+  purpleSoft: string;
   amber: string;
   bg: string;
   card: string;
@@ -56,6 +57,7 @@ export const lightColors: Palette = {
   infoSoft: '#DBEAFE',
   blue: '#2563EB',
   purple: '#7C3AED',
+  purpleSoft: '#EDE9FE',
   amber: '#B45309',
   bg: '#F9FAFB',
   card: '#FFFFFF',
@@ -88,6 +90,7 @@ export const darkColors: Palette = {
   infoSoft: 'rgba(96, 165, 250, 0.16)',
   blue: '#3B82F6',
   purple: '#8B5CF6',
+  purpleSoft: 'rgba(139, 92, 246, 0.18)',
   amber: '#F59E0B',
   bg: '#111827',
   card: '#1F2937',
@@ -230,7 +233,10 @@ export function toneFor(value: string, colors: Palette): { bg: string; fg: strin
   if (['present', 'paid', 'approved', 'verified', 'completed', 'registered', 'active'].includes(v)) {
     return { bg: colors.primarySoft, fg: colors.primaryMid };
   }
-  if (['late', 'partial', 'pending', 'ongoing', 'scheduled', 'excused'].includes(v)) {
+  if (v === 'excused') {
+    return { bg: colors.purpleSoft, fg: colors.purple };
+  }
+  if (['late', 'partial', 'pending', 'ongoing', 'scheduled'].includes(v)) {
     return { bg: colors.warningSoft, fg: colors.warning };
   }
   if (['absent', 'unpaid', 'denied', 'rejected', 'canceled', 'voided', 'inactive'].includes(v)) {

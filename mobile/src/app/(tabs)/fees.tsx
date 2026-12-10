@@ -104,7 +104,7 @@ export default function FeesScreen() {
                 </View>
                 <View style={styles.flex}>
                   <Text style={styles.feeTitle} numberOfLines={2}>{fee.title}</Text>
-                  <Text style={styles.feeDue} numberOfLines={1}>
+                  <Text style={styles.feeDue} numberOfLines={2}>
                     Due {formatDate(fee.end_datetime)} · {relativeFromNow(fee.end_datetime)}
                   </Text>
                 </View>

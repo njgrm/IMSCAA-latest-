@@ -16,7 +16,7 @@ import { type Palette, spacing, useThemedStyles } from '@/lib/theme';
 import type { AttendanceRecord } from '@/lib/types';
 import { useApiQuery } from '@/lib/useApi';
 
-type Filter = 'all' | 'present' | 'late' | 'absent';
+type Filter = 'all' | 'present' | 'late' | 'absent' | 'excused';
 
 export default function AttendanceRecordsScreen() {
   const [search, setSearch] = useState('');
@@ -48,10 +48,15 @@ export default function AttendanceRecordsScreen() {
     <Screen refreshing={attendance.refreshing} onRefresh={attendance.refresh}>
       <AppHeader title="Attendance records" subtitle={`${records.length} record${records.length === 1 ? '' : 's'} across all events`} back onBack={() => router.back()} />
 
-      <View style={styles.stats}>
-        <StatCard label="Present" value={summary.present} icon="checkmark-circle" />
-        <StatCard label="Late" value={summary.late} icon="time" tone="accent" />
-        <StatCard label="Absent" value={summary.absent} icon="close-circle" tone="danger" />
+      <View style={styles.statsGrid}>
+        <View style={styles.statsRow}>
+          <StatCard label="Present" value={summary.present} icon="checkmark-circle" labelLines={1} />
+          <StatCard label="Late" value={summary.late} icon="time" tone="accent" labelLines={1} />
+        </View>
+        <View style={styles.statsRow}>
+          <StatCard label="Absent" value={summary.absent} icon="close-circle" tone="danger" labelLines={1} />
+          <StatCard label="Excused" value={summary.excused} icon="shield-checkmark" tone="purple" labelLines={1} />
+        </View>
       </View>
 
       <SearchBar value={search} onChangeText={setSearch} placeholder="Search member, school ID, or event" />
@@ -63,6 +68,7 @@ export default function AttendanceRecordsScreen() {
           { label: 'Present', value: 'present' },
           { label: 'Late', value: 'late' },
           { label: 'Absent', value: 'absent' },
+          { label: 'Excused', value: 'excused' },
         ]}
       />
 
@@ -88,6 +94,7 @@ export default function AttendanceRecordsScreen() {
 
 const makeStyles = (colors: Palette) =>
   StyleSheet.create({
-    stats: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.md },
+    statsGrid: { gap: spacing.sm, marginBottom: spacing.md },
+    statsRow: { flexDirection: 'row', gap: spacing.sm },
     hint: { fontSize: 10.5, color: colors.muted, lineHeight: 16, marginTop: spacing.lg },
   });

@@ -46,7 +46,7 @@ export function formatDateShort(value?: string | null): string {
 export function formatDateTime(value?: string | null): string {
   const d = parseDate(value);
   if (!d) return '—';
-  return `${d.toLocaleDateString('en-PH', DATE_SHORT)} • ${d.toLocaleTimeString('en-PH', TIME)}`;
+  return `${d.toLocaleDateString('en-PH', DATE_SHORT)} · ${d.toLocaleTimeString('en-PH', TIME)}`;
 }
 
 export function formatTime(value?: string | null): string {

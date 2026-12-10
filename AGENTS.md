@@ -38,8 +38,8 @@ If those files disagree, prefer the most recently updated one and fix the stale 
 ## 3. Current milestone (update this only when the milestone changes)
 
 - The mobile UI matches the web app: dark navy surfaces, IMSCCA green/orange palette, real logo, web-style dashboard cards, and a persisted dark/light theme toggle on the dashboard.
-- **v1.2.0** is the current release. It contains the redesign plus the `Fix_IMSSCA.docx` corrections (label truncation, pressable stat cards, icon contrast, header cleanup, single theme toggle, no duplicate add buttons). **v1.1.0** was the redesign-only build; **v1.0.0** has the old light-green UI.
-- The remaining work is release/verification, not feature development: install v1.2.0 on the phone, resolve the reported “problem parsing the package” error, verify the correction checklist, run the device checklist, and record the 5–10 minute video.
+- **v1.3.0** is the current release. It contains the redesign, the `Fix_IMSSCA.docx` corrections (label truncation, pressable stat cards, icon contrast, header cleanup, single theme toggle, no duplicate add buttons), and the `Fix 2_IMSSCA.docx` layout pass (history card readability, excused attendance state, member row structure, FAB clearance, shorter Reqs tab). **v1.2.0** was the first correction build, **v1.1.0** the redesign-only build; **v1.0.0** has the old light-green UI.
+- The remaining work is release/verification, not feature development: install v1.3.0 on the phone, resolve the reported “problem parsing the package” error, verify the correction checklists, run the device checklist, and record the 5–10 minute video.
 - Current build/install status and exact next commands live in **`MOBILE_PROGRESS.md`**. Never assume the APK is current just because a file exists.
 
 ---
@@ -173,7 +173,7 @@ Then update `C:\xampp\htdocs\imscca.html` with the new filename, byte count, MB 
 5. **EAS needs interactive Expo login** — the submitted APK is built locally. EAS profiles still exist in `mobile/eas.json` if the user later logs in.
 6. **Expo Doctor patch warnings** — as of 2026-12-09 it reports 5 patch-level mismatches (`expo`, `expo-router`, `expo-secure-store`, `expo-status-bar`, `react-native-screens`). This is advisory; TypeScript and the Android bundle pass. If you run `npx expo install --fix`, rebuild and retest the APK.
 7. **Stale download page** — `C:\xampp\htdocs\imscca.html` must never be published with `__SIZE__`, `__BYTES__`, or `__HASH__` placeholders. Fill them from the built artifact.
-8. **Old APK confusion** — `IMSCCA-mobile-v1.0.0.apk` has the old light-green UI and `v1.1.0` predates the correction pass. Hand out `IMSCCA-mobile-v1.2.0.apk` only.
+8. **Old APK confusion** — `IMSCCA-mobile-v1.0.0.apk` has the old light-green UI; `v1.1.0` and `v1.2.0` predate the latest layout pass. Hand out `IMSCCA-mobile-v1.3.0.apk` only.
 
 ---
 
