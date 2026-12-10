@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:http": "vite --config vite.http.config.mjs",
     "dev:tunnel": "vite --mode tunnel --host 0.0.0.0",
     "dev:socket": "node src/server.cjs",
     "dev:all": "node scripts/dev-all.cjs",

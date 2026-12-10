@@ -24,11 +24,14 @@ A signed **APK** is already built: `IMSCCA-mobile-v1.3.0.apk` (53.6 MB, SHA-256 
 1. Start Apache and MySQL from XAMPP.
 2. Deploy the canonical PHP backend: `powershell -ExecutionPolicy Bypass -File scripts/deploy-backend.ps1`.
 3. Start the frontend and notification server together: `npm run dev:all`.
-4. Open `http://localhost:5173`.
+4. Open <https://localhost:5173> on the PC. From a phone on the same Wi-Fi, open <https://192.168.254.104:5173>.
+
+`npm run dev` serves HTTPS through mkcert because browser camera/QR access requires a secure context. The first run asks to trust a local development CA; accept it. **If you do not want to install the CA**, run `npm run dev:http` and open <http://localhost:5173> (or <http://192.168.254.104:5173> from the phone). Camera/QR scanning from a LAN phone requires HTTPS, so use the mobile APK for QR check-in in that case.
 
 The individual development commands remain available:
 
-- `npm run dev` starts Vite on port 5173.
+- `npm run dev` starts Vite on port 5173 over HTTPS.
+- `npm run dev:http` starts Vite over plain HTTP without the local CA.
 - `npm run dev:socket` starts Socket.IO on port 3001.
 - `npm run dev:tunnel` starts Vite for a forwarded port without its unsupported HMR WebSocket.
 - `npm run dev:all:tunnel` starts both Socket.IO and tunnel-mode Vite.
