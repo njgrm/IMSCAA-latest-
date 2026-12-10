@@ -229,9 +229,13 @@ const MemberDashboard: React.FC = () => {
         {/* Main Content */}
         <main className="min-w-0 p-3 py-5 sm:p-6 flex-1 overflow-auto">
           {/* Metric Cards Row - Member personal stats */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
             {/* Total Paid Card */}
-            <div className="bg-gradient-to-r from-green-500 to-green-600 p-6 rounded-lg shadow text-white hover:shadow-lg transition-all duration-200 transform hover:scale-105">
+            <Link
+              to="/my-payments"
+              aria-label="Open My Payments"
+              className="block rounded-lg bg-gradient-to-r from-green-500 to-green-600 p-6 text-white shadow transition-all duration-200 transform hover:scale-105 hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+            >
               <div className="flex items-center justify-between">
                            <div>
                   <h2 className="text-sm font-medium text-green-100">Total Paid</h2>
@@ -249,10 +253,14 @@ const MemberDashboard: React.FC = () => {
                   </svg>
                 </div>
               </div>
-            </div>
+            </Link>
 
             {/* Pending Payments Card */}
-            <div className="bg-gradient-to-r from-yellow-500 to-yellow-600 p-6 rounded-lg shadow text-white hover:shadow-lg transition-all duration-200 transform hover:scale-105">
+            <Link
+              to="/my-payments?status=pending"
+              aria-label="Open pending payments"
+              className="block rounded-lg bg-gradient-to-r from-yellow-500 to-yellow-600 p-6 text-white shadow transition-all duration-200 transform hover:scale-105 hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+            >
               <div className="flex items-center justify-between">
                 <div>
                   <h2 className="text-sm font-medium text-yellow-100">Pending</h2>
@@ -270,10 +278,14 @@ const MemberDashboard: React.FC = () => {
                   </svg>
                 </div>
               </div>
-            </div>
+            </Link>
 
             {/* Completed Payments Card */}
-            <div className="bg-gradient-to-r from-emerald-500 to-emerald-600 p-6 rounded-lg shadow text-white hover:shadow-lg transition-all duration-200 transform hover:scale-105">
+            <Link
+              to="/my-payments?status=paid"
+              aria-label="Open completed payments"
+              className="block rounded-lg bg-gradient-to-r from-emerald-500 to-emerald-600 p-6 text-white shadow transition-all duration-200 transform hover:scale-105 hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+            >
               <div className="flex items-center justify-between">
                 <div>
                   <h2 className="text-sm font-medium text-emerald-100">Completed</h2>
@@ -291,10 +303,14 @@ const MemberDashboard: React.FC = () => {
                   </svg>
                 </div>
               </div>
-            </div>
+            </Link>
 
             {/* Upcoming Events Card */}
-            <div className="bg-gradient-to-r from-orange-500 to-orange-600 p-6 rounded-lg shadow text-white hover:shadow-lg transition-all duration-200 transform hover:scale-105">
+            <Link
+              to="/my-events"
+              aria-label="Open upcoming events"
+              className="block rounded-lg bg-gradient-to-r from-orange-500 to-orange-600 p-6 text-white shadow transition-all duration-200 transform hover:scale-105 hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+            >
               <div className="flex items-center justify-between">
                 <div>
                   <h2 className="text-sm font-medium text-orange-100">Upcoming Events</h2>
@@ -312,7 +328,7 @@ const MemberDashboard: React.FC = () => {
                   </svg>
                 </div>
               </div>
-            </div>
+            </Link>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">

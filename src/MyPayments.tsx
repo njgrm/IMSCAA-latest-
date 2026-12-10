@@ -1,10 +1,14 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import Sidebar from './components/Sidebar';
 import MemberPaymentCard from './components/MemberPaymentCard';
 import FeeDetailModal from './components/FeeDetailModal';
+
+type PaymentFilter = 'all' | 'pending' | 'paid';
+
+const isPending = (status: string) => status === 'unpaid' || status === 'partial';
 
 interface Transaction {
   transaction_id: number;
@@ -96,6 +100,24 @@ const MyPayments: React.FC = () => {
     return sum + Math.max(due - (Number(tx.amount_paid) || 0), 0);
   }, 0);
 
+  const [searchParams, setSearchParams] = useSearchParams();
+  const statusParam = searchParams.get('status');
+  const filter: PaymentFilter = statusParam === 'pending' || statusParam === 'paid' ? statusParam : 'all';
+
+  const counts = {
+    all: latestTxns.length,
+    pending: latestTxns.filter(tx => isPending(tx.payment_status)).length,
+    paid: latestTxns.filter(tx => tx.payment_status === 'paid').length,
+  };
+
+  const visibleTxns = latestTxns.filter(tx =>
+    filter === 'all' ? true : filter === 'pending' ? isPending(tx.payment_status) : tx.payment_status === 'paid'
+  );
+
+  const changeFilter = (next: PaymentFilter) => {
+    setSearchParams(next === 'all' ? {} : { status: next }, { replace: true });
+  };
+
   return (
     <div className="flex min-h-screen min-w-0 w-full bg-gray-900 text-white">
       <Sidebar />
@@ -159,29 +181,73 @@ const MyPayments: React.FC = () => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                {latestTxns.map(tx => {
-                  const requirement = feeRequirementMap[tx.requirement_id];
-                  const due = requirement && requirement.amount_due != null ? Number(requirement.amount_due) : 0;
-                  const paid = Number(tx.amount_paid) || 0;
-                  return (
-                    <MemberPaymentCard
-                      key={tx.transaction_id}
-                      transaction={tx}
-                      requirement={requirement}
-                      actions={
-                        <button
-                          type="button"
-                          onClick={() => setOpenFee(tx)}
-                          className="w-full rounded-lg bg-primary-600 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-primary-500"
-                        >
-                          {paid < due ? 'Pay / upload receipt' : 'View receipts'}
-                        </button>
-                      }
-                    />
-                  );
-                })}
+              <div className="mb-4 flex flex-wrap gap-2">
+                {([
+                  { key: 'all', label: 'All fees' },
+                  { key: 'pending', label: 'Pending' },
+                  { key: 'paid', label: 'Paid' },
+                ] as const).map(tab => (
+                  <button
+                    key={tab.key}
+                    type="button"
+                    onClick={() => changeFilter(tab.key)}
+                    aria-pressed={filter === tab.key}
+                    className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
+                      filter === tab.key
+                        ? 'bg-primary-600 text-white'
+                        : 'bg-gray-800 text-gray-300 hover:bg-gray-700 hover:text-white'
+                    }`}
+                  >
+                    {tab.label}
+                    <span className={`ml-1.5 rounded-full px-1.5 py-0.5 text-[10px] ${
+                      filter === tab.key ? 'bg-white/20' : 'bg-gray-700'
+                    }`}>
+                      {counts[tab.key]}
+                    </span>
+                  </button>
+                ))}
               </div>
+
+              {visibleTxns.length === 0 ? (
+                <div className="rounded-lg border border-gray-700 bg-gray-800 py-12 text-center">
+                  <p className="text-gray-400">
+                    {filter === 'pending'
+                      ? 'No pending payments — you are all caught up.'
+                      : 'No paid fees yet.'}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => changeFilter('all')}
+                    className="mt-3 text-sm font-medium text-primary-400 hover:text-primary-300"
+                  >
+                    Show all fees
+                  </button>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                  {visibleTxns.map(tx => {
+                    const requirement = feeRequirementMap[tx.requirement_id];
+                    const due = requirement && requirement.amount_due != null ? Number(requirement.amount_due) : 0;
+                    const paid = Number(tx.amount_paid) || 0;
+                    return (
+                      <MemberPaymentCard
+                        key={tx.transaction_id}
+                        transaction={tx}
+                        requirement={requirement}
+                        actions={
+                          <button
+                            type="button"
+                            onClick={() => setOpenFee(tx)}
+                            className="w-full rounded-lg bg-primary-600 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-primary-500"
+                          >
+                            {paid < due ? 'Pay / upload receipt' : 'View receipts'}
+                          </button>
+                        }
+                      />
+                    );
+                  })}
+                </div>
+              )}
             </>
           )}
         </main>
