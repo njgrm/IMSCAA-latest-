@@ -57,7 +57,7 @@ The app is feature-complete for the rubric. The remaining work is **distribution
 
 6. Verify the correction checklist in **`MOBILE_TESTING.md` section 2A**, then run every other row and mark pass/fail with the date and phone model.
 7. Record the video using `MOBILE_APP.md` section 10 outline (5–10 minutes).
-8. Commit the redesign, new docs, and APK metadata (APK itself is git-ignored).
+8. Commit any remaining doc updates; the v1.2.0 source/docs are already committed (`70212cb`, `ad71577`). APKs stay git-ignored.
 
 ---
 
