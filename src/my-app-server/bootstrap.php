@@ -152,6 +152,9 @@ function db(): PDO
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
         PDO::ATTR_EMULATE_PREPARES => false,
+        // Fail in seconds instead of hanging a request for PHP's 120 s limit
+        // when MariaDB is down or still recovering.
+        PDO::ATTR_TIMEOUT => 5,
     ]);
     return $pdo;
 }

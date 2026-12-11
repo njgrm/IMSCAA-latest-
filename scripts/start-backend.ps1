@@ -14,6 +14,12 @@ if (!(Test-Path $apache) -or !(Test-Path $mysqld)) {
 }
 
 function Test-Port([int]$port) {
+  # Get-NetTCPConnection sees both IPv4 and IPv6 listeners. MariaDB binds to
+  # '::', which a 127.0.0.1-only probe can miss while the server is booting —
+  # that used to make this script launch a second mysqld and crash InnoDB.
+  if (Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue) {
+    return $true
+  }
   try {
     $client = New-Object System.Net.Sockets.TcpClient
     $async = $client.BeginConnect('127.0.0.1', $port, $null, $null)
