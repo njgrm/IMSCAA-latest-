@@ -2,8 +2,8 @@
 
 > Only mark a check as passed if it was performed on the physical phone. Record the phone model, Android version, app version, and date. This file is the evidence log for the “testing” part of the rubric.
 
-**Current build under test:** `IMSCCA-mobile-v1.3.0.apk` (versionCode 4)
-**APK SHA-256:** `EEC326E159AEC30354A1841724BBEE475ECB30B5981F3FABB0FA62BE2FB3BFF7`
+**Current build under test:** `IMSCCA-mobile-v1.4.0.apk` (versionCode 5)
+**APK SHA-256:** `0A436CD63F60ED54780E1D8523C7DBFB87D71902E35FA68850186BE097F8A3F4`
 **Download:** <http://192.168.254.104/imscca.html>
 
 ---
@@ -16,7 +16,7 @@
 | Phone model | _not run_ |
 | Android version | _not run_ |
 | ABI | _not run_ |
-| App version | 1.3.0 (expected) |
+| App version | 1.4.0 (expected) |
 | Backend URL used | `http://192.168.254.104/my-app-server` |
 | Install method | browser download / USB `adb install` |
 | Result | ⬜ Pass · ⬜ Fail · ⬜ Blocked |
@@ -364,7 +364,7 @@ Interpretation:
 - **File smaller than expected** → truncated download; re-download or copy over USB.
 - **`INSTALL_FAILED_OLDER_SDK`** or Android < 7.0 → this Expo/RN build cannot run; do not spend time rebuilding the same stack.
 - **`INSTALL_FAILED_INVALID_APK` / parse error with a full-size file** → capture `adb install` output and compare the APK hash; try the USB install path.
-- **`INSTALL_FAILED_UPDATE_INCOMPATIBLE`** → an old build signed with a different key is installed; uninstall the old IMSCCA app once, then install v1.3.0.
+- **`INSTALL_FAILED_UPDATE_INCOMPATIBLE`** → an old build signed with a different key is installed; uninstall the old IMSCCA app once, then install v1.4.0.
 
 ---
 

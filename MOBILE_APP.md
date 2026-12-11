@@ -206,7 +206,7 @@ The script:
 4. Builds `arm64-v8a` + `armeabi-v7a` only (real phones; no emulator ABIs), keeping the APK smaller.
 5. Writes the APK to the repository root and `mobile/dist/`.
 
-Output: `IMSCCA-mobile-v1.3.0.apk`.
+Output: `IMSCCA-mobile-v1.4.0.apk`.
 
 Keystore details (keep the file to sign future updates):
 
@@ -220,22 +220,22 @@ Keystore details (keep the file to sign future updates):
 
 | Property | Value |
 | --- | --- |
-| File | `C:\IMMSCA_Mb\IMSCCA-mobile-v1.3.0.apk` |
-| Size | 53.6 MB (56,251,319 bytes) |
-| SHA-256 | `EEC326E159AEC30354A1841724BBEE475ECB30B5981F3FABB0FA62BE2FB3BFF7` |
+| File | `C:\IMMSCA_Mb\IMSCCA-mobile-v1.4.0.apk` |
+| Size | 53.7 MB (56,271,199 bytes) |
+| SHA-256 | `0A436CD63F60ED54780E1D8523C7DBFB87D71902E35FA68850186BE097F8A3F4` |
 | Package | `com.imscca.mobile` |
-| Version | 1.3.0 (versionCode 4) |
+| Version | 1.4.0 (versionCode 5) |
 | SDK range | minSdk 24 · targetSdk 36 · compileSdk 37 |
 | ABIs | `arm64-v8a`, `armeabi-v7a` |
 | Permissions | CAMERA, POST_NOTIFICATIONS, SCHEDULE_EXACT_ALARM |
 | Signer | `CN=IMSCCA Mobile, OU=Student Organization, O=IMSCCA, L=Manila, ST=Metro Manila, C=PH` |
-| Download | <http://192.168.254.104/IMSCCA-mobile-v1.3.0.apk> |
+| Download | <http://192.168.254.104/IMSCCA-mobile-v1.4.0.apk> |
 | Download page | <http://192.168.254.104/imscca.html> |
 
 Install directly on the phone (same Wi-Fi) or over USB:
 
 ```powershell
-adb install -r C:\IMMSCA_Mb\IMSCCA-mobile-v1.3.0.apk
+adb install -r C:\IMMSCA_Mb\IMSCCA-mobile-v1.4.0.apk
 ```
 
 If the phone shows **“There was a problem parsing the package”**, Android could not read the file. Check these in order:
@@ -284,7 +284,7 @@ The sign-in screen also exposes "Server settings" before login, which is useful 
 | Backend: payment proof upload (PNG) → list → verify | Pass (served over HTTP 200) |
 | Backend: invite → validate → register → mobile login | Pass |
 | Backend: metrics, approvals, history, record payment, attendance correction, obligation creation | Pass |
-| Release APK (`gradlew assembleRelease`) | **Pass** — v1.3.0, 53.6 MB, 10m 14s |
+| Release APK (`gradlew assembleRelease`) | **Pass** — v1.4.0, 53.7 MB, 7m 43s |
 | APK metadata (`aapt dump badging`) | **Pass** — package, version, SDKs, ABIs, permissions |
 | APK signature (`apksigner verify`) | **Pass** — `CN=IMSCCA Mobile` (local release key) |
 | Physical device launch | APK ready; run the checklist below after installing |
@@ -388,7 +388,7 @@ scripts/
 - [x] Existing web application (repository, unchanged core)
 - [x] Developed mobile application source (`mobile/`)
 - [x] Source code for web and mobile
-- [x] **APK file** — `IMSCCA-mobile-v1.3.0.apk` (signed; section 4.2)
+- [x] **APK file** — `IMSCCA-mobile-v1.4.0.apk` (signed; section 4.2)
 - [x] Project documentation (this file)
 - [ ] Video presentation — use the outline in section 10
 
