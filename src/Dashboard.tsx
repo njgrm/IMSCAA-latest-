@@ -82,6 +82,7 @@ const Dashboard: React.FC = () => {
   const [userRole, setUserRole] = useState<string>('');
   const [clubId, setClubId] = useState<number | null>(null);
   const [upcomingEvents, setUpcomingEvents] = useState<Requirement[]>([]);
+  const [registrationCounts, setRegistrationCounts] = useState<Record<number, number>>({});
   const [timeSlots, setTimeSlots] = useState<TimeSlot[]>([]);
   const [eventsLoading, setEventsLoading] = useState(true);
   
@@ -289,6 +290,23 @@ const Dashboard: React.FC = () => {
         ).slice(0, 5);
         
         setUpcomingEvents(upcoming);
+      }
+      // Show how many members signed up, so officers can jump to the list.
+      try {
+        const regResponse = await fetch('/my-app-server/get_event_registrations.php', { credentials: 'include' });
+        if (regResponse.ok) {
+          const rows = await regResponse.json();
+          if (Array.isArray(rows)) {
+            const counts: Record<number, number> = {};
+            rows.forEach((row: { requirement_id: number }) => {
+              const id = Number(row.requirement_id);
+              counts[id] = (counts[id] || 0) + 1;
+            });
+            setRegistrationCounts(counts);
+          }
+        }
+      } catch {
+        // Counts are a convenience; the events list must still render.
       }
     } catch (error) {
       console.error('Error fetching events:', error);
@@ -987,6 +1005,20 @@ const Dashboard: React.FC = () => {
                                 </span>
                               )}
                             </div>
+
+                            {/* Registrations - who signed up, one click away */}
+                            <Link
+                              to={`/registrations?event=${event.requirement_id}`}
+                              className="mt-3 flex items-center justify-between rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-xs font-semibold text-primary-600 transition-colors hover:bg-gray-100 dark:border-gray-600 dark:bg-gray-700 dark:text-primary-400 dark:hover:bg-gray-600"
+                            >
+                              <span className="flex items-center gap-2">
+                                <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                                </svg>
+                                {registrationCounts[event.requirement_id] || 0} registered
+                              </span>
+                              <span className="text-primary-600 dark:text-primary-400">View →</span>
+                            </Link>
                           </div>
                         </div>
                       );

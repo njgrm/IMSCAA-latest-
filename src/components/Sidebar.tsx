@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import headerlogo from '../assets/headerlogo.png';
 import headerlogoDark from '../assets/headerlogoDark.png';
 import ProfileMenu from './ProfileMenu'
+import NotificationBell from './NotificationBell'
 import { ThemeContext } from '../theme/ThemeContext';
 import { useUser } from '../context/UserContext';
 
@@ -47,6 +48,16 @@ const navItems: NavItem[] = [
     icon: (
       <svg className="w-5 h-5 mr-2 text-current" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
         <path fillRule="evenodd" d="M5 5a1 1 0 0 0 1-1 1 1 0 1 1 2 0 1 1 0 0 0 1 1h1a1 1 0 0 0 1-1 1 1 0 1 1 2 0 1 1 0 0 0 1 1h1a1 1 0 0 0 1-1 1 1 0 1 1 2 0 1 1 0 0 0 1 1 2 2 0 0 1 2 2v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a2 2 0 0 1 2-2ZM3 19v-7a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Zm6.01-6a1 1 0 1 0-2 0 1 1 0 0 0 2 0Zm2 0a1 1 0 1 1 2 0 1 1 0 0 1-2 0Zm6 0a1 1 0 1 0-2 0 1 1 0 0 0 2 0Zm-10 4a1 1 0 1 1 2 0 1 1 0 0 1-2 0Zm6 0a1 1 0 1 0-2 0 1 1 0 0 0 2 0Zm2 0a1 1 0 1 1 2 0 1 1 0 0 1-2 0Z" clipRule="evenodd"/>
+      </svg>
+    )
+  },
+  { 
+    to: '/registrations', 
+    label: 'Registrations',
+    icon: (
+      <svg className="w-5 h-5 mr-2 text-current" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
+        <path fillRule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8Zm-5 8a4 4 0 014-4h.5a5.5 5.5 0 000 8H7a4 4 0 01-4-4Zm14-8a4 4 0 100 8 4 4 0 000-8Zm3 12h-1.1a5.5 5.5 0 00-.47-.76 5.99 5.99 0 013.07 5.24A2 2 0 0121.5 22H20a2 2 0 01-2-2 4 4 0 014-4Z" clipRule="evenodd"/>
+        <path d="M12 13a3 3 0 100 6 3 3 0 000-6Z"/>
       </svg>
     )
   },
@@ -247,9 +258,12 @@ const Sidebar: React.FC = () => {
             </div>
 
             {/* Profile dropdown */}
-            <div className="relative ml-3 inline-block text-left"> 
-            <ProfileMenu />
+            <div className="flex items-center gap-1">
+              <NotificationBell />
+              <div className="relative ml-1 inline-block text-left"> 
+              <ProfileMenu />
                 </div>
+              </div>
 
             </div>
         </div>

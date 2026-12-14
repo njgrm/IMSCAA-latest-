@@ -1,4 +1,5 @@
 import React, { useState, useContext, useEffect, useRef, useMemo } from "react";
+import { useNavigate } from "react-router-dom";
 import { ThemeContext } from './theme/ThemeContext';
 import { Button, Modal } from "flowbite-react";
 import Sidebar from './components/Sidebar';
@@ -44,6 +45,7 @@ interface User {
 }
 
 const Requirements: React.FC = () => {
+  const navigate = useNavigate();
   const [requirements, setRequirements] = useState<Requirement[]>([]);
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
@@ -61,6 +63,8 @@ const Requirements: React.FC = () => {
   const [myDeletionRequests, setMyDeletionRequests] = useState<any[]>([]);
   const [showCancelModal, setShowCancelModal] = useState(false);
   const [cancelReqId, setCancelReqId] = useState<number | null>(null);
+  // Sign-up counts per event/activity, shown next to the Registrants action.
+  const [registrationCounts, setRegistrationCounts] = useState<Record<number, number>>({});
 
   // New states for user registration
   const [users, setUsers] = useState<User[]>([]);
@@ -147,10 +151,29 @@ const Requirements: React.FC = () => {
       const updatedData = updateEventStatusesLocally(validatedData);
   
       setRequirements(updatedData);
+      void fetchRegistrationCounts();
     } catch (e) {
       console.error("Fetch error:", e);
       toast.error(e instanceof Error ? e.message : 'Failed to load requirements');
       setRequirements([]);
+    }
+  };
+
+  // One request for the whole club; grouped here so each row can show "Registrants (N)".
+  const fetchRegistrationCounts = async () => {
+    try {
+      const res = await fetch("/my-app-server/get_event_registrations.php", { credentials: "include" });
+      if (!res.ok) return;
+      const rows = await res.json();
+      if (!Array.isArray(rows)) return;
+      const counts: Record<number, number> = {};
+      rows.forEach((row: { requirement_id: number }) => {
+        const id = Number(row.requirement_id);
+        counts[id] = (counts[id] || 0) + 1;
+      });
+      setRegistrationCounts(counts);
+    } catch {
+      // The count is a convenience; the Requirements table must still render.
     }
   };
 
@@ -739,6 +762,18 @@ const Requirements: React.FC = () => {
                             </svg>
                             Preview
                         </button>
+                            {(r.requirement_type === 'event' || r.requirement_type === 'activity') && (
+                              <button
+                                onClick={() => navigate(`/registrations?event=${r.requirement_id}`)}
+                                title="See who registered for this event"
+                                className="py-2 px-3 flex items-center text-sm font-medium text-center rounded-lg border border-gray-200 bg-white text-gray-700 hover:bg-gray-100 hover:text-primary-600 focus:z-10 focus:ring-4 focus:ring-gray-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700 dark:hover:text-primary-300 whitespace-nowrap transition-transform duration-200 ease-in-out transform hover:scale-105"
+                              >
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4 mr-1.5">
+                                  <path fillRule="evenodd" d="M7 3a1 1 0 000 2h10a1 1 0 000-2H7zM4 7a1 1 0 011-1h14a1 1 0 011 1v2h-2V9H5v9h4v2H4V7zm11.5 6a2.5 2.5 0 100 5 2.5 2.5 0 000-5zm-4.5 7.5a4.5 4.5 0 019 0v.5h2v-1a6.5 6.5 0 00-13 0v1h2v-.5z" clipRule="evenodd" />
+                                </svg>
+                                Registrants ({registrationCounts[r.requirement_id] || 0})
+                              </button>
+                            )}
                             {myDeletionRequests.find(
                               req => req.type === "requirement" && req.target_id === r.requirement_id && req.status === "pending"
                             ) ? (

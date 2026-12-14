@@ -32,6 +32,7 @@ const History = React.lazy(() => import('./History'));
 const Dashboard = React.lazy(() => import('./Dashboard'));
 const Crud = React.lazy(() => import('./crud'));
 const Requirements = React.lazy(() => import('./Requirements'));
+const EventRegistrations = React.lazy(() => import('./EventRegistrations'));
 const Transactions = React.lazy(() => import('./Transactions'));
 const TransactionReport = React.lazy(() => import('./TransactionReport'));
 const Approvals = React.lazy(() => import('./Approvals'));
@@ -78,7 +79,7 @@ function AppRoutes() {
   const userClubId = user?.club_id || null;
 
   useEffect(() => {
-    const titles: Record<string, string> = { '/':'IMSCCA','/landing':'IMSCCA','/login':'Sign In | IMSCCA','/register':'Register | IMSCCA','/dashboard':'Dashboard | IMSCCA','/my-payments':'My Payments | IMSCCA','/my-events':'Upcoming Events | IMSCCA','/members':'Members | IMSCCA','/requirements':'Requirements | IMSCCA','/transactions':'Transactions | IMSCCA','/attendance/list':'Attendance List | IMSCCA','/attendance/config':'Attendance Configuration | IMSCCA','/attendance/scan':'QR Scanner | IMSCCA','/approvals':'Approvals | IMSCCA','/reports/attendance-report':'Attendance Report | IMSCCA','/reports/transaction-report':'Transaction Report | IMSCCA','/history':'History | IMSCCA' };
+    const titles: Record<string, string> = { '/':'IMSCCA','/landing':'IMSCCA','/login':'Sign In | IMSCCA','/register':'Register | IMSCCA','/dashboard':'Dashboard | IMSCCA','/my-payments':'My Payments | IMSCCA','/my-events':'Upcoming Events | IMSCCA','/members':'Members | IMSCCA','/requirements':'Requirements | IMSCCA','/registrations':'Event Registrations | IMSCCA','/transactions':'Transactions | IMSCCA','/attendance/list':'Attendance List | IMSCCA','/attendance/config':'Attendance Configuration | IMSCCA','/attendance/scan':'QR Scanner | IMSCCA','/approvals':'Approvals | IMSCCA','/reports/attendance-report':'Attendance Report | IMSCCA','/reports/transaction-report':'Transaction Report | IMSCCA','/history':'History | IMSCCA' };
     document.title = titles[pathname] || 'IMSCCA';
   }, [pathname]);
 
@@ -210,6 +211,7 @@ function AppRoutes() {
 
         <Route path="/members" element={<AdminRoute><Crud /></AdminRoute>} />
         <Route path="/requirements" element={<AdminRoute><Requirements /></AdminRoute>} />
+        <Route path="/registrations" element={<AdminRoute><EventRegistrations /></AdminRoute>} />
         <Route path="/transactions" element={<AdminRoute><Transactions /></AdminRoute>} />
         <Route path="/reports/transaction-report" element={<AdminRoute><TransactionReport /></AdminRoute>} />
         <Route path="/reports/attendance-report" element={<AdminRoute><EventAttendanceReport /></AdminRoute>} />
