@@ -85,6 +85,7 @@ C:\IMMSCA_Mb
 ├─ db_imscca/migrations/      ← mobile token + payment-proof tables
 └─ scripts/
    ├─ start-backend.ps1       ← XAMPP + deploy + print LAN URL
+   ├─ start-socket.ps1        ← live-update (Socket.IO :3001) launcher + secret sync
    ├─ build-apk.ps1           ← signed local release APK
    ├─ install-apk.ps1         ← USB install + device diagnostics
    └─ seed-demo.php           ← demo users/events/fees
@@ -112,6 +113,22 @@ Restart-Service Apache2.4          # after editing php.ini / httpd.conf
 ```
 
 The only thing that still needs a manual start after a reboot is the **Vite dev server** (`npm run dev:http` or `npm run dev:all`).
+
+### Web client + live updates
+
+```powershell
+cd C:\IMMSCA_Mb
+npm run dev:http                                  # web app on http://localhost:5173
+powershell -ExecutionPolicy Bypass -File scripts\start-socket.ps1   # live updates on :3001
+```
+
+Run them in two terminals. `npm run dev:all` starts both in one window, but it can fail when Apache runs as a service — see known trap 9.
+
+If PowerShell blocks `npm` with *"npm.ps1 cannot be loaded because running scripts is disabled"*, either call `npm.cmd` instead of `npm`, or allow local scripts once:
+
+```powershell
+Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
+```
 
 ### Mobile development
 
@@ -184,6 +201,7 @@ Then update `C:\xampp\htdocs\imscca.html` with the new filename, byte count, MB 
 6. **Expo Doctor patch warnings** — as of 2026-12-09 it reports 5 patch-level mismatches (`expo`, `expo-router`, `expo-secure-store`, `expo-status-bar`, `react-native-screens`). This is advisory; TypeScript and the Android bundle pass. If you run `npx expo install --fix`, rebuild and retest the APK.
 7. **Stale download page** — `C:\xampp\htdocs\imscca.html` must never be published with `__SIZE__`, `__BYTES__`, or `__HASH__` placeholders. Fill them from the built artifact.
 8. **Old APK confusion** — `IMSCCA-mobile-v1.0.0.apk` has the old light-green UI; `v1.1.0`, `v1.2.0`, and `v1.3.0` predate the Fix 3 pass. Hand out `IMSCCA-mobile-v1.4.0.apk` only.
+9. **“Live updates are disconnected” / repeated `ws proxy error: ECONNREFUSED`** — nothing is listening on port 3001, or the socket secret does not match. Because Apache runs as the `Apache2.4` service under **SYSTEM**, PHP stores the shared secret in `C:\Windows\TEMP\imscca-socket-secret`, which a normal user account cannot read. Start the service with `powershell -ExecutionPolicy Bypass -File scripts\start-socket.ps1`: it copies the secret into `C:\xampp\tmp` (readable by both accounts) and starts Node with `IMSCCA_SHARED_DIR` pointed there. Verify with a `joinClub` acknowledgement of `{"ok":true}`. Do not hand-copy secrets between temp folders.
 
 ---
 

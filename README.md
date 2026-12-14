@@ -36,6 +36,14 @@ The individual development commands remain available:
 - `npm run dev:tunnel` starts Vite for a forwarded port without its unsupported HMR WebSocket.
 - `npm run dev:all:tunnel` starts both Socket.IO and tunnel-mode Vite.
 
+When Apache runs as the Windows service `Apache2.4` (SYSTEM account), the socket secret lives in `C:\Windows\TEMP` and a normal user cannot read it. Start live updates with the helper instead of `npm run dev:socket`:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\start-socket.ps1
+```
+
+It copies the secret to `C:\xampp\tmp` (readable by both accounts) and starts Node against that folder, which removes the “Live updates are disconnected” toast. If PowerShell blocks `npm`, use `npm.cmd` or run `Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned` once.
+
 Vite proxies `/my-app-server` to XAMPP Apache and `/socket.io` to port 3001. Generated registration links therefore use the current localhost or Dev Tunnel origin.
 Tunnel mode disables only Vite hot reload; IMSCCA Socket.IO notifications remain enabled.
 The combined launcher requires ports `5173` and `3001` to be free and exits with a clear message instead of silently starting duplicate processes on another port.
