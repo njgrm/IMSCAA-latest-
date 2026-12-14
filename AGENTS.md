@@ -103,6 +103,16 @@ powershell -ExecutionPolicy Bypass -File scripts\start-backend.ps1
 
 This starts MySQL and Apache, deploys `src/my-app-server/` to `C:\xampp\htdocs\my-app-server`, and prints the LAN API URL. Add `-Seed` only when you intend to reset/reseed demo data.
 
+As of 2026-12-14, **MySQL and Apache are installed as Windows services** (`MySQL`, `Apache2.4`, start type Automatic), so they come back after a reboot on their own. The script still works and is safe: it only starts a service if the port is not already listening. To manage them manually:
+
+```powershell
+Get-Service MySQL,Apache2.4
+Start-Service MySQL,Apache2.4      # needs Administrator
+Restart-Service Apache2.4          # after editing php.ini / httpd.conf
+```
+
+The only thing that still needs a manual start after a reboot is the **Vite dev server** (`npm run dev:http` or `npm run dev:all`).
+
 ### Mobile development
 
 ```powershell
