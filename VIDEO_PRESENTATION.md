@@ -1,329 +1,351 @@
-# IMSCCA — Video Presentation Guide
+# IMSCCA — Video Presentation Plan (plain-language version)
 
-A practical, shot-by-shot plan for the required **5–10 minute** video. It matches the rubric evidence list in `MOBILE_TESTING.md` §11 and the outline in `MOBILE_APP.md` §10, but expands them into a script you can actually read while recording.
+Matches the official brief item by item, in **plain words** a classmate or panel can follow. Target length **9 minutes** (safe inside the 5–10 minute limit), with a 5-minute cut at the end.
 
-> **Rule of thumb:** the video is evidence, not a sales pitch. Every claim should be shown on screen within a few seconds of being said. If a feature is not shown, do not claim it.
+> The first draft of this guide was too technical: it explained tokens, APK internals and build tooling for about a third of the runtime. This version keeps the required proof but says it the way you would explain it to a friend. Keep the technical details for the Q&A section near the end.
 
 ---
 
-## 1. What the video must prove
+## 1. The brief, mapped to the video
 
-| Requirement | Evidence to capture | Where in the script |
+| Required in the video | Segment | Time |
 | --- | --- | --- |
-| It is a real native APK, not a PWA | Installed app icon, app launch, About screen showing 1.4.0 | §6.1, §6.10 |
-| At least five core web features exist on mobile | Auth/roles, events, fees/receipts, attendance, members/requirements, reports | §6.3–§6.7 |
-| At least two mobile-specific features | QR scanner, camera receipt upload, reminders/alerts, offline cache | §6.4, §6.7, §6.8 |
-| Same backend, no duplicated logic | Architecture slide + a data change visible in both roles | §6.2, §6.7 |
-| Testing was done | Typecheck/bundle output, endpoint results, device checklist | §6.9 |
-| Roles work | Member sign-in and adviser sign-in back to back | §6.3, §6.5 |
+| Introduction of the project **and group members** | 1 | 0:00–0:40 |
+| Overview **and demonstration of the existing web application** | 2 | 0:40–2:10 |
+| **Purpose** of developing the mobile application | 3 | 2:10–2:45 |
+| Mobile interface + **at least five adapted core features** | 4 | 2:45–4:45 |
+| **At least two mobile-specific features** | 5 | 4:45–5:45 |
+| How the app **connects/integrates**, with data sharing or sync shown | 6 | 5:45–6:45 |
+| **Platform, tools and technologies** used | 7 | 6:45–7:30 |
+| **Testing, challenges and solutions** | 8 | 7:30–8:30 |
+| **Conclusion and future improvements** | 9 | 8:30–9:15 |
+
+Your five adapted core features (pick exactly these five and name them on screen):
+
+1. Sign-in with roles (member vs. officer/adviser)
+2. Dashboard with live totals
+3. Events and registration
+4. Fees and payments
+5. Attendance records
+
+Your two mobile-specific features (show both, mention the extras in one line):
+
+1. **Camera QR check-in** (officer scans the member's phone)
+2. **Camera receipt upload** (member photographs a receipt)
+   Extras if time allows: offline saved data, phone reminders/alerts, dark/light theme.
 
 ---
 
 ## 2. Before you record
 
-### 2.1 One day before
-
-- [ ] Install **v1.4.0** on the phone and finish `MOBILE_TESTING.md`. Do not record an app you have not verified.
-- [ ] Charge the phone and free at least 4 GB of storage.
-- [ ] Prepare a second device (another phone, tablet, or laptop) for the QR check-in shot — a phone cannot scan its own screen.
-- [ ] Decide the presenter: one voice is easier than switching speakers mid-flow. If the rubric requires all members, give each person one segment and rehearse the hand-offs.
-- [ ] Write the names, course, section, and adviser exactly as they should appear on the title card.
-
-### 2.2 One hour before
+### 2.1 Start everything (10 minutes before)
 
 ```powershell
-# 1. Backend up (Apache + MySQL + deployed PHP)
+# 1. Backend (Apache + MySQL + PHP files)
 cd C:\IMMSCA_Mb
 powershell -ExecutionPolicy Bypass -File scripts\start-backend.ps1
 
-# 2. Confirm the LAN address the phone will use
-ipconfig | Select-String "IPv4"
+# 2. Website (leave this terminal open)
+npm run dev:http          # http://localhost:5173
 
-# 3. Confirm the phone is on the same Wi-Fi and can reach the API
-curl.exe -sI http://192.168.1.46/imscca.html
+# 3. Check the phone is visible
+C:\Android\Sdk\platform-tools\adb.exe devices
 ```
 
-- [ ] Phone and PC on the **same Wi-Fi** (not guest/isolated).
-- [ ] App **Server settings** points at the current LAN IP; **Test** returns success.
-- [ ] Demo data is in a known state: `scripts\start-backend.ps1 -Seed` **only if** you are happy to reset.
-- [ ] Sign in once as member and once as adviser to warm the cache; then sign out.
+- [ ] Website opens at `http://localhost:5173` and you can sign in as `ADV-0001`.
+- [ ] Phone app opens and can sign in as `2024-0001`.
+- [ ] **If the phone says "Network unavailable"** (common on school Wi-Fi): run `powershell -ExecutionPolicy Bypass -File scripts\usb-reverse.ps1`, set the app's API base URL to `http://localhost/my-app-server`, then reconnect the phone by USB. Do this **before** recording and do not open the Server settings screen on camera.
+- [ ] Phone and PC on the same network (or USB reverse working).
 
-### 2.3 Data to prepare (so nothing is empty on camera)
+### 2.2 Prepare the data so no screen is empty
 
-| Shot | Prepare |
+| Shot | What must exist |
 | --- | --- |
-| Member dashboard | Member `2024-0001` has a balance and a next event |
-| Event registration | Leadership Summit is upcoming and unregistered |
-| Receipt upload | Membership Fee is unpaid; a receipt photo is already in the gallery (plus one to "take" live) |
-| Receipt review | At least one **pending** proof exists for the adviser account |
-| QR check-in | General Assembly is dated **today** with an open time slot |
-| Alerts | One unread alert waiting for the member |
-| Reports | At least two payments and some attendance rows exist |
+| Web demo | At least 6 members, 2 events, 2 fees, some payments, some attendance |
+| Event registration | Leadership Summit still upcoming and not yet registered by `2024-0001` |
+| Receipt upload | Membership Fee unpaid; one receipt photo in the phone gallery |
+| Receipt review | One **pending** proof visible to the adviser |
+| QR check-in | General Assembly dated **today**, with an open time slot |
+| Integration shots | Web account open in a second tab, already signed in, ready to refresh |
 
-### 2.4 Phone and recorder settings
+If the data is messy, reset it once: `scripts\start-backend.ps1 -Seed` (this wipes and rebuilds the demo data).
 
-- [ ] **Do Not Disturb** on; disable message previews — a personal notification in frame is distracting.
-- [ ] Screen recorder at 1080p, 30 or 60 fps; microphone on.
-- [ ] Orientation lock **portrait**.
-- [ ] Brightness ~70 %, dark mode as the app default.
-- [ ] Clean home screen; no unrelated apps visible.
-- [ ] Hide personal data: your real name, messages, email, other accounts.
-- [ ] Close background apps so animations stay smooth.
+### 2.3 Recording setup
 
----
-
-## 3. Timing plan
-
-| # | Segment | Time | Running total |
-| --- | --- | --- | --- |
-| 1 | Title, team, project name | 0:00–0:40 | 0:40 |
-| 2 | Problem and objectives | 0:40–1:30 | 1:30 |
-| 3 | What was built + architecture | 1:30–2:30 | 2:30 |
-| 4 | Install and launch proof | 2:30–3:00 | 3:00 |
-| 5 | Member flow: dashboard → events → fees | 3:00–4:30 | 4:30 |
-| 6 | Attendance and My QR | 4:30–5:15 | 5:15 |
-| 7 | Officer flow: members, requirements, money | 5:15–6:45 | 6:45 |
-| 8 | QR check-in end to end | 6:45–7:30 | 7:30 |
-| 9 | Alerts, offline, theme | 7:30–8:10 | 8:10 |
-| 10 | Testing evidence and conclusion | 8:10–9:30 | 9:30 |
-
-Aim to land between **8:30 and 9:30**. Anything under 5:00 risks missing rubric items; anything over 10:00 is usually penalized.
+- [ ] Phone: **Do Not Disturb** on, notification previews hidden, portrait lock, brightness ~70 %.
+- [ ] PC: clean browser window, bookmarks bar hidden, zoom **110–125 %** so text is readable in the video.
+- [ ] Screen recorder at 1080p; microphone close to the speaker.
+- [ ] Record each segment as its own clip (`01-intro`, `02-web`, …) so a mistake costs one segment, not the whole take.
+- [ ] Hide personal data: messages, email, other accounts, file paths with your name.
 
 ---
 
-## 4. Recording method that works
+## 3. Slide deck (10 slides)
 
-Three patterns, in order of quality:
+Simple white/dark slides, large text, one idea each. The app is the star; slides only frame it.
 
-1. **Two devices, one take (best).** Phone A records the presenter's voice and the second phone; a screen recorder captures Phone B. Cut between them.
-2. **Voice-over after recording (most reliable).** Record silent screen captures first, then narrate while watching the playback. Your narration stays calm and the taps line up.
-3. **Single take with live narration (riskier).** Fine if you rehearse twice, but one fumbled tap usually means starting over.
-
-Use pattern 2 unless you are comfortable live. Record each segment as a separate file (`01-intro.mp4`, `02-member.mp4`, …) so a mistake only costs one segment.
-
----
-
-## 5. Full narration script
-
-Read at a normal pace (about 140 words per minute). `[ACTION]` lines are what you do on screen; they are not spoken.
-
-### 5.1 — Title and team (0:00–0:40)
-
-**On screen:** title card with project name, course/section, adviser, team names, date. Then cut to the phone home screen.
-
-> "Good day. We are «names», from «course and section». Our project is IMSCCA — the Integrated Member Services and Club Coordination Application. It has two parts: the existing web system used by the organization's officers, and this native Android application, version 1.4.0, which members and officers use on their phones. Today we will show what the app does, how it connects to the same database as the web system, and the testing we performed."
-
-### 5.2 — Problem and objectives (0:40–1:30)
-
-**On screen:** a short slide or a split screen of the web app's members page and a chat thread/paper list (or just the slide).
-
-> "The organization's work is repetitive and easy to lose track of: inviting members, announcing events, collecting fees, checking receipts, and recording attendance. When these live in group chats and spreadsheets, receipts go missing, attendance is disputed, and reports have to be rebuilt by hand.
->
-> Our objective was to put those same processes on a phone without building a second system. Members should be able to check their balance, register for events, upload a receipt, and show a QR code. Officers should be able to scan that code, verify receipts, and record payments on the spot. The adviser should keep the approval and audit trail. The important constraint: **the mobile app must use the same PHP and MySQL backend as the web app**, so there is only one set of records."
-
-### 5.3 — What was built and how it fits together (1:30–2:30)
-
-**On screen:** architecture diagram (from `PROJECT_DOCUMENTATION.md` §3.1), then a quick glance at the web dashboard.
-
-> "Here is the architecture. On top, two clients: the React web app, and the React Native app built with Expo SDK 58. Both talk to the same PHP 8.2 endpoints on Apache, and those endpoints read and write one MariaDB database.
->
-> The mobile app does not contain its own business rules. Instead, signing in on the phone calls a mobile login endpoint that issues a bearer token. On every request, the token is validated and converted into the same session the web endpoints already expect. So the existing role and club checks still run — the phone cannot bypass them.
->
-> We also added four tables: one for tokens, one for payment proofs, one for the in-app alert feed, and one for push tokens. The rest of the schema is unchanged."
-
-### 5.4 — Install and launch proof (2:30–3:00)
-
-**On screen:** Files app showing `IMSCCA-mobile-v1.4.0.apk`, the size, then launch. Show About screen with version.
-
-> "This is the installed release, IMSCCA version 1.4.0, package com dot imscca dot mobile. It is a signed APK built locally with Gradle — not a web wrapper and not a PWA. The file is about 53.7 megabytes and supports both common ARM architectures. Opening it shows the splash screen and the login page."
-
-**Do not skip this segment.** It is the only direct proof of the "real APK" requirement.
-
-### 5.5 — Member flow (3:00–4:30)
-
-**On screen:** sign in as `2024-0001`, dashboard, events, register, fees, upload.
-
-> "Let's sign in as a member. The dashboard shows my outstanding balance, my payment progress, upcoming events, and my attendance rate. These cards match the web dashboard and are tappable.
->
-> Under Events, I can filter upcoming, registered, and past events. I'll open the Leadership Summit and register. The status changes immediately — and that change is written to the same database the officers see.
->
-> Under Fees, this is my Membership Fee with the amount paid and the remaining balance. I can attach a receipt straight from the camera or pick one from the gallery. I'll upload this photo with an optional note. The receipt now appears with a pending status, waiting for an officer to verify it. This is one of our mobile-specific features: camera capture on the device."
-
-### 5.6 — Attendance and My QR (4:30–5:15)
-
-**On screen:** Attendance tab, then Profile → My QR.
-
-> "The Attendance tab shows my record: how many events I attended, was late for, missed, or was excused from, with the rate computed from those counts.
->
-> This is my personal QR code. It encodes my membership, and it can be regenerated if it is ever shared by mistake. Officers scan it at the venue, which is faster and more accurate than a paper sign-in sheet."
-
-### 5.7 — Officer flow (5:15–6:45)
-
-**On screen:** sign out, sign in as `ADV-0001`; dashboard, Members, Reqs, Money, verify receipt, record payment.
-
-> "Now the officer side. Signing in as an adviser shows a different dashboard: total members, transactions, pending items, and attendance — again, the same figures as the web app.
->
-> Under Members I can search the directory, open a profile, and invite a new member. Under Reqs I can create an event, an activity, or a fee. Notice the date fields: tapping opens a calendar with month navigation and time selection, which avoids typing errors.
->
-> Under Money I can see each member's obligation. Here is the receipt I uploaded a moment ago. I verify it, and the member is notified of the decision. I can also record a payment directly — the balance updates, the payment appears in the history, and the member receives an alert."
-
-**Emphasize:** the member's upload and the officer's verification are the *same record* seen from two roles. That is the integration proof.
-
-### 5.8 — QR check-in end to end (6:45–7:30)
-
-**On screen:** two devices side by side — member's My QR, officer's More → QR Scanner.
-
-> "Now the full check-in. On the member's device, I open My QR. On the officer's device, I open the QR Scanner. The camera identifies the member — name and school ID appear. I choose today's General Assembly, the check-in slot, and the status present. Recording succeeds, and scanning the same code again warns that attendance is already recorded instead of creating a duplicate.
->
-> Back on the member's phone, the Attendance tab now shows that record. This is our second mobile-specific feature, and it replaces the manual sign-in sheet."
-
-### 5.9 — Alerts, offline mode, and theme (7:30–8:10)
-
-**On screen:** More → Notifications → Alerts; toggle Wi-Fi off and revisit a screen; toggle theme.
-
-> "Updates arrive in two ways. The app keeps an alert feed — here, the receipt decision and the attendance record — with an unread badge and mark-all-read. While the app is open, new alerts also appear as system notifications.
->
-> If the connection drops, read screens keep working from the last saved response, with an offline notice, so members can still see their balance at a venue with weak signal. Writes, like payments or check-in, require a connection and say so clearly.
->
-> Finally, the theme. One button on the dashboard switches the whole app between dark and light, and the choice is remembered after the app restarts."
-
-### 5.10 — Testing and conclusion (8:10–9:30)
-
-**On screen:** terminal output for typecheck, bundle, build, and `aapt`/`apksigner`; then the filled `MOBILE_TESTING.md` result table or the About screen.
-
-> "For testing, we ran four levels. First, static checking: TypeScript reports zero errors. Second, the production Android bundle exports successfully. Third, we tested the endpoints directly over the local network — login, requirements, payments, receipt upload and review, QR verification, and attendance — and all passed. Fourth, we installed the signed APK on a physical Android phone and worked through the device checklist: install, roles, events, receipt upload, QR check-in, alerts, offline mode, and theme.
->
-> The hard parts were not the screens. They were authenticating React Native against PHP sessions, keeping one set of business rules, and building a signed APK on Windows, where long paths break the native build. Each is documented with its fix.
->
-> What we would do next: enable background push with FCM credentials, move the backend to HTTPS, and add an offline queue for payments.
->
-> To summarize: IMSCCA gives the organization one system, two clients, and one database — the web app for administration, and this native Android app for members and officers in the field. Thank you."
-
----
-
-## 6. If your limit is exactly 5 minutes
-
-Cut in this order, but keep at least one shot from every rubric area:
-
-| Keep | Time |
-| --- | --- |
-| Title + problem (compressed to 30 s) | 0:30 |
-| Architecture in one sentence | 0:20 |
-| Install + launch + About | 0:20 |
-| Member: dashboard, register, receipt upload | 1:00 |
-| Attendance + My QR | 0:30 |
-| Officer: verify receipt + record payment | 0:50 |
-| QR check-in | 0:50 |
-| Alerts + offline + theme (fast cuts) | 0:40 |
-| Testing and conclusion | 0:40 |
-| **Total** | **5:40** |
-
-Drop: the web-app tour, the full requirements editor, reports in detail, and the future-work list (put them on a slide instead).
-
----
-
-## 7. Shots you must not miss
-
-- [ ] App icon and splash (proves a real install)
-- [ ] About/version screen showing **1.4.0**
-- [ ] Member login → dashboard with real numbers
-- [ ] Event registration state change
-- [ ] Receipt photo → pending proof
-- [ ] Adviser verifying that same proof
-- [ ] QR scan → member identified → attendance recorded
-- [ ] Member's attendance showing the new record
-- [ ] One alert in the feed
-- [ ] Offline notice with cached data
-- [ ] Theme toggle
-- [ ] Terminal: `tsc`, `expo export`, `BUILD SUCCESSFUL`
-
----
-
-## 8. Common mistakes to avoid
-
-| Mistake | Why it hurts | Fix |
+| # | Title | Text to put on the slide |
 | --- | --- | --- |
-| Recording against an empty database | Screens look broken | Seed or prepare data first |
-| Showing the old v1.0.0 build | Wrong UI, wrong version | Check About shows 1.4.0 before recording |
-| Reading a script robotically | Hard to follow | Rehearse twice, then speak from bullet cues |
-| Silent screen capture | No explanation of what is happening | Always narrate or add captions |
-| Long dead time while loading | Viewer loses attention | Cut waits; keep the result |
-| Showing personal notifications | Looks unprofessional | Do Not Disturb; hide previews |
-| Claiming background push works | It needs FCM credentials | Say "foreground alerts and the feed work; background push needs FCM" |
-| Claiming device tests you did not run | Contradicts `MOBILE_TESTING.md` | Only claim checked rows |
-| Vertical phone footage in a horizontal video | Wasted frame | Record portrait app inside a portrait frame or scale it up on a dark background |
-| Over 10 minutes | Usually penalized | Follow the timing plan |
+| 1 | IMSCCA | Project name · «group members» · «course/section» · «adviser» · date |
+| 2 | The problem | Paper lists, group chats, receipt screenshots · lost records · slow reports |
+| 3 | Our solution | One website + one Android app · one database · members and officers |
+| 4 | Who uses it | Member · Officer · President · Adviser (one line each) |
+| 5 | The mobile app | Five core features + camera, reminders, offline |
+| 6 | Two phone-only features | QR check-in · receipt photo (plus offline + alerts) |
+| 7 | How it connects | Phone and website save to the same database |
+| 8 | Tools we used | Expo/React Native · PHP · MySQL · Android Studio · VS Code |
+| 9 | Testing | Code check · build · server tests · real-phone checklist |
+| 10 | Conclusion | One system, two ways to use it · next: offline saving, closed-app push, HTTPS |
+
+No slide needs more than six short lines. Do not paste code or terminal output on slides — show those on the computer itself.
 
 ---
 
-## 9. Editing and export
+## 4. Full script (plain words)
 
-- Resolution 1080p, 16:9 or 9:16 consistently; 30 fps is enough.
-- Add lower-third labels: "Member view", "Officer view", "QR check-in".
-- Zoom 1.2–1.5× on small text (badges, balances) so it stays readable on a projector.
-- Keep segments under 60 seconds; cut loading spinners.
-- Normalize audio to about −16 LUFS; remove background hiss.
-- Add captions/subtitles if the platform supports them — they also protect you if the room is noisy.
-- Filename: `IMSCCA-video-«LastName»-«Section»-v1.4.0.mp4`.
-- Export H.264 MP4, then play it once end to end before submitting.
+`[SHOW]` = what is on screen. `[SAY]` = what you say. Pause while things load; do not narrate a spinner.
+
+### 1 — Introduction (0:00–0:40)
+
+`[SHOW]` Slide 1, then cut to the phone home screen.
+
+`[SAY]`
+> "Good day. We are «name», «name», and «name», from «course and section». Our project is IMSCCA — a club management system for our organization.
+>
+> It has two parts: a **website** used by the officers for the office work, and an **Android app** for members and officers who are on the go. In this video we will show the website, show the app, and explain how they work together. We will also cover the tools we used, what we tested, what problems we hit, and what we would improve."
+
+### 2 — The existing web application (0:40–2:10)
+
+`[SHOW]` Slide 2 quickly, then the website at `http://localhost:5173`. Sign in as `ADV-0001` on camera.
+
+`[SAY]`
+> "First, the website. This is the original system the organization uses. I'll sign in as the adviser.
+>
+> The dashboard gives the officers the current picture: how many members there are, how much has been collected, what is still pending, and the attendance rate.
+>
+> Under **Members**, the adviser can search the directory, open a profile, invite a new member, and assign roles.
+>
+> Under **Requirements**, the officers create events, activities, and fees. These are the things members have to complete.
+>
+> Under **Transactions**, the system keeps each member's balance, and officers record payments here.
+>
+> **Attendance** shows who came to each event, and **Reports** turns all of it into collection and attendance figures without manual counting.
+>
+> Everything you see is stored in one database. That is the important part for the next half of the video."
+
+Keep the web tour to about five screens, roughly 10 seconds each. Do not open every page.
+
+### 3 — Why we built the mobile app (2:10–2:45)
+
+`[SHOW]` Slide 5, then the phone.
+
+`[SAY]`
+> "The website works, but the work does not only happen at a desk. Members want to check their balance or register for an event from their phone. Officers need to check attendance at the door, and they cannot bring a laptop to every venue.
+>
+> So we built a mobile version with the same features, plus things only a phone can do: scan a QR code with the camera, photograph a receipt, and keep working when the signal is weak. Our goal was simple — **the phone should not be a separate system**. It should be another way into the same records."
+
+### 4 — The mobile app: five core features (2:45–4:45)
+
+`[SHOW]` Phone. Sign in as `2024-0001` / `Member123!`.
+
+`[SAY]`
+> "This is the app on a real Android phone. I'll sign in as a member.
+>
+> **One — sign-in and roles.** Members and officers use the same login screen, but they see different screens. A member gets Home, Events, Fees, Attendance, and Profile. An officer gets the management tabs instead.
+>
+> **Two — the dashboard.** This is my balance, how much I have paid, my upcoming events, and my attendance rate. The cards also open their pages, so I can go straight to the details.
+>
+> **Three — events and registration.** I can filter upcoming, registered, and past events. I'll open the Leadership Summit and register. The status changes immediately, and the officers can already see it on the website.
+>
+> **Four — fees and payments.** This is my membership fee, with the amount paid and what is still owed, plus my payment history.
+>
+> **Five — attendance.** Here are my records: how many events I attended, was late for, missed, or was excused from, and my attendance rate."
+
+Note: the **receipt upload** belongs to the next segment so it is not counted twice.
+
+### 5 — Two phone-only features (4:45–5:45)
+
+`[SHOW]` Back to Fees → Membership Fee → Take photo → Upload. Then later, the QR scanner (segment 6 uses it live).
+
+`[SAY]`
+> "Now the features that only make sense on a phone.
+>
+> **First, the camera receipt.** Instead of sending a screenshot in a group chat, I can photograph the receipt right here, add a short note if I want, and upload it. It appears as **pending**, waiting for an officer to check it. Because the photo is attached to my fee record, it cannot get lost in a chat.
+>
+> **Second, the QR code.** This is my personal code, on my profile. At an event, the officer scans it with the app's camera instead of asking me to sign a paper sheet. I'll show that from the officer's side in a moment.
+>
+> The app also saves the last loaded information, so if the signal drops I can still see my balance, and it can remind me about events and unpaid fees."
+
+### 6 — Integration: same records, two devices (5:45–6:45)
+
+`[SHOW]` Two devices side by side. Phone: member's event registration or receipt. PC: the web app open on Transactions/Registrations. Refresh the web page so the change appears.
+
+`[SAY]`
+> "This is the part we want to show clearly: the app and the website are not two systems.
+>
+> A while ago I registered for the Leadership Summit on the phone. Here on the website, without doing anything else, the officer's registration list already shows my name. That is the same record, read from the same database.
+>
+> It works in the other direction too. If the officer records a payment on the website, my phone shows the new balance and payment history the next time I open Fees.
+>
+> Receipts, attendance, and alerts work the same way: the phone sends the data to the same server the website uses, and both sides see the result. There is no copying, no importing, and no second list to keep updated."
+
+**Alternative if you have only one device:** record the phone registration, then switch to the PC and refresh; that single direction is enough, but say that it works both ways.
+
+### 7 — Platform, tools, and technologies (6:45–7:30)
+
+`[SHOW]` Slide 8, then the phone and website side by side.
+
+`[SAY]`
+> "For the build:
+>
+> The mobile app was written in **TypeScript** using **React Native** with **Expo**, in **Visual Studio Code**. We used Expo because it gives us the camera, notifications, and the Android build from one project.
+>
+> The website is **React** with **Vite** and **Tailwind**.
+>
+> The server is **PHP 8.2** running on **Apache** through **XAMPP**, and the database is **MySQL/MariaDB**.
+>
+> For Android we used the **Android Studio SDK** and **Gradle** to produce a signed APK, and **adb** to install it on the phone over USB. The app is installed as a normal Android app — it is not a website opened in a browser."
+
+### 8 — Testing, challenges, and solutions (7:30–8:30)
+
+`[SHOW]` Slide 9, then the terminal output (code check and successful build) and the phone's About screen showing 1.4.0.
+
+`[SAY]`
+> "For testing we did four things. We checked the code for errors — none. We built the final app package — successful. We tested the server directly: signing in, registering, payments, receipts, QR, and attendance — all worked. And we installed the app on a real Android phone and tested the main flows.
+>
+> We also hit real problems. First, the phone could not reach the computer over the school Wi-Fi, because the network blocks device-to-device connections. We solved it by forwarding the connection over the USB cable.
+>
+> Second, the website login did not carry over to the app. We solved it by giving the app a secure login pass from the server, so the server still checks every request.
+>
+> Third, building the Android file on Windows failed because of long folder paths. We solved it by building from a short folder path.
+>
+> And after each review, we fixed the layout issues our adviser marked — cut-off text, icons that were hard to see, and duplicate buttons."
+
+### 9 — Conclusion and future improvements (8:30–9:15)
+
+`[SHOW]` Slide 10, then the member dashboard.
+
+`[SAY]`
+> "To summarize: IMSCCA gives the organization **one system, one database, and two ways to use it** — the website for office work, and the Android app for members and officers in the field.
+>
+> For the future, we would like to add: saving a payment while offline and sending it when the signal returns; notifications even when the app is fully closed; a secure HTTPS connection for production; and publishing the app through the Play Store so members can install it without a cable.
+>
+> Thank you for watching."
 
 ---
 
-## 10. Submission checklist
+## 5. If you only have 5 minutes
 
-- [ ] Duration between 5:00 and 10:00.
-- [ ] Audio intelligible on phone speakers.
-- [ ] All rubric features visible at least once.
-- [ ] Version 1.4.0 visible.
-- [ ] Architecture explained in plain language.
-- [ ] Testing evidence shown, not just described.
-- [ ] Names/course/section correct on the title card.
-- [ ] File uploaded to the required drive/link with view access enabled.
-- [ ] Backup copy kept locally.
+| Segment | Time |
+| --- | --- |
+| Intro + problem (one slide) | 0:30 |
+| Web demo: dashboard + transactions only | 0:35 |
+| Purpose of the app | 0:20 |
+| Mobile: login, dashboard, register, fee | 1:10 |
+| Mobile-only: receipt photo + QR scan | 0:50 |
+| Integration: refresh the web list | 0:30 |
+| Tools (one sentence each) | 0:25 |
+| Testing + one challenge | 0:30 |
+| Conclusion + future | 0:30 |
+| **Total** | **5:20** |
+
+Drop: the Members page tour, Requirements editor, Reports, offline demo, and the theme toggle. Put them on a slide instead.
 
 ---
 
-## 11. Printable cue card
+## 6. Checklist of shots you must not miss
+
+- [ ] Group members' names and faces (or names on the title slide) — required by the brief.
+- [ ] Website: sign-in + dashboard + at least three working pages.
+- [ ] Website: transactions or registrations list visible.
+- [ ] Phone: app icon, launch, version 1.4.0.
+- [ ] Phone: member login and member dashboard.
+- [ ] Phone: event registration changing state.
+- [ ] Phone: fee balance and payment history.
+- [ ] Phone: attendance record.
+- [ ] Phone: receipt photo uploaded → pending.
+- [ ] Phone: QR code shown.
+- [ ] Officer: QR scanned → member identified → attendance recorded.
+- [ ] Same record visible on the website (refresh on camera).
+- [ ] Tools slide.
+- [ ] Testing evidence: code check + successful build.
+- [ ] Conclusion slide.
+
+---
+
+## 7. If the panel asks (plain answers)
+
+| Question | Answer |
+| --- | --- |
+| Is this a real app or a website inside an app? | A real Android app, installed from an APK. It uses the phone camera, notifications, and local storage, and parts of it work offline. |
+| Where is the data stored? | In one MySQL database on the server. The website and the phone both read and write that same database. |
+| How does the phone know who is signed in? | The server gives the app a secure login pass when the member signs in. The app sends it with every request, and the server still checks the role each time. |
+| What happens without internet? | Screens that were already opened show the last saved information with an offline notice. Sending a payment or a check-in needs a connection and says so. |
+| Can someone fake attendance? | The QR belongs to one member, an officer must scan and confirm it, duplicates are refused, and the adviser can correct records with a reason that is saved in the history. |
+| How do you know it works? | Code check with zero errors, a successful release build, direct server tests, and a checklist run on a real Android phone. |
+| Why is the file about 54 MB? | It includes the camera and notification libraries and support for two common phone processor types, so it runs on more devices. |
+| Why not on the Play Store? | It is a school deliverable, so we built and signed it ourselves. The same build could be uploaded to Play later. |
+| Why is it not on iPhone? | The project scope was Android. The code is cross-platform, but iOS needs a Mac and a separate build. |
+
+---
+
+## 8. Recording and export
+
+- Record silent screen clips first, then add the voice-over while watching them — it is far easier to sound calm and keep the taps in sync.
+- Or record live if you have rehearsed twice. Keep each segment under 60 seconds.
+- Add small labels: "Website", "Member app", "Officer app", "Same data".
+- Zoom 1.2–1.5× when showing small text such as balances and badges.
+- Cut loading waits; keep the result on screen for a beat so it can be read.
+- 1080p, H.264 MP4, 30 fps. Normalize the voice so it is clear on phone speakers.
+- Filename: `IMSCCA-video-«Section»-«LastName».mp4`.
+- Play the final file start to finish before submitting, and keep a backup copy.
+
+---
+
+## 9. Printable cue card
 
 ```text
-IMSCCA VIDEO — CUE CARD
+IMSCCA VIDEO — CUE CARD  (target 9:00)
 
-INTRO (40s)
-  names · course/section · what IMSCCA is · v1.4.0 APK
+1  INTRO (0:40)
+   names · course/section · project = website + Android app
 
-PROBLEM (50s)
-  chats + spreadsheets → lost receipts, disputed attendance
-  goal: same backend, phone client, no duplicate rules
+2  WEB APP (1:30)
+   sign in ADV-0001 · dashboard · members · requirements
+   transactions · attendance · reports
+   "one database"
 
-ARCHITECTURE (60s)
-  React web + RN/Expo APK → PHP 8.2 → MariaDB
-  bearer token → session bridge → existing role checks
-  new tables: tokens, proofs, alerts, push tokens
+3  WHY MOBILE (0:35)
+   members on phones · officers at the venue · camera · weak signal
+   "not a separate system"
 
-INSTALL (30s)
-  APK 53.7 MB · package com.imscca.mobile · About = 1.4.0
+4  MOBILE — 5 CORE (2:00)
+   2024-0001 · roles · dashboard · register Leadership Summit
+   fee + balance + history · attendance 2x2 + rate
 
-MEMBER (90s)
-  login 2024-0001 · dashboard cards · register Leadership Summit
-  fee → camera receipt → pending
+5  MOBILE-ONLY (1:00)
+   photograph receipt -> pending · My QR
+   (+ offline saved data, reminders)
 
-ATTENDANCE + QR (45s)
-  2x2 counts + rate · My QR
+6  INTEGRATION (1:00)
+   refresh web registrations -> member appears
+   officer records payment -> phone balance updates
+   "same record, same database"
 
-OFFICER (90s)
-  login ADV-0001 · dashboard · members · Reqs calendar
-  Money → verify same receipt → record payment
+7  TOOLS (0:45)
+   React Native + Expo + TypeScript (VS Code)
+   React + Vite + Tailwind (website)
+   PHP 8.2 + Apache + MySQL (XAMPP)
+   Android SDK + Gradle + adb -> signed APK
 
-QR CHECK-IN (45s)
-  member QR + officer scanner · event + slot + present
-  duplicate warns · member sees record
+8  TESTING + CHALLENGES (1:00)
+   code check 0 errors · build ok · server tests · real phone
+   Wi-Fi isolation -> USB forwarding
+   login transfer -> secure pass
+   long paths -> short folder
 
-EXTRAS (40s)
-  alerts feed · offline banner · theme toggle remembered
-
-TESTING + CLOSE (80s)
-  tsc 0 errors · export ok · endpoints pass · device checklist
-  challenges: sessions, long paths, build signing
-  next: FCM push, HTTPS, offline queue
-  thank you
+9  CLOSE (0:45)
+   4 features shown + 2 phone-only + sync
+   future: offline saving · closed-app push · HTTPS · Play Store
+   thank you
 ```

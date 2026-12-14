@@ -793,13 +793,14 @@ This is a **LAN demonstration build**:
 | Notification feed / mark read / push token | Pass — test rows removed afterwards |
 | `expo-doctor` | 19/20 — five patch-level version advisories, no config failure |
 | APK metadata and signature | Pass — 1.4.0 / code 5, v2 signed, both ABIs |
-| Physical device install | **Not yet performed** — no phone attached during the build session |
+| Physical device install | Pass — `adb install -r` → `Success` on Xiaomi/POCO 2409FPCC4G, Android 16 (SDK 36), arm64-v8a, 2026-12-14; app launches to the Log In screen with no crash |
+| On-device feature checklist | **Partially run** — install and launch confirmed; the remaining rows in `MOBILE_TESTING.md` sections 2A, 2B, 2C and 3–9 are pending |
 
 ### 10.3 Test case matrix
 
 | ID | Scenario | Steps | Expected result | Status |
 | --- | --- | --- | --- | --- |
-| TC-01 | Install APK | Download 56,271,199 bytes → install from Files | App installs, icon and splash show the logo | Pending device |
+| TC-01 | Install APK | Download 56,271,199 bytes → install from Files or `adb install -r` | App installs, icon and splash show the logo | **Pass** (Xiaomi 2409FPCC4G, Android 16, 2026-12-14) |
 | TC-02 | Member sign-in | `2024-0001` / `Member123!` | Dashboard with balance and next event | Backend pass; device pending |
 | TC-03 | Theme persistence | Toggle sun/moon → close and reopen | Same theme after restart | Pending device |
 | TC-04 | Event registration | Events → Leadership Summit → Register | Status becomes registered; cancel restores | Backend pass; device pending |
@@ -816,12 +817,13 @@ This is a **LAN demonstration build**:
 
 | # | Issue | Impact | Mitigation |
 | --- | --- | --- | --- |
-| 1 | The old v1.0.0 build reported "There was a problem parsing the package" on the user's phone | Install could not be verified | Re-download v1.4.0, verify byte count and hash, then use `scripts/install-apk.ps1` for the exact `adb` error |
-| 2 | No device attached in the build session | Device behaviours are not yet proven | Run `MOBILE_TESTING.md` end to end and fill the result summary |
-| 3 | Background push needs Expo project id + FCM | Push while the app is fully closed will not arrive yet | Feed and foreground notifications already work; configure credentials when available |
-| 4 | LAN IP changes with DHCP | The app points at a dead address | Set a DHCP reservation; or change the URL in Settings → API base URL |
-| 5 | Five Expo packages are one patch behind | Advisory only | `npx expo install --fix`, then rebuild and retest |
-| 6 | No automated test suite for screens | Regressions are caught manually | The correction checklists double as a regression suite |
+| 1 | "There was a problem parsing the package" was reported for v1.0.0 | Closed: v1.4.0 installs cleanly over `adb` on Android 16 | If it ever recurs, treat it as a truncated download first — check the byte count and hash, then use `scripts/install-apk.ps1` for the exact error |
+| 2 | Device install is proven, but the feature checklist is only partly run | Device behaviour beyond install/launch is not yet documented | Run `MOBILE_TESTING.md` sections 2A, 2B, 2C and 3–9, then fill the result summary |
+| 3 | Phone could not reach the PC over the school Wi-Fi (client isolation or an active VPN) | The app shows "Network unavailable" even though the PC is healthy | Forward the connection over USB with `scripts/usb-reverse.ps1` and point the app at `http://localhost/my-app-server`, or use the PC on the phone's hotspot |
+| 4 | Background push needs Expo project id + FCM | Push while the app is fully closed will not arrive yet | Feed and foreground notifications already work; configure credentials when available |
+| 5 | LAN IP changes with DHCP | The app points at a dead address | Set a DHCP reservation; or change the URL in Settings → API base URL |
+| 6 | Five Expo packages are one patch behind | Advisory only | `npx expo install --fix`, then rebuild and retest |
+| 7 | No automated test suite for screens | Regressions are caught manually | The correction checklists double as a regression suite |
 
 ### 10.5 Evidence to attach
 
@@ -932,6 +934,7 @@ The same key has signed every release, so each new APK installs as an update. **
 | --- | --- |
 | "There was a problem parsing the package" | Incomplete download or Android older than 7.0. Check the exact byte count, re-download, or run `install-apk.ps1` |
 | "Network unavailable" on every screen | Backend not running, wrong base URL, different network, or firewall blocking port 80 |
+| Phone cannot reach the PC although both are on Wi-Fi | Client isolation or an active VPN on the phone. Run `scripts\usb-reverse.ps1` and use `http://localhost/my-app-server`, or put the PC on the phone's hotspot |
 | Works on PC but not on phone | `localhost` on the phone means the phone — use the PC's LAN IP |
 | Sign-in rejected | Wrong demo credentials, or throttled after 8 failures for 15 minutes |
 | Camera screen is black | Permission denied, or an emulator without a camera |
@@ -952,6 +955,15 @@ The same key has signed every release, so each new APK installs as an update. **
 3. Download `IMSCCA-mobile-v1.4.0.apk` (53.7 MB). If the page looks stale, hard-refresh.
 4. Open **Files → Downloads**, tap the APK, and allow **Install unknown apps**.
 5. Launch **IMSCCA**; the splash and icon show the club logo.
+
+If the network blocks the phone from reaching the PC, install over USB instead:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\install-apk.ps1
+powershell -ExecutionPolicy Bypass -File scripts\usb-reverse.ps1
+```
+
+Then set the app's server address to `http://localhost/my-app-server`. The submitted build was installed this way on a Xiaomi/POCO **2409FPCC4G**, Android **16**, on 2026-12-14 (`adb install -r` → `Success`).
 
 ### 12.2 Sign in and server settings
 
@@ -1032,7 +1044,7 @@ The same key has signed every release, so each new APK installs as an update. **
 - [x] Signed APK v1.4.0
 - [x] Project documentation (this file)
 - [ ] Video presentation (`VIDEO_PRESENTATION.md`)
-- [ ] Physical device verification recorded in `MOBILE_TESTING.md`
+- [ ] Full device checklist run and recorded in `MOBILE_TESTING.md` (install and launch already pass)
 
 ---
 
@@ -1057,11 +1069,11 @@ The same key has signed every release, so each new APK installs as an update. **
 
 The project delivered a working native Android client for IMSCCA that reuses the existing PHP/MySQL backend, so web and mobile always agree. All core organizational processes — membership, events, fees, payments, attendance, approvals, reports, and audit — are available on the phone, alongside four mobile-only capabilities: QR check-in, camera receipt capture, reminders/alerts, and offline reads.
 
-The remaining work is verification rather than development: install v1.4.0 on the physical phone, complete `MOBILE_TESTING.md`, and record the presentation.
+The remaining work is verification rather than development: v1.4.0 is installed and launching on the physical phone, so what is left is pointing it at the backend, completing `MOBILE_TESTING.md`, and recording the presentation.
 
 **Recommended next steps**
 
-1. Resolve the install/parse issue and record the device result.
+1. Complete the device checklist and record the results.
 2. Configure an Expo project id and FCM credentials to enable background push.
 3. Move the backend to HTTPS and serve uploads through an authenticated endpoint.
 4. Add automated tests for the API client, auth flow, and critical screens.
