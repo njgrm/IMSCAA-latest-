@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>IMSCCA — Presentation Slides</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #0b1620; }
+  body { font-family: "Segoe UI", Arial, sans-serif; }
+
+  .slide {
+    position: relative; width: 1280px; height: 720px; overflow: hidden;
+    background:
+      radial-gradient(1200px 500px at 78% -10%, #ffffff 0%, #f2f6f8 55%, #e8eef2 100%);
+    display: none; outline: none;
+  }
+  .slide.active { display: block; }
+
+  /* ---------- shared decoration ---------- */
+  .grid {
+    position: absolute; inset: 0; opacity: .5;
+    background-image:
+      linear-gradient(115deg, rgba(20,42,51,.05) 0 1px, transparent 1px 100%),
+      linear-gradient(65deg, rgba(20,42,51,.04) 0 1px, transparent 1px 100%);
+    background-size: 120px 120px, 160px 160px;
+  }
+  .glow {
+    position: absolute; border-radius: 50%;
+    background: radial-gradient(circle, rgba(63,191,127,.16), rgba(63,191,127,0) 70%);
+  }
+  .bars { position: absolute; left: 0; bottom: 0; height: 100%; width: 140px; }
+  .bar { position: absolute; bottom: 96px; }
+  .bar.navy  { left: 0;   width: 56px; height: 470px; background: linear-gradient(180deg,#1d4453,#102a36); opacity: .92; }
+  .bar.orange{ left: 56px; width: 42px; height: 336px; background: linear-gradient(180deg,#ff8a3d,#f45d05); opacity: .9; }
+  .bar.green { left: 98px; width: 26px; height: 236px; background: linear-gradient(180deg,#3fbf7f,#2e9b63); opacity: .9; }
+  .bar.navy2 { left: 124px; width: 11px; height: 150px; background: #102a36; opacity: .35; }
+  .bar.orange2{ left: 137px; width: 7px; height: 96px; background: #f45d05; opacity: .45; }
+
+  .waves { position: absolute; left: 0; right: 0; bottom: 0; height: 150px; z-index: 1; }
+  .waves svg { display: block; width: 100%; height: 100%; }
+
+  /* ---------- header ---------- */
+  .topbar { position: absolute; top: 26px; left: 34px; right: 34px; display: flex; align-items: center; gap: 16px; z-index: 3; }
+  .topbar img.logo { width: 62px; height: 62px; object-fit: contain; mix-blend-mode: multiply; }
+  .topbar .name { font-size: 21px; font-weight: 800; letter-spacing: .2px; color: #142a33; line-height: 1.15; }
+  .topbar .name .g { color: #2e9b63; }
+  .topbar .name .o { color: #f45d05; }
+  .topbar .rule { position: absolute; left: 0; right: 0; bottom: -12px; height: 5px;
+    background: linear-gradient(90deg, #2e9b63 0 22%, #f45d05 22% 34%, #cbd8de 34% 100%); border-radius: 3px; }
+
+  /* ---------- content ---------- */
+  .content { position: absolute; left: 96px; top: 122px; width: 1110px; z-index: 3; }
+  .kicker { font-size: 15px; font-weight: 800; letter-spacing: 3px; color: #f45d05; text-transform: uppercase; margin-bottom: 6px; }
+  h2 {
+    font-family: Impact, "Arial Black", sans-serif; font-weight: 400;
+    font-size: 47px; line-height: 1.02; letter-spacing: .3px; color: #2e9b63;
+    text-shadow: 3px 3px 0 rgba(16,42,54,.85); text-transform: uppercase;
+    margin-bottom: 20px; max-width: 1080px;
+  }
+  h2 .w { color: #f45d05; }
+  ul { list-style: none; }
+  li {
+    position: relative; padding-left: 40px; margin-bottom: 15px;
+    font-size: 27px; line-height: 1.3; font-weight: 600; color: #142a33; max-width: 1055px;
+  }
+  li::before {
+    content: ""; position: absolute; left: 8px; top: 11px;
+    width: 13px; height: 13px; background: #2e9b63;
+    transform: rotate(45deg); box-shadow: 2px 2px 0 rgba(16,42,54,.22);
+  }
+  .dense li { font-size: 24px; margin-bottom: 11px; }
+  .dense li::before { top: 9px; width: 12px; height: 12px; }
+  li:nth-child(even)::before { background: #f45d05; }
+  li b { font-weight: 800; color: #0f2731; }
+  li .tag { color: #2e9b63; font-weight: 800; }
+  li .ora { color: #f45d05; font-weight: 800; }
+
+  .takeaway {
+    position: static; margin: 26px 0 0 40px; display: inline-block;
+    font-size: 20px; font-weight: 600; color: #48606b; letter-spacing: .2px;
+    border-left: 6px solid #f45d05; padding: 5px 0 5px 16px; max-width: 900px;
+  }
+  .takeaway b { color: #142a33; font-weight: 800; }
+
+  .footer {
+    position: absolute; right: 34px; bottom: 16px; z-index: 6;
+    font-size: 14px; font-weight: 700; letter-spacing: 1.2px; color: #ffffff; opacity: .92;
+  }
+  .footer .sep { opacity: .55; margin: 0 6px; }
+
+  /* ---------- cover ---------- */
+  .cover .brandmark {
+    position: absolute; left: 34px; top: 96px; width: 400px; height: 400px;
+    object-fit: contain; mix-blend-mode: multiply;
+    filter: drop-shadow(0 18px 22px rgba(16,42,54,.18));
+  }
+  .cover .titleblock { position: absolute; left: 470px; top: 44px; width: 770px; }
+  .cover h1 {
+    font-family: Impact, "Arial Black", sans-serif; font-weight: 400;
+    font-size: 74px; line-height: .94; letter-spacing: .5px; color: #142a33;
+    text-transform: none; text-shadow: 4px 5px 0 rgba(16,42,54,.18);
+  }
+  .cover h1 span.g { color: #2e9b63; }
+  .cover h1 span.o { color: #f45d05; }
+  .cover .sub {
+    margin-top: 18px; font-size: 19px; font-weight: 800; letter-spacing: 2.4px;
+    color: #2e9b63;
+  }
+  .cover .sub .dot { color: #f45d05; }
+  .presented {
+    position: absolute; left: 0; bottom: 34px; z-index: 5; color: #fff;
+    background: linear-gradient(90deg, rgba(13,32,41,.94) 0%, rgba(13,32,41,.88) 62%, rgba(13,32,41,0) 100%);
+    padding: 16px 120px 18px 44px; border-radius: 0 14px 14px 0; max-width: 900px;
+  }
+  .presented .label { font-size: 17px; font-weight: 800; letter-spacing: 2px; margin-bottom: 8px; }
+  .presented .names { font-size: 19px; font-weight: 700; line-height: 1.55; letter-spacing: .4px; }
+  .presented .names .bar2 { opacity: .55; margin: 0 10px; }
+</style>
+</head>
+<body>
+
+<!-- ============ 1 COVER ============ -->
+<section class="slide cover" id="cover" tabindex="0" aria-label="Cover slide">
+  <div class="grid"></div>
+  <div class="glow" style="width:620px;height:620px;left:640px;top:-220px"></div>
+  <div class="bars">
+    <div class="bar navy" style="height:430px"></div>
+    <div class="bar orange" style="left:72px;height:300px"></div>
+    <div class="bar green" style="left:130px;height:200px"></div>
+  </div>
+  <img class="brandmark" src="assets/logo.png" alt="IMSCCA logo">
+  <div class="titleblock">
+    <h1><span class="g">I</span>ntegrated <span class="g">M</span>anagement <span class="g">S</span>ystem for <span class="o">C</span>ampus <span class="o">C</span>lub <span class="g">A</span>ffairs</h1>
+    <div class="sub">Web System <span class="dot">·</span> Android Application <span class="dot">·</span> v1.4.1</div>
+  </div>
+  <div class="presented">
+    <div class="label">PRESENTED BY:</div>
+    <div class="names">Curio, Josh Nathan<span class="bar2">|</span>Gilera, Rowena<span class="bar2">|</span>Gromea, Nehje John<br>Sagum, Patrick<span class="bar2">|</span>Sildora, Jegrick</div>
+  </div>
+  <div class="waves">
+    <svg viewBox="0 0 1280 150" preserveAspectRatio="none">
+      <path d="M0,70 C220,10 380,120 640,80 C900,40 1080,20 1280,64 L1280,150 L0,150 Z" fill="#1f7d52" opacity=".35"/>
+      <path d="M0,92 C240,40 420,132 700,96 C960,62 1120,44 1280,86 L1280,150 L0,150 Z" fill="#2e9b63" opacity=".75"/>
+      <path d="M0,116 C260,70 470,146 760,118 C1010,94 1150,86 1280,112 L1280,150 L0,150 Z" fill="#3fbf7f"/>
+    </svg>
+  </div>
+  <div class="footer">IMSCCA<span class="sep">·</span>WEB + ANDROID · 2026</div>
+</section>
+
+<!-- ============ 2 PROJECT OVERVIEW ============ -->
+<section class="slide" id="overview" tabindex="0" aria-label="Project overview slide">
+  <div class="grid"></div>
+  <div class="glow" style="width:520px;height:520px;left:820px;top:-180px"></div>
+  <div class="bars">
+    <div class="bar navy"></div><div class="bar orange"></div><div class="bar green"></div>
+  </div>
+  <div class="topbar">
+    <img class="logo" src="assets/logo.png" alt="">
+    <div class="name"><span class="g">I</span>ntegrated <span class="g">M</span>anagement <span class="g">S</span>ystem for <span class="o">C</span>ampus <span class="o">C</span>lub <span class="g">A</span>ffairs</div>
+    <div class="rule"></div>
+  </div>
+  <div class="content">
+    <div class="kicker">01 · The Project</div>
+    <h2>Project <span class="w">Overview</span></h2>
+    <ul>
+      <li><b>Two parts:</b> a website used by the officers for the office work</li>
+      <li>An <b>Android app</b> for members and officers who are on the go</li>
+      <li>This video shows the website, the app, and <b>how they work together</b></li>
+      <li>Also covered: the tools we used, what we tested, the problems we hit, and what we would improve</li>
+    </ul>
+    <div class="takeaway">One system, two clients, <b>one set of records.</b></div>
+  </div>
+  <div class="waves">
+    <svg viewBox="0 0 1280 150" preserveAspectRatio="none">
+      <path d="M0,70 C220,10 380,120 640,80 C900,40 1080,20 1280,64 L1280,150 L0,150 Z" fill="#1f7d52" opacity=".35"/>
+      <path d="M0,92 C240,40 420,132 700,96 C960,62 1120,44 1280,86 L1280,150 L0,150 Z" fill="#2e9b63" opacity=".75"/>
+      <path d="M0,116 C260,70 470,146 760,118 C1010,94 1150,86 1280,112 L1280,150 L0,150 Z" fill="#3fbf7f"/>
+    </svg>
+  </div>
+  <div class="footer">IMSCCA<span class="sep">·</span>PROJECT OVERVIEW</div>
+</section>
+
+<!-- ============ 3 WHY MOBILE ============ -->
+<section class="slide" id="why" tabindex="0" aria-label="Why a mobile app slide">
+  <div class="grid"></div>
+  <div class="glow" style="width:520px;height:520px;left:820px;top:-180px"></div>
+  <div class="bars">
+    <div class="bar navy"></div><div class="bar orange"></div><div class="bar green"></div>
+  </div>
+  <div class="topbar">
+    <img class="logo" src="assets/logo.png" alt="">
+    <div class="name"><span class="g">I</span>ntegrated <span class="g">M</span>anagement <span class="g">S</span>ystem for <span class="o">C</span>ampus <span class="o">C</span>lub <span class="g">A</span>ffairs</div>
+    <div class="rule"></div>
+  </div>
+  <div class="content">
+    <div class="kicker">02 · The Purpose</div>
+    <h2>Why a <span class="w">Mobile App</span></h2>
+    <ul>
+      <li>The work <b>does not only happen at a desk</b></li>
+      <li><b>Members:</b> check balances and register for events from a phone</li>
+      <li><b>Officers:</b> take attendance at the door — no laptop at every venue</li>
+      <li>Same features, plus what only a phone can do: <b>camera</b> and <b>weak-signal</b> support</li>
+      <li>Goal: <b>not a separate system</b> — another way into the same records</li>
+    </ul>
+    <div class="takeaway">The phone is <b>another way into the same records.</b></div>
+  </div>
+  <div class="waves">
+    <svg viewBox="0 0 1280 150" preserveAspectRatio="none">
+      <path d="M0,70 C220,10 380,120 640,80 C900,40 1080,20 1280,64 L1280,150 L0,150 Z" fill="#1f7d52" opacity=".35"/>
+      <path d="M0,92 C240,40 420,132 700,96 C960,62 1120,44 1280,86 L1280,150 L0,150 Z" fill="#2e9b63" opacity=".75"/>
+      <path d="M0,116 C260,70 470,146 760,118 C1010,94 1150,86 1280,112 L1280,150 L0,150 Z" fill="#3fbf7f"/>
+    </svg>
+  </div>
+  <div class="footer">IMSCCA<span class="sep">·</span>PURPOSE OF THE MOBILE APP</div>
+</section>
+
+<!-- ============ 4 TOOLS ============ -->
+<section class="slide" id="tools" tabindex="0" aria-label="Platform, tools and technologies slide">
+  <div class="grid"></div>
+  <div class="glow" style="width:520px;height:520px;left:820px;top:-180px"></div>
+  <div class="bars">
+    <div class="bar navy"></div><div class="bar orange"></div><div class="bar green"></div>
+  </div>
+  <div class="topbar">
+    <img class="logo" src="assets/logo.png" alt="">
+    <div class="name"><span class="g">I</span>ntegrated <span class="g">M</span>anagement <span class="g">S</span>ystem for <span class="o">C</span>ampus <span class="o">C</span>lub <span class="g">A</span>ffairs</div>
+    <div class="rule"></div>
+  </div>
+  <div class="content">
+    <div class="kicker">03 · Development</div>
+    <h2>Platform, Tools <span class="w">&amp; Technologies</span></h2>
+    <ul>
+      <li><b>Mobile:</b> TypeScript · React Native · Expo · Visual Studio Code</li>
+      <li><b>Website:</b> React · Vite · Tailwind</li>
+      <li><b>Server:</b> PHP 8.2 on Apache (XAMPP) <span class="ora">·</span> <b>Database:</b> MySQL / MariaDB</li>
+      <li><b>Android:</b> Android Studio SDK + Gradle → signed APK</li>
+      <li>Installed with <b>adb over USB</b> — a real Android app, not a website in a browser</li>
+    </ul>
+    <div class="takeaway"><b>Same stack</b> the website already runs on.</div>
+  </div>
+  <div class="waves">
+    <svg viewBox="0 0 1280 150" preserveAspectRatio="none">
+      <path d="M0,70 C220,10 380,120 640,80 C900,40 1080,20 1280,64 L1280,150 L0,150 Z" fill="#1f7d52" opacity=".35"/>
+      <path d="M0,92 C240,40 420,132 700,96 C960,62 1120,44 1280,86 L1280,150 L0,150 Z" fill="#2e9b63" opacity=".75"/>
+      <path d="M0,116 C260,70 470,146 760,118 C1010,94 1150,86 1280,112 L1280,150 L0,150 Z" fill="#3fbf7f"/>
+    </svg>
+  </div>
+  <div class="footer">IMSCCA<span class="sep">·</span>PLATFORM, TOOLS &amp; TECHNOLOGIES</div>
+</section>
+
+<!-- ============ 5 TESTING ============ -->
+<section class="slide" id="testing" tabindex="0" aria-label="Testing, challenges and solutions slide">
+  <div class="grid"></div>
+  <div class="glow" style="width:520px;height:520px;left:820px;top:-180px"></div>
+  <div class="bars">
+    <div class="bar navy"></div><div class="bar orange"></div><div class="bar green"></div>
+  </div>
+  <div class="topbar">
+    <img class="logo" src="assets/logo.png" alt="">
+    <div class="name"><span class="g">I</span>ntegrated <span class="g">M</span>anagement <span class="g">S</span>ystem for <span class="o">C</span>ampus <span class="o">C</span>lub <span class="g">A</span>ffairs</div>
+    <div class="rule"></div>
+  </div>
+  <div class="content">
+    <div class="kicker">04 · Results</div>
+    <h2>Testing, Challenges <span class="w">&amp; Solutions</span></h2>
+    <ul>
+      <li><b>Tested four ways:</b> code check (0 errors) · build · server · real phone</li>
+      <li><b>Wi-Fi blocked the phone</b> → forwarded the connection over USB</li>
+      <li><b>Login did not carry over</b> → secure login pass from the server</li>
+      <li><b>Long Windows paths broke the build</b> → short folder path</li>
+      <li><b>Review fixes:</b> cut-off text, icons, duplicate buttons</li>
+    </ul>
+    <div class="takeaway">Every fix was checked <b>on the real device.</b></div>
+  </div>
+  <div class="waves">
+    <svg viewBox="0 0 1280 150" preserveAspectRatio="none">
+      <path d="M0,70 C220,10 380,120 640,80 C900,40 1080,20 1280,64 L1280,150 L0,150 Z" fill="#1f7d52" opacity=".35"/>
+      <path d="M0,92 C240,40 420,132 700,96 C960,62 1120,44 1280,86 L1280,150 L0,150 Z" fill="#2e9b63" opacity=".75"/>
+      <path d="M0,116 C260,70 470,146 760,118 C1010,94 1150,86 1280,112 L1280,150 L0,150 Z" fill="#3fbf7f"/>
+    </svg>
+  </div>
+  <div class="footer">IMSCCA<span class="sep">·</span>TESTING, CHALLENGES &amp; SOLUTIONS</div>
+</section>
+
+<!-- ============ 6 CONCLUSION ============ -->
+<section class="slide" id="conclusion" tabindex="0" aria-label="Conclusion and future improvements slide">
+  <div class="grid"></div>
+  <div class="glow" style="width:520px;height:520px;left:820px;top:-180px"></div>
+  <div class="bars">
+    <div class="bar navy"></div><div class="bar orange"></div><div class="bar green"></div>
+  </div>
+  <div class="topbar">
+    <img class="logo" src="assets/logo.png" alt="">
+    <div class="name"><span class="g">I</span>ntegrated <span class="g">M</span>anagement <span class="g">S</span>ystem for <span class="o">C</span>ampus <span class="o">C</span>lub <span class="g">A</span>ffairs</div>
+    <div class="rule"></div>
+  </div>
+  <div class="content">
+    <div class="kicker">05 · Closing</div>
+    <h2>Conclusion <span class="w">&amp; Future Improvements</span></h2>
+    <ul>
+      <li><b>One system, one database, two ways to use it</b></li>
+      <li><b>Website:</b> office work <span class="ora">·</span> <b>App:</b> members and officers in the field</li>
+      <li><b>Next:</b> save a payment offline, then send it when the signal returns</li>
+      <li><b>Next:</b> notifications even when the app is fully closed</li>
+      <li><b>Next:</b> HTTPS for production <span class="ora">·</span> release through the Play Store</li>
+      <li style="color:#2e9b63;font-weight:800">Thank you for watching.</li>
+    </ul>
+  </div>
+  <div class="waves">
+    <svg viewBox="0 0 1280 150" preserveAspectRatio="none">
+      <path d="M0,70 C220,10 380,120 640,80 C900,40 1080,20 1280,64 L1280,150 L0,150 Z" fill="#1f7d52" opacity=".35"/>
+      <path d="M0,92 C240,40 420,132 700,96 C960,62 1120,44 1280,86 L1280,150 L0,150 Z" fill="#2e9b63" opacity=".75"/>
+      <path d="M0,116 C260,70 470,146 760,118 C1010,94 1150,86 1280,112 L1280,150 L0,150 Z" fill="#3fbf7f"/>
+    </svg>
+  </div>
+  <div class="footer">IMSCCA<span class="sep">·</span>CONCLUSION &amp; FUTURE IMPROVEMENTS</div>
+</section>
+
+<script>
+  const ids = ["cover", "overview", "why", "tools", "testing", "conclusion"];
+  function show() {
+    const id = (location.hash || "#cover").slice(1);
+    document.querySelectorAll(".slide").forEach(s => s.classList.toggle("active", s.id === id));
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener("hashchange", show);
+  show();
+</script>
+</body>
+</html>

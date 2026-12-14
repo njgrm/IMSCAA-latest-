@@ -69,6 +69,7 @@ C:\IMMSCA_Mb
 ├─ MOBILE_APP.md              ← full mobile documentation
 ├─ PROJECT_DOCUMENTATION.md   ← submission-ready project documentation
 ├─ VIDEO_PRESENTATION.md      ← video script, shot list, cue card
+├─ presentation-slides/       ← 16:9 slide images (cover + 5 key-point slides) and slides.html
 ├─ README.md                  ← repo overview + mobile quick start
 ├─ mobile/
 │  ├─ AGENTS.md               ← Expo/RN rules

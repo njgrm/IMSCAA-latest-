@@ -84,6 +84,23 @@ If the data is messy, reset it once: `scripts\start-backend.ps1 -Seed` (this wip
 
 Simple white/dark slides, large text, one idea each. The app is the star; slides only frame it.
 
+### 3.1 Ready-made slide images
+
+Six of the narrative slides are already rendered in [`presentation-slides/`](presentation-slides/) (1600 × 900, same navy/green/orange style as the group's deck):
+
+| Image | Use it for |
+| --- | --- |
+| `01-cover.png` | Title: project name, group members, course/section |
+| `02-project-overview.png` | The two parts: website + Android app |
+| `03-why-mobile-app.png` | Purpose of the mobile app |
+| `04-platform-tools-technologies.png` | Platform, tools, technologies |
+| `05-testing-challenges-solutions.png` | Testing, challenges, solutions |
+| `06-conclusion-future.png` | Conclusion and future improvements |
+
+Insert them full-slide in PowerPoint/Google Slides. The remaining beats (problem, features, integration) are covered by the live app and website demo, so they do not need a slide.
+
+### 3.2 Slide outline
+
 | # | Title | Text to put on the slide |
 | --- | --- | --- |
 | 1 | IMSCCA | Project name · «group members» · «course/section» · «adviser» · date |
