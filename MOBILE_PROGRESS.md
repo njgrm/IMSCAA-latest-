@@ -36,7 +36,7 @@ The app is feature-complete for the rubric. The remaining work is **distribution
 
 ### Immediate (device)
 
-1. On the phone, open **<http://192.168.254.104/imscca.html>** and download **v1.4.0** (53.7 MB). Hard-refresh the page if an old cached copy appears.
+1. On the phone, open **<http://192.168.1.46/imscca.html>** and download **v1.4.0** (53.7 MB). Hard-refresh the page if an old cached copy appears.
 2. Before installing, check the file in **Files → Downloads**:
    - exact size: **56,271,199 bytes (53.7 MB)**
    - SHA-256: `0A436CD63F60ED54780E1D8523C7DBFB87D71902E35FA68850186BE097F8A3F4`
@@ -75,8 +75,8 @@ The app is feature-complete for the rubric. The remaining work is **distribution
 | TypeScript | ✅ Pass | `npx tsc --noEmit` — 0 errors (last run 2026-12-11) |
 | Android bundle | ✅ Pass | `npx expo export -p android` bundled the v1.4.0 bundle (2026-12-11) |
 | APK v1.4.0 | ✅ Built + verified | 53.7 MB · v2 signed · minSdk 24 · targetSdk 36 · arm64-v8a + armeabi-v7a |
-| APK download | ✅ Published | <http://192.168.254.104/IMSCCA-mobile-v1.4.0.apk> |
-| Download page | ✅ Live | <http://192.168.254.104/imscca.html> — v1.4.0 size/hash filled |
+| APK download | ✅ Published | <http://192.168.1.46/IMSCCA-mobile-v1.4.0.apk> |
+| Download page | ✅ Live | <http://192.168.1.46/imscca.html> — v1.4.0 size/hash filled |
 | Backend | ✅ Running | Apache :80, MySQL :3306; notification endpoints tested 2026-12-11 |
 | Expo dev server | ⏸ Not running | Start with `cd mobile; npx expo start --lan` |
 | Git | ✅ Clean | v1.4.0 Fix 3 pass, docs, and release metadata committed |
@@ -100,8 +100,8 @@ The app is feature-complete for the rubric. The remaining work is **distribution
 | Signature | APK Signature Scheme v2 · `CN=IMSCCA Mobile` · same key as v1.0.0–v1.3.0 (installs as an update) |
 | Verification | `aapt dump badging` pass (1.4.0 / code 5) · signed by `scripts/build-apk.ps1` |
 | Build | Local Gradle release, `7m 43s` |
-| Download | <http://192.168.254.104/IMSCCA-mobile-v1.4.0.apk> |
-| Page | <http://192.168.254.104/imscca.html> |
+| Download | <http://192.168.1.46/IMSCCA-mobile-v1.4.0.apk> |
+| Page | <http://192.168.1.46/imscca.html> |
 
 **Old releases:** `IMSCCA-mobile-v1.3.0.apk` (56,251,319 bytes, SHA `EEC3…BFF7`) is the `Fix 2` layout pass. `IMSCCA-mobile-v1.2.0.apk` (56,245,639 bytes, SHA `4828…668D`) is the first correction pass. `IMSCCA-mobile-v1.1.0.apk` (56,244,023 bytes, SHA `EBEC…736E`) is the redesign-only build. `IMSCCA-mobile-v1.0.0.apk` (55,303,806 bytes, SHA `D7FF…8323D`) has the old light-green UI and the reported parse error. Keep them only for rollback/diagnosis; hand out v1.4.0.
 
@@ -237,7 +237,7 @@ The app is feature-complete for the rubric. The remaining work is **distribution
 ## 9. Environment
 
 - Repository: `C:\IMMSCA_Mb` (branch `main`, origin `https://github.com/njgrm/IMSCAA-latest-.git`)
-- Backend: `C:\xampp\htdocs\my-app-server` · LAN `http://192.168.254.104/my-app-server` · Tailscale `http://100.109.59.31/my-app-server`
+- Backend: `C:\xampp\htdocs\my-app-server` · LAN `http://192.168.1.46/my-app-server` · Tailscale `http://100.109.59.31/my-app-server`
 - Local build workspace: `C:\im` (source of truth remains `C:\IMMSCA_Mb\mobile`)
 - Android SDK: `C:\Android\Sdk` (build-tools 37.0.0, platform 36, NDK 27.1.12297006)
 - JDK: `C:\Program Files\Eclipse Adoptium\jdk-17.0.21.10002-hotspot`
@@ -262,7 +262,7 @@ Select-String C:\xampp\htdocs\imscca.html -Pattern '__SIZE__|__BYTES__|__HASH__'
 
 # 3. Publish (v1.4.0 is already live; rerun after a rebuild)
 Copy-Item $apk C:\xampp\htdocs\ -Force
-curl.exe -sI http://192.168.254.104/IMSCCA-mobile-v1.4.0.apk
+curl.exe -sI http://192.168.1.46/IMSCCA-mobile-v1.4.0.apk
 
 # 4. Commit source + docs (never the APK)
 git status --short
@@ -296,6 +296,7 @@ Append newest entries at the bottom. Keep it short but factual.
 | 2026-12-11 | Web member summary cards open their pages | Total Paid / Pending / Completed are now links into `/my-payments` (with `?status=pending` / `?status=paid`); Upcoming Events links to `/my-events`; `/my-payments` gained All/Pending/Paid filter chips with counts that keep the URL in sync; metric row is 1 / 2 / 4 columns (base / sm / xl); tsc, eslint, build pass; clicked all four cards in the browser | unchanged | Mobile next step unchanged |
 | 2026-12-11 | Apply `Fix3_IMSSCA.docx` (mobile) | Login: demo card + footer removed, sun/moon theme toggle. Register: course/year/section picker sheets, eye buttons on both passwords. Activities: `register_for_event.php` + `get_event_registrations.php` accept `event`/`activity` (fixes “Event not found”); new `DateTimeField` calendar for requirement start/end. Notifications: `app_notifications` + `push_tokens` tables, `push.php`, `register_push_token.php`, `get_notifications.php`, `mark_notifications_read.php`, triggers on requirements/registration/proofs/payments/attendance/signup, mobile watcher + Alerts feed. Verified: tsc 0 errors, Android export bundles, PHP lint clean, activity registration returned success + operator alerts then test rows removed, notifier CLI test cleaned up | **v1.4.0** built 7m 43s, 53.7 MB, SHA `0A436CD6…F8A3F4`, published to htdocs (HTTP 200) | Install v1.4.0 on the phone, run `MOBILE_TESTING.md` 2C; background push still needs an Expo project id + FCM |
 | 2026-12-11 | Fix “cannot log in / very slow” on the phone | Root cause: MariaDB was down and crash-looping (`mysqld` 0x80000003), so every API returned 500 and PHP stalled to its 120 s limit. Started one stable instance; added `PDO::ATTR_TIMEOUT => 5` in `bootstrap.php`; `start-backend.ps1` now detects IPv6 listeners (`Get-NetTCPConnection`) before starting MySQL so a second instance cannot crash InnoDB. Verified over LAN: president + member login 221–231 ms, requirements 67 ms, notifications 18 ms | unchanged | Retry on the phone; optionally install XAMPP MySQL as a Windows service so it returns after reboot |
+| 2026-12-14 | Restart after reboot; PC IP changed | Apache/MySQL were down again after the reboot. Started via `start-backend.ps1`; Wi-Fi IP moved **192.168.254.104 → 192.168.1.46**, so the old address is dead. Updated the LAN URL in `AGENTS.md`, `MOBILE_APP.md`, `MOBILE_PROGRESS.md`, `MOBILE_TESTING.md`, `README.md`, `mobile/README.md`, `mobile/app.json` (`extra.apiUrl`) and the in-app Help text, plus `htdocs/imscca.html`. Verified on the new IP: login 336 ms, page 200, APK 206, tsc 0 errors | unchanged (APK still v1.4.0) | On the phone: Server settings → `http://192.168.1.46/my-app-server` → Save → Test. Set a DHCP reservation or static IP to stop this recurring |
 
 ---
 

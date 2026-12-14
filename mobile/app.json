@@ -83,7 +83,7 @@
       "typedRoutes": true
     },
     "extra": {
-      "apiUrl": "http://192.168.254.104/my-app-server"
+      "apiUrl": "http://192.168.1.46/my-app-server"
     }
   }
 }

@@ -220,7 +220,7 @@ Next action:
 
 ## 10. Accounts and environment
 
-- LAN backend: `http://192.168.254.104/my-app-server`
+- LAN backend: `http://192.168.1.46/my-app-server`
 - Tailscale alternative: `http://100.109.59.31/my-app-server`
 - Demo accounts:
   - `ADV-0001` / `Admin123!` (adviser)

@@ -41,7 +41,7 @@ export default function HelpScreen() {
 
       <SectionTitle title="Troubleshooting" />
       <Card style={styles.card}>
-        <Feature icon="server-outline" title="Cannot reach the server" text="Start Apache and MySQL in XAMPP. Use Settings to set the PC's LAN address (for example http://192.168.254.104/my-app-server) and tap Test." />
+        <Feature icon="server-outline" title="Cannot reach the server" text="Start Apache and MySQL in XAMPP. Use Settings to set the PC's LAN address (for example http://192.168.1.46/my-app-server) and tap Test." />
         <Feature icon="wifi-outline" title="Phone and PC" text="Both devices must be on the same Wi-Fi. Windows Firewall must allow Apache on port 80." />
         <Feature icon="key-outline" title="Session expired" text="Sign in again. Mobile tokens last 30 days or until you sign out." />
       </Card>

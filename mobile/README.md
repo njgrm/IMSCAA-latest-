@@ -57,4 +57,4 @@ $env:CI='1'; npx expo prebuild -p android --no-install --clean
 powershell -ExecutionPolicy Bypass -File C:\IMMSCA_Mb\scripts\build-apk.ps1 -MobileDir C:\im -ShortCMakePath
 ```
 
-The local build writes `../IMSCCA-mobile-v<version>.apk` and `dist/IMSCCA-mobile-v<version>.apk`; the version comes from `app.json`. A ready v1.1.0 APK is at <http://192.168.254.104/imscca.html>.
+The local build writes `../IMSCCA-mobile-v<version>.apk` and `dist/IMSCCA-mobile-v<version>.apk`; the version comes from `app.json`. A ready v1.1.0 APK is at <http://192.168.1.46/imscca.html>.

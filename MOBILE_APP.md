@@ -110,7 +110,7 @@ The script:
 1. Starts Apache and MySQL if they are not already running.
 2. Deploys the PHP backend to `C:\xampp\htdocs\my-app-server`.
 3. With `-Seed`, resets and seeds demo data.
-4. Prints the phone URL, for example `http://192.168.254.104/my-app-server`.
+4. Prints the phone URL, for example `http://192.168.1.46/my-app-server`.
 
 If the phone cannot reach the PC, allow Apache through Windows Firewall (Administrator PowerShell):
 
@@ -229,8 +229,8 @@ Keystore details (keep the file to sign future updates):
 | ABIs | `arm64-v8a`, `armeabi-v7a` |
 | Permissions | CAMERA, POST_NOTIFICATIONS, SCHEDULE_EXACT_ALARM |
 | Signer | `CN=IMSCCA Mobile, OU=Student Organization, O=IMSCCA, L=Manila, ST=Metro Manila, C=PH` |
-| Download | <http://192.168.254.104/IMSCCA-mobile-v1.4.0.apk> |
-| Download page | <http://192.168.254.104/imscca.html> |
+| Download | <http://192.168.1.46/IMSCCA-mobile-v1.4.0.apk> |
+| Download page | <http://192.168.1.46/imscca.html> |
 
 Install directly on the phone (same Wi-Fi) or over USB:
 
@@ -261,7 +261,7 @@ If the phone shows **“There was a problem parsing the package”**, Android co
 
 ## 5. API address configuration
 
-The build-time default is in `mobile/app.json` → `expo.extra.apiUrl`. It is currently `http://192.168.254.104/my-app-server` (this PC's Wi-Fi address). If the address changes:
+The build-time default is in `mobile/app.json` → `expo.extra.apiUrl`. It is currently `http://192.168.1.46/my-app-server` (this PC's Wi-Fi address). If the address changes:
 
 1. **In the app:** Settings → API BASE URL → Test connection → Save. No rebuild needed.
 2. **For a new APK default:** update `app.json`, then rebuild.
@@ -351,7 +351,7 @@ scripts/
 | Notifications never fire | Allow notifications; Android 12+ may restrict exact alarms (`SCHEDULE_EXACT_ALARM` is declared). Test with the "Send test" button. |
 | EAS says not logged in | Run `npx eas-cli@latest login` in `mobile/`. |
 | Local build fails with `ninja: error: mkdir(...)` | Windows 260-character path limit. Build from `C:\im` and pass `-ShortCMakePath` (see section 4.1). |
-| Phone cannot download the APK | Start Apache; open `http://192.168.254.104/imscca.html` on the phone; allow port 80 through the firewall. |
+| Phone cannot download the APK | Start Apache; open `http://192.168.1.46/imscca.html` on the phone; allow port 80 through the firewall. |
 | Android blocks the install | Allow "Install unknown apps" for the browser/file manager; the APK is signed with a local release key. |
 | Icons still look like Expo | Rebuild after changing assets; reinstall the APK. |
 

@@ -4,7 +4,7 @@
 
 **Current build under test:** `IMSCCA-mobile-v1.4.0.apk` (versionCode 5)
 **APK SHA-256:** `0A436CD63F60ED54780E1D8523C7DBFB87D71902E35FA68850186BE097F8A3F4`
-**Download:** <http://192.168.254.104/imscca.html>
+**Download:** <http://192.168.1.46/imscca.html>
 
 ---
 
@@ -17,7 +17,7 @@
 | Android version | _not run_ |
 | ABI | _not run_ |
 | App version | 1.4.0 (expected) |
-| Backend URL used | `http://192.168.254.104/my-app-server` |
+| Backend URL used | `http://192.168.1.46/my-app-server` |
 | Install method | browser download / USB `adb install` |
 | Result | ⬜ Pass · ⬜ Fail · ⬜ Blocked |
 

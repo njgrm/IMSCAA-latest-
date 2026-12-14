@@ -17,16 +17,16 @@ npm install
 npx expo start
 ```
 
-A signed **APK** is already built: `IMSCCA-mobile-v1.4.0.apk` (53.7 MB, SHA-256 `0A436CD6…F8A3F4`). On a phone on the same Wi-Fi, open <http://192.168.254.104/imscca.html> to download and install it. For USB diagnosis/install, run `powershell -ExecutionPolicy Bypass -File scripts\install-apk.ps1`.
+A signed **APK** is already built: `IMSCCA-mobile-v1.4.0.apk` (53.7 MB, SHA-256 `0A436CD6…F8A3F4`). On a phone on the same Wi-Fi, open <http://192.168.1.46/imscca.html> to download and install it. For USB diagnosis/install, run `powershell -ExecutionPolicy Bypass -File scripts\install-apk.ps1`.
 
 ## Local startup
 
 1. Start Apache and MySQL from XAMPP.
 2. Deploy the canonical PHP backend: `powershell -ExecutionPolicy Bypass -File scripts/deploy-backend.ps1`.
 3. Start the frontend and notification server together: `npm run dev:all`.
-4. Open <https://localhost:5173> on the PC. From a phone on the same Wi-Fi, open <https://192.168.254.104:5173>.
+4. Open <https://localhost:5173> on the PC. From a phone on the same Wi-Fi, open <https://192.168.1.46:5173>.
 
-`npm run dev` serves HTTPS through mkcert because browser camera/QR access requires a secure context. The first run asks to trust a local development CA; accept it. **If you do not want to install the CA**, run `npm run dev:http` and open <http://localhost:5173> (or <http://192.168.254.104:5173> from the phone). Camera/QR scanning from a LAN phone requires HTTPS, so use the mobile APK for QR check-in in that case.
+`npm run dev` serves HTTPS through mkcert because browser camera/QR access requires a secure context. The first run asks to trust a local development CA; accept it. **If you do not want to install the CA**, run `npm run dev:http` and open <http://localhost:5173> (or <http://192.168.1.46:5173> from the phone). Camera/QR scanning from a LAN phone requires HTTPS, so use the mobile APK for QR check-in in that case.
 
 The individual development commands remain available:
 
