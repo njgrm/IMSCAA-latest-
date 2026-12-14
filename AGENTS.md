@@ -93,6 +93,7 @@ C:\IMMSCA_Mb
    ├─ build-apk.ps1           ← signed local release APK
    ├─ install-apk.ps1         ← USB install + device diagnostics
    ├─ usb-reverse.ps1         ← adb reverse port forward when Wi-Fi blocks the phone
+   ├─ watch-usb-reverse.ps1   ← keeps that forward alive across unplug/reboot (run while testing)
    ├─ capture-phone-screenshot.ps1 ← saves a phone screen into docs/screenshots/mobile
    └─ seed-demo.php           ← demo users/events/fees
 ```

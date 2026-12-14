@@ -1,4 +1,4 @@
-# IMSCCA Mobile — Live Progress & Handoff
+﻿# IMSCCA Mobile — Live Progress & Handoff
 
 > **This is the first file to read in a new session.** It records what is finished, what is running, the exact APK, the next action, and what has actually been tested on a phone. Update it at the end of every session (append to the session log). Do not rely on chat history.
 
@@ -54,6 +54,26 @@ The app is feature-complete for the rubric. The remaining work is **distribution
 ### Note on the API base URL
 
 The USB forward lasts only while the cable is plugged in (or until the phone reboots). When the Wi-Fi path works again, open **Server settings** and reset the URL to `http://192.168.1.46/my-app-server`; otherwise the app will report “Network unavailable” with the cable out.
+
+**The forward is not automatic.** Enabling USB debugging and running `adb install` does **not** create it, and it is dropped every time `adb` reconnects (transport id changes) — the app then shows *“Showing saved data · N hr ago. Tap to retry.”* because `http://localhost/my-app-server` no longer resolves to the PC.
+
+Two ways to keep it:
+
+```powershell
+# one-shot, after every replug
+powershell -ExecutionPolicy Bypass -File scripts\usb-reverse.ps1
+
+# or leave this running while testing (auto re-adds 80 + 3001 within ~5 s)
+powershell -ExecutionPolicy Bypass -File scripts\watch-usb-reverse.ps1
+```
+
+A watcher instance was left running detached on 2026-12-15 (minimized PowerShell window). Stop it with:
+
+```powershell
+Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" |
+  Where-Object { $_.CommandLine -like '*watch-usb-reverse*' } |
+  ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
+```
 
 ### Fallback if the APK must be reinstalled by hand
 
@@ -346,6 +366,7 @@ Append newest entries at the bottom. Keep it short but factual.
 | 2026-12-14 | Install v1.4.0 on the physical phone over USB | Enabled USB debugging on the Xiaomi/POCO **2409FPCC4G** (`citrine`, Android 16 / SDK 36 / arm64-v8a, serial `KNBIHU4D4DWKS84X`). `adb devices` → `device`. Verified the APK first: `com.imscca.mobile` v1.4.0 (versionCode 5), minSdk 24, targetSdk 36, arm64-v8a + armeabi-v7a, V2 signer `CN=IMSCCA Mobile`, 56,271,199 bytes, SHA-256 `0A436CD6…F8A3F4`. Ran `scripts\install-apk.ps1` → `Performing Streamed Install` / **`Success`** (no parse error). Launched: `MainActivity` focused, PID alive, empty crash buffer, UI shows the Log In screen only (no demo card). Recorded in `MOBILE_TESTING.md` §1, §10, §12 | unchanged (APK still v1.4.0) | In the app set Server settings → `http://192.168.1.46/my-app-server` (or `scripts\usb-reverse.ps1`), sign in as member + admin, then run `MOBILE_TESTING.md` 2A/2B/2C and record the video |
 | 2026-12-14 | Fix Attendance summary text + document officer registration visibility | Member Attendance summary: replaced the 3-across Present/Late/Absent tiles with a **2 × 2 grid** (Present, Late, Absent, Excused), `labelLines={1}`, purple Excused; chips now **All / Attended / Absent / Excused**; caption “Attendance rate”. Verified live officer view: one `event_registrations` roster for web + mobile, officer sees Marby Matining in `get_event_registrations.php` (5 registrations for Leadership Summit) and the alert feed shows “New event registration”. `tsc` 0 errors; Android export bundles; bundle contains “Attendance rate” and not “Absent / Excused” | **v1.4.1** built 18m 54s, 53.7 MB (56,271,495 bytes), SHA `071303F6…8FE33`, published (HTTP 200), page updated, installed over USB (`Success`, code 6) | Run `MOBILE_TESTING.md` 2D on the phone, then the rest of 2A/2B/2C and the video |
 | 2026-12-14 | Fix fee requirement missing from member Pending/Fees | Root cause: `add_requirement_with_registrations.php` created the fee requirement and its `event_registrations` payers, but no `transactions` obligation; `get_transaction.php` (Home pending, Fees, receipt upload) therefore had nothing to show (Fee details said “not billed”). Added obligation creation to the add endpoint and amount/due/title reconciliation + payer add/remove handling to `update_requirement.php`; backfilled YMM Membership Fee (id 13) for all 9 payers. Verified Marby’s fee transactions: YMM ₱50 unpaid, pending total ₱50. Test requirements were removed afterwards. Server-side fix — no new APK | unchanged (v1.4.1) | Pull to refresh on the phone (Home/Fees) and continue the checklist |
+| 2026-12-15 | USB forward silently lost between sessions | `adb reverse --list` was empty after the phone was re-plugged (transport id 3 → 6), so the app fell back to `Showing saved data · 7 hr ago` on `http://localhost/my-app-server` even though USB debugging and the v1.4.1 install were fine. Re-ran `usb-reverse.ps1`; Apache log then showed live `okhttp/4.9.2` calls (`get_admin_metrics`, `get_attendance_records`, `get_user` → 200). Added `scripts\watch-usb-reverse.ps1`, which re-adds 80 + 3001 within ~5 s of any disconnect (verified by removing `tcp:80` and watching it come back); left one running detached | unchanged (APK still v1.4.1) | Tap the saved-data banner to refresh, then continue `MOBILE_TESTING.md` 2A/2B/2C/2D |
 
 ---
 
