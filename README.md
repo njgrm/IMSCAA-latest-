@@ -8,6 +8,8 @@ The React Native / Expo client lives in [`mobile/`](mobile/) and connects to thi
 
 **New session?** Read [`AGENTS.md`](AGENTS.md) → [`MOBILE_PROGRESS.md`](MOBILE_PROGRESS.md) → [`MOBILE_TESTING.md`](MOBILE_TESTING.md). The progress file records the current APK, next action, and what has actually been tested on a phone.
 
+**Submission documents:** [`PROJECT_DOCUMENTATION.md`](PROJECT_DOCUMENTATION.md) is the full project documentation (architecture, database, API, modules, testing, deployment, user manual). [`VIDEO_PRESENTATION.md`](VIDEO_PRESENTATION.md) is the recording plan, narration script, and shot list.
+
 ```powershell
 # starts Apache + MySQL, deploys the PHP backend, seeds demo data, prints the phone URL
 powershell -ExecutionPolicy Bypass -File scripts\start-backend.ps1 -Seed

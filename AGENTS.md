@@ -67,6 +67,8 @@ C:\IMMSCA_Mb
 ├─ MOBILE_PROGRESS.md         ← live state / next action / session log
 ├─ MOBILE_TESTING.md          ← device verification checklist
 ├─ MOBILE_APP.md              ← full mobile documentation
+├─ PROJECT_DOCUMENTATION.md   ← submission-ready project documentation
+├─ VIDEO_PRESENTATION.md      ← video script, shot list, cue card
 ├─ README.md                  ← repo overview + mobile quick start
 ├─ mobile/
 │  ├─ AGENTS.md               ← Expo/RN rules

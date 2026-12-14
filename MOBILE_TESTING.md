@@ -28,7 +28,7 @@ If the APK does not install, fill the **Parse-error diagnosis** section before c
 ## 1. Install and launch
 
 - [ ] Phone is Android **7.0 (API 24) or newer**.
-- [ ] Downloaded file is exactly **56,251,319 bytes (53.6 MB)**.
+- [ ] Downloaded file is exactly **56,271,199 bytes (53.7 MB)**.
 - [ ] Installer completes without “problem parsing the package”.
 - [ ] App icon shows the IMSCCA logo (not the old “I”).
 - [ ] Splash shows the IMSCCA logo (light or dark according to system).
@@ -66,7 +66,7 @@ If the APK does not install, fill the **Parse-error diagnosis** section before c
 
 ## 2A. v1.2.0 UI corrections (`Fix_IMSSCA.docx`)
 
-Check these after installing **v1.3.0**; they were introduced in v1.2.0 and must still pass.
+Check these after installing **v1.4.0**; they were introduced in v1.2.0 and must still pass.
 
 **Summary cards and dashboards**
 
@@ -95,7 +95,7 @@ Check these after installing **v1.3.0**; they were introduced in v1.2.0 and must
 - [ ] The sun/moon button appears only on the dashboard (member, officer, adviser).
 - [ ] It is absent from login and from other screen headers.
 - [ ] Switching it changes the whole app, and the choice survives an app restart.
-- [ ] Profile, More, Settings, and Help show **version 1.3.0**.
+- [ ] Profile, More, Settings, and Help show **version 1.4.0**.
 
 **Notes:**
 
@@ -107,7 +107,7 @@ Check these after installing **v1.3.0**; they were introduced in v1.2.0 and must
 
 ## 2B. v1.3.0 layout corrections (`Fix 2_IMSSCA.docx`)
 
-Check these after installing **v1.3.0**. Test at 360 dp width if possible.
+Check these after installing **v1.4.0**. Test at 360 dp width if possible.
 
 **Activity history**
 
@@ -141,7 +141,7 @@ Check these after installing **v1.3.0**. Test at 360 dp width if possible.
 - [ ] Screen gutters are 16 pt; cards use 12–16 pt padding; cards are separated by 8–12 pt.
 - [ ] Metadata uses the **“ · ”** separator; no “•” appears in metadata.
 - [ ] No visible “…” on names, titles, labels, amounts, or badges at 360 dp.
-- [ ] Profile, More, Settings, and Help show **version 1.3.0**.
+- [ ] Profile, More, Settings, and Help show **version 1.4.0**.
 
 **Notes:**
 
@@ -353,7 +353,7 @@ Complete only if the APK fails to install.
 | --- | --- |
 | Download source | browser / USB / file manager |
 | Downloaded bytes | |
-| Expected bytes | 56,251,319 |
+| Expected bytes | 56,271,199 |
 | Android version | |
 | Phone ABI (`adb shell getprop ro.product.cpu.abi`) | |
 | `adb install -r` output | |

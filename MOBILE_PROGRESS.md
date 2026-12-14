@@ -2,7 +2,7 @@
 
 > **This is the first file to read in a new session.** It records what is finished, what is running, the exact APK, the next action, and what has actually been tested on a phone. Update it at the end of every session (append to the session log). Do not rely on chat history.
 
-**Last updated:** 2026-12-11 (local)
+**Last updated:** 2026-12-14 (local)
 **Status:** 🟢 **v1.4.0 APK built and published** · 🟡 device install/verification pending · 🟡 video pending
 **Current release:** `IMSCCA-mobile-v1.4.0.apk` (Fix 3: login, registration, activities, notifications)
 
@@ -56,7 +56,7 @@ The app is feature-complete for the rubric. The remaining work is **distribution
 ### Then
 
 6. Verify the correction checklists in **`MOBILE_TESTING.md` sections 2A, 2B and 2C**, then run every other row and mark pass/fail with the date and phone model.
-7. Record the video using `MOBILE_APP.md` section 10 outline (5–10 minutes).
+7. Record the video using **`VIDEO_PRESENTATION.md`** (timing plan, full narration script, shot list, cue card); the shorter outline is in `MOBILE_APP.md` section 10.
 8. Source/docs are committed (`957dcdb`, `189bc12`); APKs stay git-ignored.
 
 ---
@@ -78,6 +78,7 @@ The app is feature-complete for the rubric. The remaining work is **distribution
 | APK download | ✅ Published | <http://192.168.1.46/IMSCCA-mobile-v1.4.0.apk> |
 | Download page | ✅ Live | <http://192.168.1.46/imscca.html> — v1.4.0 size/hash filled |
 | Backend | ✅ Running | Apache :80, MySQL :3306 — now **Windows services** (`Apache2.4`, `MySQL`, Automatic), survive reboot |
+| Documentation | ✅ Complete | `PROJECT_DOCUMENTATION.md` (submission doc) + `VIDEO_PRESENTATION.md` (script/shot list) |
 | Expo dev server | ⏸ Not running | Start with `cd mobile; npx expo start --lan` |
 | Git | ✅ Clean | v1.4.0 Fix 3 pass, docs, and release metadata committed |
 | Physical device | 🔴 Not connected | `adb devices` empty; old v1.0.0 parse error unresolved |
@@ -165,6 +166,8 @@ The app is feature-complete for the rubric. The remaining work is **distribution
 - `MOBILE_PROGRESS.md` — this live handoff.
 - `MOBILE_TESTING.md` — device checklist/results.
 - `MOBILE_APP.md` — full feature/build/API/test/video documentation (updated to v1.4.0).
+- `PROJECT_DOCUMENTATION.md` — submission-ready project documentation (architecture, database, API, modules, testing, deployment, user manual, appendices).
+- `VIDEO_PRESENTATION.md` — 5–10 minute recording plan with narration script and shot list.
 - `mobile/AGENTS.md` — Expo-specific rules.
 - `scripts/install-apk.ps1` — USB install and parse-error diagnostics.
 
@@ -299,6 +302,7 @@ Append newest entries at the bottom. Keep it short but factual.
 | 2026-12-14 | Restart after reboot; PC IP changed | Apache/MySQL were down again after the reboot. Started via `start-backend.ps1`; Wi-Fi IP moved **192.168.254.104 → 192.168.1.46**, so the old address is dead. Updated the LAN URL in `AGENTS.md`, `MOBILE_APP.md`, `MOBILE_PROGRESS.md`, `MOBILE_TESTING.md`, `README.md`, `mobile/README.md`, `mobile/app.json` (`extra.apiUrl`) and the in-app Help text, plus `htdocs/imscca.html`. Verified on the new IP: login 336 ms, page 200, APK 206, tsc 0 errors | unchanged (APK still v1.4.0) | On the phone: Server settings → `http://192.168.1.46/my-app-server` → Save → Test. Set a DHCP reservation or static IP to stop this recurring |
 | 2026-12-14 | Install Apache + MySQL as Windows services | Elevated install: `mysqld --install MySQL`, `httpd -k install -n Apache2.4`, both `start= auto` with descriptions. Clean `mysqladmin shutdown` first so InnoDB closed properly. Verified: both `Running / Automatic`, ports 80 + 3306 listening, login 269 ms, page 200, APK 206. `AGENTS.md` §6 documents service management; only Vite still needs a manual start | unchanged | Phone: set Server settings to the new IP, then install/verify v1.4.0 |
 | 2026-12-14 | Fix “Live updates are disconnected” + phone unreachable | Live updates: both PHP (`IMSCCA_SOCKET_SHARED_DIR`) and `src/server.cjs` defaulted to `D:/XAMPP/tmp`, which does not exist, so PHP used `C:\Windows\TEMP` and Node used the user temp — different secrets, `joinClub` rejected. Changed both (and the `start-socket.ps1` probe) to `C:/xampp/tmp`, regenerated the secret, restarted Node detached. Verified `joinClub ack: {"ok":true}`. Also added firewall rules `IMSCCA TCP 80` and `IMSCCA TCP 3001` (Any profile) because the Wi-Fi is classified **Public**. Server confirmed healthy over LAN: OFF-0001 login ok, page 200 | unchanged | Phone must be on the same subnet (`pesowifi`, 192.168.1.x). If the network isolates clients, use the Tailscale address instead |
+| 2026-12-14 | Add submission documentation + video plan | Created `PROJECT_DOCUMENTATION.md` (16 sections + appendices: architecture, database, endpoint catalog, modules, testing matrix, deployment, user manual) and `VIDEO_PRESENTATION.md` (timing plan, full narration script, shot list, cue card). Linked both in `AGENTS.md` and `README.md`; corrected the stale v1.3.0 byte count and version labels in `MOBILE_TESTING.md` | unchanged (APK still v1.4.0) | Install v1.4.0, fill `MOBILE_TESTING.md`, record the video from `VIDEO_PRESENTATION.md` |
 
 ---
 
