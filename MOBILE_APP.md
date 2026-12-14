@@ -460,3 +460,35 @@ A follow-up UI correction after v1.4.0. The member **Attendance** summary card p
 - **Alerts:** `register_for_event.php` calls `notify_operators`, so the officer's More → Notifications → Alerts feed gets "New event registration — <member> registered for <event>".
 - The schema intentionally does **not** store whether the request came from the web or mobile client. Both are the same registration, and the unique key prevents duplicates. `registered_by` distinguishes self-registration (`registered_by = user_id`) from a staff-assigned registration.
 
+---
+
+## 14. Fee obligations created from a fee requirement
+
+A fee requirement has two halves: the requirement (the bill definition) and a `transactions` row per payer (the obligation the member can see and settle). Creating the requirement with assigned payers used to write only the `event_registrations` assignment, so the member's dashboard, Fees page, receipt upload, and payment review had no obligation to work with.
+
+**Server fix (2026-12-14):**
+
+- `add_requirement_with_registrations.php` now inserts an unpaid `transactions` row for every eligible payer in the same database transaction: `amount_due` from the fee, `due_date` from `end_datetime`, `fee_description` from the title.
+- `update_requirement.php` keeps unpaid obligations in sync when the amount, due date, or title changes, creates a missing obligation for a newly added payer, and voids an unpaid obligation when its payer is removed. Paid/partial obligations are left intact.
+- A fee amount must be positive on creation (the edit endpoint already enforced this).
+- This is server-side; the installed APK does not need to be rebuilt. Pull-to-refresh (or reopen the screen) after the officer saves the fee.
+
+**Repair for an existing fee assigned before this fix** (run once per club):
+
+```sql
+INSERT INTO transactions
+  (user_id, requirement_id, amount_due, amount_paid, payment_status,
+   payment_method, fee_description, due_date, verified_by, date_added)
+SELECT er.user_id, r.requirement_id, r.amount_due, 0, 'unpaid',
+       NULL, r.title, r.end_datetime, er.registered_by, NOW()
+FROM event_registrations er
+JOIN requirements r ON r.requirement_id = er.requirement_id
+WHERE r.requirement_type = 'fee'
+  AND er.status = 'registered'
+  AND r.club_id = ?            -- target club
+  AND r.requirement_id = ?     -- target fee, or remove this line for all fees
+ON DUPLICATE KEY UPDATE transaction_id = LAST_INSERT_ID(transaction_id);
+```
+
+The `UNIQUE (user_id, requirement_id)` key makes the repair idempotent. YMM Membership Fee (requirement 13, club 1) was repaired this way: 9 unpaid ₱50 obligations, and the demo member's pending balance became ₱50.
+

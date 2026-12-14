@@ -108,13 +108,15 @@ try {
     // Only touched when the caller sends a non-empty list: an empty selection is
     // how an unseeded edit form reaches this endpoint, and treating it as "remove
     // everyone" silently wiped every attendee/payer on save.
-    if (array_key_exists('selected_users', $input) && $input['selected_users'] !== []) {
+    $selectedProvided = array_key_exists('selected_users', $input) && $input['selected_users'] !== [];
+    $eligible = [];
+    $toRemove = [];
+    if ($selectedProvided) {
         $requested = array_values(array_unique(array_filter(
             array_map('intval', (array)$input['selected_users']),
             fn($id) => $id > 0
         )));
 
-        $eligible = [];
         if (!empty($requested)) {
             $placeholders = implode(',', array_fill(0, count($requested), '?'));
             $userStmt = $pdo->prepare("
@@ -144,6 +146,53 @@ try {
                 INSERT INTO event_registrations (user_id, requirement_id, registered_by, registered_at)
                 VALUES (?, ?, ?, NOW())
             ")->execute([$userId, $requirement_id, $actor['user_id']]);
+        }
+    }
+
+    // A fee's payers must also have an unpaid obligation, or the fee never
+    // reaches the member's dashboard/Fees page. Refresh the unpaid rows when
+    // the amount, due date, or title changes, create missing ones, and void a
+    // removed payer's obligation only when nothing has been paid against it.
+    if ($requirement_type === 'fee') {
+        $pdo->prepare("
+            UPDATE transactions
+               SET amount_due = ?, due_date = ?, fee_description = ?
+             WHERE requirement_id = ?
+               AND is_voided = 0
+               AND amount_paid = 0
+        ")->execute([$amount_due, $end_datetime, $title, $requirement_id]);
+
+        if ($selectedProvided) {
+            $txStmt = $pdo->prepare("
+                INSERT INTO transactions
+                    (user_id, requirement_id, amount_due, amount_paid, payment_status,
+                     payment_method, fee_description, due_date, verified_by, date_added)
+                VALUES (?, ?, ?, 0, 'unpaid', NULL, ?, ?, ?, NOW())
+                ON DUPLICATE KEY UPDATE
+                    amount_due = IF(amount_paid = 0, VALUES(amount_due), amount_due),
+                    due_date = IF(amount_paid = 0, VALUES(due_date), due_date),
+                    fee_description = IF(amount_paid = 0, VALUES(fee_description), fee_description),
+                    is_voided = IF(amount_paid = 0, 0, is_voided),
+                    voided_at = IF(amount_paid = 0, NULL, voided_at),
+                    voided_by = IF(amount_paid = 0, NULL, voided_by),
+                    void_reason = IF(amount_paid = 0, NULL, void_reason)
+            ");
+            foreach ($eligible as $userId) {
+                $txStmt->execute([$userId, $requirement_id, $amount_due, $title, $end_datetime, $actor['user_id']]);
+            }
+
+            if (!empty($toRemove)) {
+                $placeholders = implode(',', array_fill(0, count($toRemove), '?'));
+                $pdo->prepare("
+                    UPDATE transactions
+                       SET is_voided = 1, voided_at = NOW(), voided_by = ?,
+                           void_reason = 'Payer removed from fee requirement'
+                     WHERE requirement_id = ?
+                       AND user_id IN ($placeholders)
+                       AND is_voided = 0
+                       AND amount_paid = 0
+                ")->execute(array_merge([$actor['user_id'], $requirement_id], $toRemove));
+            }
         }
     }
 

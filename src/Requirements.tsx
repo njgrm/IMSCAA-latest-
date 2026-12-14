@@ -332,7 +332,7 @@ const Requirements: React.FC = () => {
 
       const data = await res.json();
       if (res.ok) {
-        toast.success(`Requirement added successfully! ${data.registered_users ? `Registered ${data.registered_users} users.` : ''}`);
+        toast.success(data.message || 'Requirement added successfully!');
         setIsAddOpen(false);
         setForm(emptyForm);
         setSelectedUsers([]);

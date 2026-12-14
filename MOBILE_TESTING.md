@@ -240,6 +240,7 @@ Sign in as `2024-0001` / `Member123!`.
 - [ ] **Events:** upcoming/registered/past filters work; open Leadership Summit.
 - [ ] Register for an event → status changes to registered; unregister → returns.
 - [ ] **Fees:** billed/paid/balance correct; open Membership Fee.
+- [ ] A newly assigned fee (e.g. YMM Membership Fee) appears on **Home → Pending** and **Fees**, and its detail shows **Pay / upload proof**, not “You have not been billed for this fee yet.”
 - [ ] **Attendance:** records and attendance rate render.
 - [ ] **My QR:** QR code renders; raw code is present.
 - [ ] **History:** own audit entries render.
@@ -293,6 +294,7 @@ Use `2024-0001` → Fees → Membership Fee.
 
 - [ ] Requirements tab lists events/activities/fees.
 - [ ] Create or edit a requirement → appears in the list.
+- [ ] Create a **fee** with payers → each payer's member account gets an unpaid obligation (Home → Pending and Fees) without using the separate Transactions page.
 - [ ] Open an event → **Registered (N)** lists every member who signed up, whether they registered from the website or the mobile app (same roster, one row per member).
 - [ ] More → Notifications → Alerts shows **New event registration — <member> registered for <event>**.
 - [ ] Approvals shows pending deletion/void requests.

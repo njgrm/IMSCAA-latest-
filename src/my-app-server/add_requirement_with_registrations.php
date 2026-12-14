@@ -99,6 +99,10 @@ try {
         exit;
     }
 
+    if ($requirementType === 'fee' && $amountDue <= 0) {
+        api_error(400, 'Amount due must be positive for fee requirements.', 'INVALID_AMOUNT_DUE');
+    }
+
     // The form only offers date inputs, so a one-day requirement legitimately
     // has the same start and end date. Only a strictly earlier end is rejected.
     if (strtotime($endDatetime) < strtotime($startDatetime)) {
@@ -166,6 +170,29 @@ try {
             }
         }
 
+        // A fee's assignees are its payers. Create the unpaid obligation for
+        // every payer now; otherwise the fee exists only as an assignment and
+        // never reaches the member's dashboard, Fees page, or receipt upload.
+        if ($requirementType === 'fee' && !empty($eligibleUsers)) {
+            $txStmt = $pdo->prepare("
+                INSERT INTO transactions
+                    (user_id, requirement_id, amount_due, amount_paid, payment_status,
+                     payment_method, fee_description, due_date, verified_by, date_added)
+                VALUES (?, ?, ?, 0, 'unpaid', NULL, ?, ?, ?, NOW())
+                ON DUPLICATE KEY UPDATE transaction_id = LAST_INSERT_ID(transaction_id)
+            ");
+            foreach ($eligibleUsers as $user) {
+                $txStmt->execute([
+                    $user['user_id'],
+                    $requirementId,
+                    $amountDue,
+                    $title,
+                    $endDatetime,
+                    $userId,
+                ]);
+            }
+        }
+
         // Commit transaction
         $pdo->commit();
 
@@ -201,6 +228,8 @@ try {
             if ($registeredCount < count($selectedUsers)) {
                 $message .= " (advisers excluded from registration)";
             }
+        } elseif ($requirementType === 'fee' && $registeredCount > 0) {
+            $message .= " with {$registeredCount} payer obligations";
         }
 
         echo json_encode([
