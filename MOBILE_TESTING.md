@@ -2,8 +2,8 @@
 
 > Only mark a check as passed if it was performed on the physical phone. Record the phone model, Android version, app version, and date. This file is the evidence log for the “testing” part of the rubric.
 
-**Current build under test:** `IMSCCA-mobile-v1.4.0.apk` (versionCode 5)
-**APK SHA-256:** `0A436CD63F60ED54780E1D8523C7DBFB87D71902E35FA68850186BE097F8A3F4`
+**Current build under test:** `IMSCCA-mobile-v1.4.1.apk` (versionCode 6)
+**APK SHA-256:** `071303F66F3229355BD91F32989254AEAAEC7049A5570D62449982883DF8FE33`
 **Download:** <http://192.168.1.46/imscca.html>
 
 ---
@@ -12,11 +12,11 @@
 
 | Field | Value |
 | --- | --- |
-| Date/time | 2026-12-14 (install + launch only) |
+| Date/time | 2026-12-14 (install + launch + Attendance summary) |
 | Phone model | Xiaomi/POCO **2409FPCC4G** (`citrine`), serial `KNBIHU4D4DWKS84X` |
 | Android version | **16** (SDK 36, HyperOS V816) |
 | ABI | **arm64-v8a** |
-| App version | **1.4.0**, versionCode 5 — installed |
+| App version | **1.4.1**, versionCode 6 — installed |
 | Backend URL used | **`http://localhost/my-app-server`** (USB `adb reverse`; the LAN IP is unreachable from this phone — see note below) |
 | Install method | **USB `adb install -r`** via `scripts\install-apk.ps1` |
 | Result | ✅ Pass (install + launch + backend reach) · ⬜ Fail · ⬜ Blocked |
@@ -30,8 +30,8 @@ If the APK does not install, fill the **Parse-error diagnosis** section before c
 ## 1. Install and launch
 
 - [x] Phone is Android **7.0 (API 24) or newer**. — measured **Android 16 (SDK 36)**
-- [x] Downloaded file is exactly **56,271,199 bytes (53.7 MB)**. — `IMSCCA-mobile-v1.4.0.apk` = **56,271,199 bytes**, SHA-256 `0A436CD6…F8A3F4` matches
-- [x] Installer completes without “problem parsing the package”. — `adb install -r` → **`Success`** on 2026-12-14
+- [x] Downloaded file is exactly **56,271,495 bytes (53.7 MB)**. — `IMSCCA-mobile-v1.4.1.apk` = **56,271,495 bytes**, SHA-256 `071303F6…8FE33` matches
+- [x] Installer completes without “problem parsing the package”. — `adb install -r` → **`Success`** on 2026-12-14 (v1.4.1, versionCode 6)
 - [ ] App icon shows the IMSCCA logo (not the old “I”).
 - [ ] Splash shows the IMSCCA logo (light or dark according to system).
 - [x] App opens to the **Log In** screen; no red error screen. — verified 2026-12-14: `MainActivity` focused, PID alive, empty crash buffer; UI dump shows `IMSCCA`, `Log In`, `School ID`, `Password`, `Sign Up`, `Server settings`, and **no demo-login card**
@@ -79,7 +79,7 @@ Launch check:
 
 ## 2A. v1.2.0 UI corrections (`Fix_IMSSCA.docx`)
 
-Check these after installing **v1.4.0**; they were introduced in v1.2.0 and must still pass.
+Check these after installing **v1.4.1**; they were introduced in v1.2.0 and must still pass.
 
 **Summary cards and dashboards**
 
@@ -97,7 +97,7 @@ Check these after installing **v1.4.0**; they were introduced in v1.2.0 and must
 
 **Text and headers**
 
-- [ ] Attendance filter chips show **All**, **Attended**, **Absent / Excused** completely.
+- [ ] Attendance filter chips show **All**, **Attended**, **Absent**, **Excused** completely.
 - [ ] Activity history chips show **All**, **Attendance**, **Money**, **Members** completely.
 - [ ] Event details header is one line and vertically aligned; the status badge sits in the event card, not beside the title.
 - [ ] Members list shows the full course/strand text (for example “BS Information Technology”), not “BS Informati…”.
@@ -108,7 +108,7 @@ Check these after installing **v1.4.0**; they were introduced in v1.2.0 and must
 - [ ] The sun/moon button appears only on the dashboard (member, officer, adviser).
 - [ ] It is absent from login and from other screen headers.
 - [ ] Switching it changes the whole app, and the choice survives an app restart.
-- [ ] Profile, More, Settings, and Help show **version 1.4.0**.
+- [ ] Profile, More, Settings, and Help show **version 1.4.1**.
 
 **Notes:**
 
@@ -120,7 +120,7 @@ Check these after installing **v1.4.0**; they were introduced in v1.2.0 and must
 
 ## 2B. v1.3.0 layout corrections (`Fix 2_IMSSCA.docx`)
 
-Check these after installing **v1.4.0**. Test at 360 dp width if possible.
+Check these after installing **v1.4.1**. Test at 360 dp width if possible.
 
 **Activity history**
 
@@ -154,7 +154,7 @@ Check these after installing **v1.4.0**. Test at 360 dp width if possible.
 - [ ] Screen gutters are 16 pt; cards use 12–16 pt padding; cards are separated by 8–12 pt.
 - [ ] Metadata uses the **“ · ”** separator; no “•” appears in metadata.
 - [ ] No visible “…” on names, titles, labels, amounts, or badges at 360 dp.
-- [ ] Profile, More, Settings, and Help show **version 1.4.0**.
+- [ ] Profile, More, Settings, and Help show **version 1.4.1**.
 
 **Notes:**
 
@@ -166,7 +166,7 @@ Check these after installing **v1.4.0**. Test at 360 dp width if possible.
 
 ## 2C. v1.4.0 fixes (`Fix3_IMSSCA.docx`)
 
-Check these after installing **v1.4.0**.
+Check these after installing **v1.4.1**.
 
 **Login and theme**
 
@@ -205,6 +205,29 @@ Check these after installing **v1.4.0**.
 
 ```text
 
+```
+
+---
+
+## 2D. v1.4.1 attendance summary fix
+
+Check these after installing **v1.4.1**.
+
+- [x] Member → **Attendance** opens on the summary card without a cramped row.
+- [x] The summary shows four tiles in a **2 × 2 grid**: **Present**, **Late**, **Absent**, **Excused**.
+- [x] Each tile label stays on one line; no “Prese/nt” or “Abse/nt” word break.
+- [ ] Tapping **Present** or **Late** filters to the **Attended** list.
+- [ ] Tapping **Absent** filters to absent-only; tapping **Excused** filters to excused-only. — **Excused verified** 2026-12-14 (correct empty state); Absent tap not completed.
+- [x] The four counts add up to the number of attendance records shown under **All**.
+- [x] The filter chips read **All · Attended · Absent · Excused** with no slash label.
+
+**Notes:**
+
+```text
+2026-12-14 — Xiaomi 2409FPCC4G, Android 16, v1.4.1.
+Verified on device: 2 x 2 grid (Present 1, Late 0, Absent 0, Excused 0), one-line labels,
+"Attendance rate" caption, chips All/Attended/Absent/Excused, Excused filter -> empty state.
+Present/Attended and Absent card taps were not completed because the phone was in use.
 ```
 
 ---
@@ -270,6 +293,8 @@ Use `2024-0001` → Fees → Membership Fee.
 
 - [ ] Requirements tab lists events/activities/fees.
 - [ ] Create or edit a requirement → appears in the list.
+- [ ] Open an event → **Registered (N)** lists every member who signed up, whether they registered from the website or the mobile app (same roster, one row per member).
+- [ ] More → Notifications → Alerts shows **New event registration — <member> registered for <event>**.
 - [ ] Approvals shows pending deletion/void requests.
 - [ ] Reports shows collection rate and attendance breakdown.
 - [ ] History shows audit entries.
@@ -368,7 +393,7 @@ Complete only if the APK fails to install.
 | --- | --- |
 | Download source | browser / USB / file manager |
 | Downloaded bytes | |
-| Expected bytes | 56,271,199 |
+| Expected bytes | 56,271,495 |
 | Android version | 16 (verified) |
 | Phone ABI (`adb shell getprop ro.product.cpu.abi`) | arm64-v8a (verified) |
 | `adb install -r` output | `Performing Streamed Install` / `Success` (2026-12-14) |
@@ -379,7 +404,7 @@ Interpretation:
 - **File smaller than expected** → truncated download; re-download or copy over USB.
 - **`INSTALL_FAILED_OLDER_SDK`** or Android < 7.0 → this Expo/RN build cannot run; do not spend time rebuilding the same stack.
 - **`INSTALL_FAILED_INVALID_APK` / parse error with a full-size file** → capture `adb install` output and compare the APK hash; try the USB install path.
-- **`INSTALL_FAILED_UPDATE_INCOMPATIBLE`** → an old build signed with a different key is installed; uninstall the old IMSCCA app once, then install v1.4.0.
+- **`INSTALL_FAILED_UPDATE_INCOMPATIBLE`** → an old build signed with a different key is installed; uninstall the old IMSCCA app once, then install the latest APK.
 
 ---
 
@@ -402,7 +427,7 @@ Interpretation:
 
 | Area | Status | Evidence/notes |
 | --- | --- | --- |
-| Install | ✅ | v1.4.0 (versionCode 5) installed over USB on Xiaomi 2409FPCC4G / Android 16 / arm64-v8a on 2026-12-14; `adb install -r` → `Success`; launches to Log In without crash |
+| Install | ✅ | v1.4.1 (versionCode 6) installed over USB on Xiaomi 2409FPCC4G / Android 16 / arm64-v8a on 2026-12-14; `adb install -r` → `Success`; launches with no crash |
 | Auth/roles | ⬜ | |
 | Theme | ⬜ | |
 | Member flows | ⬜ | |

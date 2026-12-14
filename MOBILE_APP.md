@@ -206,7 +206,7 @@ The script:
 4. Builds `arm64-v8a` + `armeabi-v7a` only (real phones; no emulator ABIs), keeping the APK smaller.
 5. Writes the APK to the repository root and `mobile/dist/`.
 
-Output: `IMSCCA-mobile-v1.4.0.apk`.
+Output: `IMSCCA-mobile-v1.4.1.apk`.
 
 Keystore details (keep the file to sign future updates):
 
@@ -220,22 +220,22 @@ Keystore details (keep the file to sign future updates):
 
 | Property | Value |
 | --- | --- |
-| File | `C:\IMMSCA_Mb\IMSCCA-mobile-v1.4.0.apk` |
-| Size | 53.7 MB (56,271,199 bytes) |
-| SHA-256 | `0A436CD63F60ED54780E1D8523C7DBFB87D71902E35FA68850186BE097F8A3F4` |
+| File | `C:\IMMSCA_Mb\IMSCCA-mobile-v1.4.1.apk` |
+| Size | 53.7 MB (56,271,495 bytes) |
+| SHA-256 | `071303F66F3229355BD91F32989254AEAAEC7049A5570D62449982883DF8FE33` |
 | Package | `com.imscca.mobile` |
-| Version | 1.4.0 (versionCode 5) |
+| Version | 1.4.1 (versionCode 6) |
 | SDK range | minSdk 24 · targetSdk 36 · compileSdk 37 |
 | ABIs | `arm64-v8a`, `armeabi-v7a` |
 | Permissions | CAMERA, POST_NOTIFICATIONS, SCHEDULE_EXACT_ALARM |
 | Signer | `CN=IMSCCA Mobile, OU=Student Organization, O=IMSCCA, L=Manila, ST=Metro Manila, C=PH` |
-| Download | <http://192.168.1.46/IMSCCA-mobile-v1.4.0.apk> |
+| Download | <http://192.168.1.46/IMSCCA-mobile-v1.4.1.apk> |
 | Download page | <http://192.168.1.46/imscca.html> |
 
 Install directly on the phone (same Wi-Fi) or over USB:
 
 ```powershell
-adb install -r C:\IMMSCA_Mb\IMSCCA-mobile-v1.4.0.apk
+adb install -r C:\IMMSCA_Mb\IMSCCA-mobile-v1.4.1.apk
 ```
 
 If the phone shows **“There was a problem parsing the package”**, Android could not read the file. Check these in order:
@@ -284,7 +284,7 @@ The sign-in screen also exposes "Server settings" before login, which is useful 
 | Backend: payment proof upload (PNG) → list → verify | Pass (served over HTTP 200) |
 | Backend: invite → validate → register → mobile login | Pass |
 | Backend: metrics, approvals, history, record payment, attendance correction, obligation creation | Pass |
-| Release APK (`gradlew assembleRelease`) | **Pass** — v1.4.0, 53.7 MB, 7m 43s |
+| Release APK (`gradlew assembleRelease`) | **Pass** — v1.4.1, 53.7 MB |
 | APK metadata (`aapt dump badging`) | **Pass** — package, version, SDKs, ABIs, permissions |
 | APK signature (`apksigner verify`) | **Pass** — `CN=IMSCCA Mobile` (local release key) |
 | Physical device launch | APK ready; run the checklist below after installing |
@@ -388,7 +388,7 @@ scripts/
 - [x] Existing web application (repository, unchanged core)
 - [x] Developed mobile application source (`mobile/`)
 - [x] Source code for web and mobile
-- [x] **APK file** — `IMSCCA-mobile-v1.4.0.apk` (signed; section 4.2)
+- [x] **APK file** — `IMSCCA-mobile-v1.4.1.apk` (signed; section 4.2)
 - [x] Project documentation (this file)
 - [ ] Video presentation — use the outline in section 10
 
@@ -440,4 +440,23 @@ Alerts are created by `push.php` (`notify_users`, `notify_members`, `notify_oper
 The app registers its push token on start (`registerPushToken`), polls the feed every 25 seconds while open, and raises a local notification for each new alert; tapping one opens the linked screen. The Notifications screen lists the alerts, marks them read, and keeps the existing local event/fee reminders.
 
 **Enabling background push:** the device token step only runs when `expo.extra.eas.projectId` (or `extra.pushProjectId`) is set in `mobile/app.json`. Real delivery while the app is closed also needs the FCM credentials attached to that Expo project. Until then the feed and local notifications work while the app is running, and the server-side push code is ready.
+
+---
+
+## 13. v1.4.1 attendance-summary fix
+
+A follow-up UI correction after v1.4.0. The member **Attendance** summary card placed three gradient stat tiles in one row; at 360 dp each tile was too narrow for its label, so "Present" and "Absent" broke mid-word and the row read poorly.
+
+- The summary now uses a **2 × 2 grid**: Present, Late, Absent, Excused. Each tile gets a full half-width row, so labels stay on one line (`labelLines={1}` with font shrink as a fallback).
+- All four statuses are now visible and add up to the total number of records. The fourth tile (Excused) uses the purple shield style already used by attendance records and the adviser correction screen.
+- The filter chips are **All · Attended · Absent · Excused**. Tapping Present or Late opens **Attended** (present + late); Absent and Excused filter to their own records instead of a combined "Absent / Excused" chip.
+- The rate caption is sentence-cased ("Attendance rate").
+- App version: **1.4.1** (versionCode **6**). No backend or database change.
+
+**Officer visibility of registrations:** both clients call the same `register_for_event.php`, which writes one `event_registrations` row per member and event (`UNIQUE (user_id, requirement_id)`). There is no separate web registration and mobile registration, so the officer sees one unified roster:
+
+- **Mobile officer/adviser:** open the event from Events/Requirements → **Registered (N)** lists each member, School ID, course/year, and attendance badge.
+- **Web officer/adviser:** Requirements → **Edit** the event → **Attendees (N selected)** shows the same members checked (sourced from `get_requirement.php` → `assigned_user_ids`).
+- **Alerts:** `register_for_event.php` calls `notify_operators`, so the officer's More → Notifications → Alerts feed gets "New event registration — <member> registered for <event>".
+- The schema intentionally does **not** store whether the request came from the web or mobile client. Both are the same registration, and the unique key prevents duplicates. `registered_by` distinguishes self-registration (`registered_by = user_id`) from a staff-assigned registration.
 

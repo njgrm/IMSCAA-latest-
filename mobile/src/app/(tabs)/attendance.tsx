@@ -20,7 +20,7 @@ import { type Palette, spacing, useTheme, useThemedStyles } from '@/lib/theme';
 import type { AttendanceRecord } from '@/lib/types';
 import { useApiQuery } from '@/lib/useApi';
 
-type Filter = 'all' | 'present' | 'absent';
+type Filter = 'all' | 'present' | 'absent' | 'excused';
 
 export default function AttendanceScreen() {
   const [filter, setFilter] = useState<Filter>('all');
@@ -41,7 +41,8 @@ export default function AttendanceScreen() {
 
   const visible = records.filter((record) => {
     if (filter === 'present') return record.attendance_status === 'present' || record.attendance_status === 'late';
-    if (filter === 'absent') return record.attendance_status === 'absent' || record.attendance_status === 'excused';
+    if (filter === 'absent') return record.attendance_status === 'absent';
+    if (filter === 'excused') return record.attendance_status === 'excused';
     return true;
   });
 
@@ -57,16 +58,21 @@ export default function AttendanceScreen() {
         <View style={styles.summaryTop}>
           <View>
             <Text style={styles.rate}>{summary.rate}%</Text>
-            <Text style={styles.rateLabel}>attendance rate</Text>
+            <Text style={styles.rateLabel}>Attendance rate</Text>
           </View>
           <View style={styles.qrBox}>
             <Ionicons name="qr-code" size={24} color={colors.primary} />
           </View>
         </View>
-        <View style={styles.stats}>
-          <StatCard label="Present" value={summary.present} icon="checkmark-circle" onPress={() => setFilter('present')} />
-          <StatCard label="Late" value={summary.late} icon="time" tone="accent" onPress={() => setFilter('present')} />
-          <StatCard label="Absent" value={summary.absent} icon="close-circle" tone="danger" onPress={() => setFilter('absent')} />
+        <View style={styles.statsGrid}>
+          <View style={styles.statsRow}>
+            <StatCard label="Present" value={summary.present} icon="checkmark-circle" labelLines={1} onPress={() => setFilter('present')} />
+            <StatCard label="Late" value={summary.late} icon="time" tone="accent" labelLines={1} onPress={() => setFilter('present')} />
+          </View>
+          <View style={styles.statsRow}>
+            <StatCard label="Absent" value={summary.absent} icon="close-circle" tone="danger" labelLines={1} onPress={() => setFilter('absent')} />
+            <StatCard label="Excused" value={summary.excused} icon="shield-checkmark" tone="purple" labelLines={1} onPress={() => setFilter('excused')} />
+          </View>
         </View>
         <Button title="Show my QR code" icon="qr-code-outline" variant="secondary" onPress={() => router.push('/my-qr')} style={{ marginTop: spacing.md }} />
       </Card>
@@ -77,7 +83,8 @@ export default function AttendanceScreen() {
         options={[
           { label: 'All', value: 'all' },
           { label: 'Attended', value: 'present' },
-          { label: 'Absent / Excused', value: 'absent' },
+          { label: 'Absent', value: 'absent' },
+          { label: 'Excused', value: 'excused' },
         ]}
       />
 
@@ -107,7 +114,8 @@ const makeStyles = (colors: Palette) =>
     rate: { fontSize: 34, fontWeight: '900', color: colors.primaryMid, letterSpacing: -1.2 },
     rateLabel: { fontSize: 11, fontWeight: '700', color: colors.muted, marginTop: -2 },
     qrBox: { width: 52, height: 52, borderRadius: 16, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
-    stats: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.md },
+    statsGrid: { gap: spacing.sm, marginTop: spacing.md },
+    statsRow: { flexDirection: 'row', gap: spacing.sm },
     note: { flexDirection: 'row', gap: 6, alignItems: 'flex-start', marginTop: spacing.lg },
     noteText: { flex: 1, fontSize: 11, color: colors.muted, lineHeight: 16 },
     updated: { fontSize: 10, color: colors.muted, textAlign: 'center', marginTop: spacing.md },

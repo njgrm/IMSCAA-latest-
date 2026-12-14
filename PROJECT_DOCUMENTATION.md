@@ -5,9 +5,9 @@
 | Field | Details |
 | --- | --- |
 | **Project title** | IMSCCA — Integrated Member Services and Club Coordination Application |
-| **Deliverable** | Web application + native Android APK (`IMSCCA-mobile-v1.4.0.apk`) |
-| **Document version** | 1.0 |
-| **Software version documented** | Mobile 1.4.0 (versionCode 5) · Web backend as of 2026-12-14 |
+| **Deliverable** | Web application + native Android APK (`IMSCCA-mobile-v1.4.1.apk`) |
+| **Document version** | 1.1 |
+| **Software version documented** | Mobile 1.4.1 (versionCode 6) · Web backend as of 2026-12-14 |
 | **Date prepared** | 2026-12-14 |
 | **Prepared by** | «Name of student / group members» |
 | **Course / section** | «Course code — Section» |
@@ -28,6 +28,7 @@
 | 0.2 | 2026-12-09 | «Author» | UI redesign, theme system, first signed APK |
 | 0.3 | 2026-12-10 | «Author» | Correction passes v1.2.0 and v1.3.0 |
 | 1.0 | 2026-12-14 | «Author» | Consolidated documentation for v1.4.0 |
+| 1.1 | 2026-12-14 | «Author» | Attendance-summary fix and v1.4.1 APK |
 
 ---
 
@@ -218,7 +219,7 @@ Role checks are enforced **server-side** on every request. The mobile UI only hi
 | Existing web application | `src/`, `index.html` (served by Vite) |
 | Mobile application source | `mobile/` |
 | Source code for both | This repository |
-| Signed APK | `IMSCCA-mobile-v1.4.0.apk` (repo root, `mobile/dist/`, and `htdocs/`) |
+| Signed APK | `IMSCCA-mobile-v1.4.1.apk` (repo root, `mobile/dist/`, and `htdocs/`) |
 | Project documentation | This file |
 | Video presentation | Script and shot list in [`VIDEO_PRESENTATION.md`](VIDEO_PRESENTATION.md) |
 
@@ -713,6 +714,12 @@ The interface was refined in three review rounds, each driven by a marked-up doc
 - Requirement start/end use a calendar field with month navigation and hour/minute steppers.
 - Notification feed, push plumbing, and per-event triggers.
 
+**v1.4.1 — attendance-summary layout fix**
+
+- Member Attendance summary uses a 2 × 2 grid (Present, Late, Absent, Excused); labels no longer break mid-word.
+- Separate Absent and Excused filters replace the combined “Absent / Excused” chip.
+- No backend or schema change; registrations from web and mobile remain one shared roster.
+
 ### 8.5 Accessibility
 
 - Tab bar labels are short and have explicit accessibility labels where abbreviated ("Reqs" → "Requirements").
@@ -774,14 +781,14 @@ This is a **LAN demonstration build**:
 | Integration | Live HTTP calls against the LAN backend with real demo accounts |
 | Artifact | `aapt dump badging` and `apksigner verify` on the release APK |
 | Device | Manual checklist in `MOBILE_TESTING.md` on a physical phone |
-| Regression | Re-run the correction checklists (2A, 2B, 2C) after each build |
+| Regression | Re-run the correction checklists (2A, 2B, 2C, 2D) after each build |
 
 ### 10.2 Results recorded so far
 
 | Check | Result |
 | --- | --- |
-| `npx tsc --noEmit` (v1.4.0) | Pass — 0 errors |
-| `npx expo export -p android` (v1.4.0) | Pass — bundle exported |
+| `npx tsc --noEmit` (v1.4.1) | Pass — 0 errors |
+| `npx expo export -p android` (v1.4.1) | Pass — bundle exported |
 | PHP lint on changed endpoints | Pass |
 | Login (member and officer) | Pass — token issued, 221–336 ms over LAN |
 | Requirements, transactions, attendance, registrations, QR generation | Pass |
@@ -792,15 +799,15 @@ This is a **LAN demonstration build**:
 | Activity registration (event **and** activity) | Pass — test rows removed afterwards |
 | Notification feed / mark read / push token | Pass — test rows removed afterwards |
 | `expo-doctor` | 19/20 — five patch-level version advisories, no config failure |
-| APK metadata and signature | Pass — 1.4.0 / code 5, v2 signed, both ABIs |
-| Physical device install | Pass — `adb install -r` → `Success` on Xiaomi/POCO 2409FPCC4G, Android 16 (SDK 36), arm64-v8a, 2026-12-14; app launches to the Log In screen with no crash |
-| On-device feature checklist | **Partially run** — install and launch confirmed; the remaining rows in `MOBILE_TESTING.md` sections 2A, 2B, 2C and 3–9 are pending |
+| APK metadata and signature | Pass — 1.4.1 / code 6, v2 signed, both ABIs |
+| Physical device install | Pass — `adb install -r` → `Success` on Xiaomi/POCO 2409FPCC4G, Android 16 (SDK 36), arm64-v8a, 2026-12-14; app launches with no crash |
+| On-device feature checklist | **Partially run** — install and launch confirmed; the remaining rows in `MOBILE_TESTING.md` sections 2A, 2B, 2C, 2D and 3–9 are pending |
 
 ### 10.3 Test case matrix
 
 | ID | Scenario | Steps | Expected result | Status |
 | --- | --- | --- | --- | --- |
-| TC-01 | Install APK | Download 56,271,199 bytes → install from Files or `adb install -r` | App installs, icon and splash show the logo | **Pass** (Xiaomi 2409FPCC4G, Android 16, 2026-12-14) |
+| TC-01 | Install APK | Download 56,271,495 bytes → install from Files or `adb install -r` | App installs, icon and splash show the logo | **Pass** (Xiaomi 2409FPCC4G, Android 16, 2026-12-14) |
 | TC-02 | Member sign-in | `2024-0001` / `Member123!` | Dashboard with balance and next event | Backend pass; device pending |
 | TC-03 | Theme persistence | Toggle sun/moon → close and reopen | Same theme after restart | Pending device |
 | TC-04 | Event registration | Events → Leadership Summit → Register | Status becomes registered; cancel restores | Backend pass; device pending |
@@ -817,8 +824,8 @@ This is a **LAN demonstration build**:
 
 | # | Issue | Impact | Mitigation |
 | --- | --- | --- | --- |
-| 1 | "There was a problem parsing the package" was reported for v1.0.0 | Closed: v1.4.0 installs cleanly over `adb` on Android 16 | If it ever recurs, treat it as a truncated download first — check the byte count and hash, then use `scripts/install-apk.ps1` for the exact error |
-| 2 | Device install is proven, but the feature checklist is only partly run | Device behaviour beyond install/launch is not yet documented | Run `MOBILE_TESTING.md` sections 2A, 2B, 2C and 3–9, then fill the result summary |
+| 1 | "There was a problem parsing the package" was reported for v1.0.0 | Closed: v1.4.1 installs cleanly over `adb` on Android 16 | If it ever recurs, treat it as a truncated download first — check the byte count and hash, then use `scripts/install-apk.ps1` for the exact error |
+| 2 | Device install is proven, but the feature checklist is only partly run | Device behaviour beyond install/launch is not yet documented | Run `MOBILE_TESTING.md` sections 2A, 2B, 2C, 2D and 3–9, then fill the result summary |
 | 3 | Phone could not reach the PC over the school Wi-Fi (client isolation or an active VPN) | The app shows "Network unavailable" even though the PC is healthy | Forward the connection over USB with `scripts/usb-reverse.ps1` and point the app at `http://localhost/my-app-server`, or use the PC on the phone's hotspot |
 | 4 | Background push needs Expo project id + FCM | Push while the app is fully closed will not arrive yet | Feed and foreground notifications already work; configure credentials when available |
 | 5 | LAN IP changes with DHCP | The app points at a dead address | Set a DHCP reservation; or change the URL in Settings → API base URL |
@@ -828,7 +835,7 @@ This is a **LAN demonstration build**:
 ### 10.5 Evidence to attach
 
 - Screenshots of each member and officer screen in dark and light mode.
-- Screenshot of `adb install` success and the app's About screen showing version 1.4.0.
+- Screenshot of `adb install` success and the app's About screen showing version 1.4.1.
 - Filled `MOBILE_TESTING.md` result table with phone model and Android version.
 - Terminal output for typecheck, bundle, build success, and `aapt`/`apksigner` verification.
 
@@ -879,7 +886,7 @@ $env:CI='1'; npx expo prebuild -p android --no-install --clean
 powershell -ExecutionPolicy Bypass -File C:\IMMSCA_Mb\scripts\build-apk.ps1 -MobileDir C:\im -ShortCMakePath
 ```
 
-Output: `C:\IMMSCA_Mb\IMSCCA-mobile-v1.4.0.apk` and `mobile/dist/IMSCCA-mobile-v1.4.0.apk`.
+Output: `C:\IMMSCA_Mb\IMSCCA-mobile-v1.4.1.apk` and `mobile/dist/IMSCCA-mobile-v1.4.1.apk`.
 
 ### 11.5 Signing
 
@@ -896,11 +903,11 @@ The same key has signed every release, so each new APK installs as an update. **
 
 | Property | Value |
 | --- | --- |
-| File | `IMSCCA-mobile-v1.4.0.apk` |
-| Size | 53.7 MB (56,271,199 bytes) |
-| SHA-256 | `0A436CD63F60ED54780E1D8523C7DBFB87D71902E35FA68850186BE097F8A3F4` |
+| File | `IMSCCA-mobile-v1.4.1.apk` |
+| Size | 53.7 MB (56,271,495 bytes) |
+| SHA-256 | `071303F66F3229355BD91F32989254AEAAEC7049A5570D62449982883DF8FE33` |
 | Package | `com.imscca.mobile` |
-| Version | 1.4.0 (versionCode 5) |
+| Version | 1.4.1 (versionCode 6) |
 | SDK range | minSdk 24 · targetSdk 36 · compileSdk 37 |
 | ABIs | `arm64-v8a`, `armeabi-v7a` |
 | Permissions | CAMERA, POST_NOTIFICATIONS, SCHEDULE_EXACT_ALARM |
@@ -914,12 +921,13 @@ The same key has signed every release, so each new APK installs as an update. **
 | 1.2.0 | 2026-12-10 | `Fix_IMSSCA.docx` corrections | 53.6 MB |
 | 1.3.0 | 2026-12-10 | `Fix 2_IMSSCA.docx` layout pass | 53.6 MB |
 | 1.4.0 | 2026-12-11 | `Fix3_IMSSCA.docx`: login, registration, activities, notifications | 53.7 MB |
+| 1.4.1 | 2026-12-14 | Attendance-summary 2 × 2 layout + separate Excused filter | 53.7 MB |
 
 ### 11.8 Distribution
 
 1. Copy the APK to the web root:
    ```powershell
-   Copy-Item C:\IMMSCA_Mb\IMSCCA-mobile-v1.4.0.apk C:\xampp\htdocs\ -Force
+   Copy-Item C:\IMMSCA_Mb\IMSCCA-mobile-v1.4.1.apk C:\xampp\htdocs\ -Force
    ```
 2. Update `C:\xampp\htdocs\imscca.html` with the filename, byte count, size, and SHA-256 (never leave `__SIZE__`, `__BYTES__`, or `__HASH__` placeholders).
 3. On the phone, open `http://192.168.1.46/imscca.html`, download, then install from the Files app.
@@ -952,7 +960,7 @@ The same key has signed every release, so each new APK installs as an update. **
 
 1. Connect the phone to the same Wi-Fi as the PC.
 2. Open `http://192.168.1.46/imscca.html`.
-3. Download `IMSCCA-mobile-v1.4.0.apk` (53.7 MB). If the page looks stale, hard-refresh.
+3. Download `IMSCCA-mobile-v1.4.1.apk` (53.7 MB). If the page looks stale, hard-refresh.
 4. Open **Files → Downloads**, tap the APK, and allow **Install unknown apps**.
 5. Launch **IMSCCA**; the splash and icon show the club logo.
 
@@ -1012,8 +1020,8 @@ Then set the app's server address to `http://localhost/my-app-server`. The submi
 | 4. Member features | Dashboard, events, fees, attendance, QR, reminders | Member flow complete |
 | 5. Officer features | Members, requirements, transactions, payments, scanner, reports, approvals | Admin flow complete |
 | 6. Design parity | Palette, logo, cards, text-safety | Matches the web screenshots |
-| 7. Corrections | v1.2.0, v1.3.0, v1.4.0 passes | All review items applied |
-| 8. Release | Typecheck, bundle, signed build, publish, documentation | `IMSCCA-mobile-v1.4.0.apk` |
+| 7. Corrections | v1.2.0, v1.3.0, v1.4.0, v1.4.1 passes | All review items applied |
+| 8. Release | Typecheck, bundle, signed build, publish, documentation | `IMSCCA-mobile-v1.4.1.apk` |
 | 9. Verification | Device checklist, regression re-runs, video | Evidence log and presentation |
 
 ### 13.2 Roles and responsibilities
@@ -1041,7 +1049,7 @@ Then set the app's server address to `http://localhost/my-app-server`. The submi
 - [x] Existing web application preserved
 - [x] Mobile application source (`mobile/`)
 - [x] Source code for both clients
-- [x] Signed APK v1.4.0
+- [x] Signed APK v1.4.1
 - [x] Project documentation (this file)
 - [ ] Video presentation (`VIDEO_PRESENTATION.md`)
 - [ ] Full device checklist run and recorded in `MOBILE_TESTING.md` (install and launch already pass)
@@ -1069,7 +1077,7 @@ Then set the app's server address to `http://localhost/my-app-server`. The submi
 
 The project delivered a working native Android client for IMSCCA that reuses the existing PHP/MySQL backend, so web and mobile always agree. All core organizational processes — membership, events, fees, payments, attendance, approvals, reports, and audit — are available on the phone, alongside four mobile-only capabilities: QR check-in, camera receipt capture, reminders/alerts, and offline reads.
 
-The remaining work is verification rather than development: v1.4.0 is installed and launching on the physical phone, so what is left is pointing it at the backend, completing `MOBILE_TESTING.md`, and recording the presentation.
+The remaining work is verification rather than development: v1.4.1 is installed and launching on the physical phone, so what is left is pointing it at the backend, completing `MOBILE_TESTING.md`, and recording the presentation.
 
 **Recommended next steps**
 
@@ -1112,9 +1120,9 @@ Get-ChildItem C:\IMMSCA_Mb\src\my-app-server\*.php |
 
 # Verify the artifact
 $aapt = "C:\Android\Sdk\build-tools\37.0.0\aapt.exe"
-& $aapt dump badging C:\IMMSCA_Mb\IMSCCA-mobile-v1.4.0.apk | Select-String "package|sdkVersion|native-code"
-(Get-Item C:\IMMSCA_Mb\IMSCCA-mobile-v1.4.0.apk).Length
-(Get-FileHash C:\IMMSCA_Mb\IMSCCA-mobile-v1.4.0.apk -Algorithm SHA256).Hash
+& $aapt dump badging C:\IMMSCA_Mb\IMSCCA-mobile-v1.4.1.apk | Select-String "package|sdkVersion|native-code"
+(Get-Item C:\IMMSCA_Mb\IMSCCA-mobile-v1.4.1.apk).Length
+(Get-FileHash C:\IMMSCA_Mb\IMSCCA-mobile-v1.4.1.apk -Algorithm SHA256).Hash
 
 # Device install and diagnostics
 powershell -ExecutionPolicy Bypass -File C:\IMMSCA_Mb\scripts\install-apk.ps1
@@ -1125,7 +1133,7 @@ powershell -ExecutionPolicy Bypass -File C:\IMMSCA_Mb\scripts\install-apk.ps1
 | Field | Value |
 | --- | --- |
 | Package | `com.imscca.mobile` |
-| Version name / code | `1.4.0` / `5` |
+| Version name / code | `1.4.1` / `6` |
 | minSdk / targetSdk / compileSdk | 24 / 36 / 37 |
 | Native ABIs | `arm64-v8a`, `armeabi-v7a` |
 | Permissions | `android.permission.CAMERA`, `android.permission.POST_NOTIFICATIONS`, `android.permission.SCHEDULE_EXACT_ALARM` |
@@ -1149,7 +1157,7 @@ powershell -ExecutionPolicy Bypass -File C:\IMMSCA_Mb\scripts\install-apk.ps1
 | 8 | QR scanner result and attendance record | Device (two sessions) |
 | 9 | Notification alert and system notification | Device |
 | 10 | Offline banner with cached data | Device, airplane mode |
-| 11 | About screen showing version 1.4.0 | Device |
+| 11 | About screen showing version 1.4.1 | Device |
 | 12 | Build and verification terminal output | PC |
 
 ## Appendix D — Glossary

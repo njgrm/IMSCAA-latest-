@@ -178,12 +178,12 @@ Note: the **receipt upload** belongs to the next segment so it is not counted tw
 
 ### 6 — Integration: same records, two devices (5:45–6:45)
 
-`[SHOW]` Two devices side by side. Phone: member's event registration or receipt. PC: the web app open on Transactions/Registrations. Refresh the web page so the change appears.
+`[SHOW]` Two devices side by side. Phone: member's event registration or receipt. PC: the web app open on **Requirements → Edit Leadership Summit → Attendees** (or the mobile officer's event details → **Registered (N)**). Refresh the page so the change appears.
 
 `[SAY]`
 > "This is the part we want to show clearly: the app and the website are not two systems.
 >
-> A while ago I registered for the Leadership Summit on the phone. Here on the website, without doing anything else, the officer's registration list already shows my name. That is the same record, read from the same database.
+> A while ago I registered for the Leadership Summit on the phone. Here on the website, without doing anything else, the officer's **Attendees** list already shows my name. That is the same record, read from the same database. The mobile officer sees the same name under **Registered**, and the alert feed says “New event registration” — there is no web list and mobile list to reconcile.
 >
 > It works in the other direction too. If the officer records a payment on the website, my phone shows the new balance and payment history the next time I open Fees.
 >
@@ -208,7 +208,7 @@ Note: the **receipt upload** belongs to the next segment so it is not counted tw
 
 ### 8 — Testing, challenges, and solutions (7:30–8:30)
 
-`[SHOW]` Slide 9, then the terminal output (code check and successful build) and the phone's About screen showing 1.4.0.
+`[SHOW]` Slide 9, then the terminal output (code check and successful build) and the phone's About screen showing 1.4.1.
 
 `[SAY]`
 > "For testing we did four things. We checked the code for errors — none. We built the final app package — successful. We tested the server directly: signing in, registering, payments, receipts, QR, and attendance — all worked. And we installed the app on a real Android phone and tested the main flows.
@@ -258,7 +258,7 @@ Drop: the Members page tour, Requirements editor, Reports, offline demo, and the
 - [ ] Group members' names and faces (or names on the title slide) — required by the brief.
 - [ ] Website: sign-in + dashboard + at least three working pages.
 - [ ] Website: transactions or registrations list visible.
-- [ ] Phone: app icon, launch, version 1.4.0.
+- [ ] Phone: app icon, launch, version 1.4.1.
 - [ ] Phone: member login and member dashboard.
 - [ ] Phone: event registration changing state.
 - [ ] Phone: fee balance and payment history.

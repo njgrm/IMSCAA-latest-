@@ -3,8 +3,8 @@
 > **This is the first file to read in a new session.** It records what is finished, what is running, the exact APK, the next action, and what has actually been tested on a phone. Update it at the end of every session (append to the session log). Do not rely on chat history.
 
 **Last updated:** 2026-12-14 (local)
-**Status:** 🟢 **v1.4.0 installed over USB on the phone** (Xiaomi 2409FPCC4G, Android 16) · 🟡 device checklist (2A/2B/2C + rest) pending · 🟡 video pending
-**Current release:** `IMSCCA-mobile-v1.4.0.apk` (Fix 3: login, registration, activities, notifications)
+**Status:** 🟢 **v1.4.1 installed over USB on the phone** (Xiaomi 2409FPCC4G, Android 16) · 🟡 device checklist (2A/2B/2C/2D + rest) pending · 🟡 video pending
+**Current release:** `IMSCCA-mobile-v1.4.1.apk` (Fix 3 + attendance-summary layout fix)
 
 ---
 
@@ -15,10 +15,10 @@ Chat history is **not** carried into a new session. These files are. Start the n
 ```text
 Read AGENTS.md and MOBILE_PROGRESS.md first. Do not rely on previous chat history.
 Continue from MOBILE_PROGRESS.md section 2 (Next action).
-Current release: IMSCCA-mobile-v1.4.0.apk (53.7 MB, SHA-256 0A436CD6...F8A3F4), already
-installed over USB on the Xiaomi 2409FPCC4G (Android 16). The remaining work is running
-the device checklist (2A/2B/2C), fixing anything it finds, and the video. Update
-MOBILE_PROGRESS.md and MOBILE_TESTING.md at the end of the session.
+Current release: IMSCCA-mobile-v1.4.1.apk, already installed over USB on the Xiaomi
+2409FPCC4G (Android 16). The remaining work is running the device checklist
+(2A/2B/2C/2D), fixing anything it finds, and the video. Update MOBILE_PROGRESS.md and
+MOBILE_TESTING.md at the end of the session.
 ```
 
 If the agent does not read the files automatically, paste the prompt above or say: **“Read `MOBILE_PROGRESS.md` section 2 and continue.”**
@@ -27,7 +27,7 @@ If the agent does not read the files automatically, paste the prompt above or sa
 
 ## 1. Current objective
 
-Ship the corrected **v1.4.0** APK (the `Fix3_IMSSCA.docx` pass: login cleanup + theme toggle, registration dropdowns and password eyes, activity registration + calendar pickers, and club notifications), install it on the user’s Android phone, resolve the old “problem parsing the package” report, verify every correction in `MOBILE_TESTING.md` sections 2A, 2B and 2C, complete the device checklist, and record the 5–10 minute video.
+Ship the corrected **v1.4.1** APK (the `Fix3_IMSSCA.docx` pass plus the attendance-summary layout fix), install it on the user’s Android phone, verify every correction in `MOBILE_TESTING.md` sections 2A, 2B, 2C and 2D, complete the device checklist, and record the 5–10 minute video.
 
 The app is feature-complete for the rubric. The remaining work is **distribution and verification**, not new features.
 
@@ -38,14 +38,15 @@ The app is feature-complete for the rubric. The remaining work is **distribution
 ### Done 2026-12-14
 
 - ✅ USB debugging enabled; `adb devices` → `KNBIHU4D4DWKS84X  device`.
-- ✅ **v1.4.0 (versionCode 5) installed over USB** with `scripts\install-apk.ps1` → `Success`. No parse error on Android 16 / arm64-v8a, so the old “problem parsing the package” is closed out.
-- ✅ Launched: opens to **Log In** (School ID / Password / Sign Up / Server settings, no demo card), no crash.
+- ✅ **v1.4.1 (versionCode 6) installed over USB** with `scripts\install-apk.ps1` → `Success`; verified `versionName=1.4.1`, `versionCode=6` on the phone.
+- ✅ Member **Attendance** verified on the device: 2 × 2 Present/Late/Absent/Excused grid, one-line labels, and the Excused filter shows its empty state correctly.
+- ✅ v1.4.0 (versionCode 5) had installed over USB earlier and launched to Log In without a crash; the old “problem parsing the package” remains closed.
 
 ### Immediate (device)
 
 1. ✅ **Backend reachable over USB** — `scripts\usb-reverse.ps1` is running and the app's API base is set to `http://localhost/my-app-server`; in-app **Test** → `✓ Server reachable (43 ms)`. The phone **cannot** reach `192.168.1.46` on `pesowifi` (Destination Host Unreachable), so keep the cable connected or fix the Wi-Fi (turn off the phone VPN / use the PC on the phone's hotspot).
 2. Sign in on the phone as `2024-0001` / `Member123!`, then `ADV-0001` / `Admin123!`, and confirm the backend answers.
-3. Verify the correction checklists in **`MOBILE_TESTING.md` sections 2A, 2B and 2C**, then run every other row and mark pass/fail with the date and phone model.
+3. Verify the correction checklists in **`MOBILE_TESTING.md` sections 2A, 2B, 2C and 2D**, then run every other row and mark pass/fail with the date and phone model.
 4. Record the video using **`VIDEO_PRESENTATION.md`** (timing plan, full narration script, shot list, cue card); the shorter outline is in `MOBILE_APP.md` section 10.
 5. Source/docs are committed (`957dcdb`, `189bc12`, `2a2af04`); APKs stay git-ignored.
 
@@ -55,7 +56,7 @@ The USB forward lasts only while the cable is plugged in (or until the phone reb
 
 ### Fallback if the APK must be reinstalled by hand
 
-Copy the APK to the phone over USB (`adb push IMSCCA-mobile-v1.4.0.apk /sdcard/Download/`), then open it from **Files → Downloads**. Expected size **56,271,199 bytes**, SHA-256 `0A436CD6…F8A3F4`. A truncated download is the only realistic cause of a parse error now that the build is proven good.
+Copy the APK to the phone over USB (`adb push IMSCCA-mobile-v1.4.1.apk /sdcard/Download/`), then open it from **Files → Downloads**. Expected size **56,271,495 bytes**, SHA-256 `071303F6…8FE33`. A truncated download is the only realistic cause of a parse error now that the build is proven good.
 
 ---
 
@@ -68,18 +69,19 @@ Copy the APK to the phone over USB (`adb push IMSCCA-mobile-v1.4.0.apk /sdcard/D
 | v1.2.0 corrections | ✅ Applied | Stat-card text + press actions, icon contrast, header/filter/member metadata truncation, duplicate add buttons removed |
 | v1.3.0 layout corrections | ✅ Applied | History badge/metadata, Excused attendance state, member row structure, 16 pt gutters, FAB clearance, Reqs tab |
 | v1.4.0 Fix 3 pass | ✅ Applied | Login demo card/footer removed + theme toggle; course/year/section pickers; password eyes; activity registration fixed; calendar date pickers; club notifications |
+| v1.4.1 attendance summary | ✅ Applied | Member Attendance: 2 × 2 Present/Late/Absent/Excused tiles, one-line labels, separate Excused filter |
 | Light/dark theme | ✅ Implemented | Default **dark**; **one** sun/moon button on the dashboard for all roles; Settings → Appearance; persisted in AsyncStorage; login screen toggle added in v1.4.0 |
 | App icon / splash | ✅ Replaced | Generated from the real IMSCCA logo (regular, adaptive, monochrome, light/dark splash) |
 | TypeScript | ✅ Pass | `npx tsc --noEmit` — 0 errors (last run 2026-12-11) |
-| Android bundle | ✅ Pass | `npx expo export -p android` bundled the v1.4.0 bundle (2026-12-11) |
-| APK v1.4.0 | ✅ Built + verified | 53.7 MB · v2 signed · minSdk 24 · targetSdk 36 · arm64-v8a + armeabi-v7a |
-| APK download | ✅ Published | <http://192.168.1.46/IMSCCA-mobile-v1.4.0.apk> |
-| Download page | ✅ Live | <http://192.168.1.46/imscca.html> — v1.4.0 size/hash filled |
+| Android bundle | ✅ Pass | `npx expo export -p android` bundled the v1.4.1 bundle (2026-12-14) |
+| APK v1.4.1 | ✅ Built + verified | 53.7 MB · v2 signed · minSdk 24 · targetSdk 36 · arm64-v8a + armeabi-v7a |
+| APK download | ✅ Published | <http://192.168.1.46/IMSCCA-mobile-v1.4.1.apk> (HTTP 200, 56,271,495 bytes) |
+| Download page | ✅ Live | <http://192.168.1.46/imscca.html> — badge 1.4.1, size/hash filled, no placeholders |
 | Backend | ✅ Running | Apache :80, MySQL :3306 — now **Windows services** (`Apache2.4`, `MySQL`, Automatic), survive reboot |
 | Documentation | ✅ Complete | `PROJECT_DOCUMENTATION.md` (submission doc) + `VIDEO_PRESENTATION.md` (script/shot list) |
 | Expo dev server | ⏸ Not running | Start with `cd mobile; npx expo start --lan` |
 | Git | ✅ Clean | v1.4.0 Fix 3 pass, docs, and release metadata committed |
-| Physical device | 🟢 Connected | Xiaomi/POCO **2409FPCC4G** (`citrine`), Android **16** (SDK 36), arm64-v8a, serial `KNBIHU4D4DWKS84X`; `adb devices` → `device`; v1.4.0 installed + launched 2026-12-14 (old parse error did not recur) |
+| Physical device | 🟢 Connected | Xiaomi/POCO **2409FPCC4G** (`citrine`), Android **16** (SDK 36), arm64-v8a, serial `KNBIHU4D4DWKS84X`; `adb devices` → `device`; **v1.4.1 installed** + Attendance summary verified 2026-12-14 |
 | Phone ↔ backend | 🟢 Over USB | LAN `192.168.1.46` is **unreachable** from the phone (`pesowifi` isolation, trap 10); using `scripts\usb-reverse.ps1` + API base `http://localhost/my-app-server` → in-app Test `✓ Server reachable (43 ms)` |
 | Video | 🔴 Not recorded | Outline in `MOBILE_APP.md` section 10 |
 
@@ -89,21 +91,21 @@ Copy the APK to the phone over USB (`adb push IMSCCA-mobile-v1.4.0.apk /sdcard/D
 
 | Property | Value |
 | --- | --- |
-| File | `C:\IMMSCA_Mb\IMSCCA-mobile-v1.4.0.apk` |
-| Copies | `mobile\dist\IMSCCA-mobile-v1.4.0.apk`, `C:\xampp\htdocs\IMSCCA-mobile-v1.4.0.apk` |
-| Size | **53.7 MB (56,271,199 bytes)** |
-| SHA-256 | `0A436CD63F60ED54780E1D8523C7DBFB87D71902E35FA68850186BE097F8A3F4` |
+| File | `C:\IMMSCA_Mb\IMSCCA-mobile-v1.4.1.apk` |
+| Copies | `mobile\dist\IMSCCA-mobile-v1.4.1.apk`, `C:\xampp\htdocs\IMSCCA-mobile-v1.4.1.apk` |
+| Size | **53.7 MB (56,271,495 bytes)** |
+| SHA-256 | `071303F66F3229355BD91F32989254AEAAEC7049A5570D62449982883DF8FE33` |
 | Package | `com.imscca.mobile` |
-| Version | **1.4.0** (versionCode **5**) |
+| Version | **1.4.1** (versionCode **6**) |
 | SDK | minSdk 24 · targetSdk 36 · compileSdk 37 |
 | ABIs | `arm64-v8a`, `armeabi-v7a` |
-| Signature | APK Signature Scheme v2 · `CN=IMSCCA Mobile` · same key as v1.0.0–v1.3.0 (installs as an update) |
-| Verification | `aapt dump badging` pass (1.4.0 / code 5) · signed by `scripts/build-apk.ps1` |
-| Build | Local Gradle release, `7m 43s` |
-| Download | <http://192.168.1.46/IMSCCA-mobile-v1.4.0.apk> |
+| Signature | APK Signature Scheme v2 · `CN=IMSCCA Mobile` · same key as v1.0.0–v1.4.0 (installs as an update) |
+| Verification | `aapt dump badging` pass (1.4.1 / code 6) · bundle contains “Attendance rate”, not “Absent / Excused” · signed by `scripts/build-apk.ps1` |
+| Build | Local Gradle release, `18m 54s` |
+| Download | <http://192.168.1.46/IMSCCA-mobile-v1.4.1.apk> |
 | Page | <http://192.168.1.46/imscca.html> |
 
-**Old releases:** `IMSCCA-mobile-v1.3.0.apk` (56,251,319 bytes, SHA `EEC3…BFF7`) is the `Fix 2` layout pass. `IMSCCA-mobile-v1.2.0.apk` (56,245,639 bytes, SHA `4828…668D`) is the first correction pass. `IMSCCA-mobile-v1.1.0.apk` (56,244,023 bytes, SHA `EBEC…736E`) is the redesign-only build. `IMSCCA-mobile-v1.0.0.apk` (55,303,806 bytes, SHA `D7FF…8323D`) has the old light-green UI and the reported parse error. Keep them only for rollback/diagnosis; hand out v1.4.0.
+**Old releases:** `IMSCCA-mobile-v1.4.0.apk` (56,271,199 bytes, SHA `0A436CD6…F8A3F4`) is the `Fix3_IMSSCA.docx` build. `IMSCCA-mobile-v1.3.0.apk` (56,251,319 bytes, SHA `EEC3…BFF7`) is the `Fix 2` layout pass. `IMSCCA-mobile-v1.2.0.apk` (56,245,639 bytes, SHA `4828…668D`) is the first correction pass. `IMSCCA-mobile-v1.1.0.apk` (56,244,023 bytes, SHA `EBEC…736E`) is the redesign-only build. `IMSCCA-mobile-v1.0.0.apk` (55,303,806 bytes, SHA `D7FF…8323D`) has the old light-green UI and the reported parse error. Keep them only for rollback/diagnosis; hand out v1.4.1.
 
 ---
 
@@ -159,6 +161,21 @@ Copy the APK to the phone over USB (`adb push IMSCCA-mobile-v1.4.0.apk /sdcard/D
 - **Notifications:** `app_notifications` + `push_tokens` tables; `push.php` writes the feed and sends Expo push; endpoints `register_push_token.php`, `get_notifications.php`, `mark_notifications_read.php`. Triggers cover new requirements (all members, or the assigned members when the web assigns), event/activity registration and cancellation (officers), receipt upload (officers), receipt review (member), recorded payment (member), recorded attendance (member), and invite sign-up (officers). The app registers its push token, polls while open, raises a local notification per new alert, and lists everything under More → Notifications → Alerts.
 - **App version:** 1.4.0 (versionCode 5).
 
+### Attendance-summary fix (v1.4.1)
+
+- **Member Attendance summary:** the three cramped tiles (Present / Late / Absent) are replaced by a **2 × 2 grid** — Present, Late, Absent, Excused — so each label stays on one line; the fourth tile uses the purple Excused style.
+- **Filters:** **All · Attended · Absent · Excused**; Absent and Excused are separate filters instead of the combined “Absent / Excused” chip.
+- **Rate caption:** now “Attendance rate”.
+- **App version:** 1.4.1 (versionCode 6). No backend or database change.
+
+### Officer visibility of event registrations
+
+- Web and mobile both write to the same `event_registrations` table through `register_for_event.php`, with `UNIQUE (user_id, requirement_id)`; there is no web-vs-mobile duplicate.
+- Mobile officer: event details → **Registered (N)** list (name, School ID, course/year, attendance badge).
+- Web officer: Requirements → Edit event → **Attendees (N selected)**.
+- Alerts: `notify_operators` sends “New event registration — <member> registered for <event>” to the officer feed.
+- The schema does not store the client channel; `registered_by` distinguishes self-registration from a staff-assigned registration.
+
 ### Documentation
 
 - `AGENTS.md` — session entry point and rules.
@@ -176,7 +193,8 @@ Copy the APK to the phone over USB (`adb push IMSCCA-mobile-v1.4.0.apk /sdcard/D
 
 | Task | Owner | Notes |
 | --- | --- | --- |
-| Install v1.4.0 on the phone | User/agent | Parse error must be resolved here |
+| Install v1.4.1 on the phone | User/agent | Signed update over v1.4.0; same key |
+| Verify `MOBILE_TESTING.md` section 2D | User/agent | Attendance summary 2 × 2 grid + separate Excused filter |
 | Verify `MOBILE_TESTING.md` section 2C | User/agent | Login cleanup/theme, register pickers + eyes, activity registration, calendar pickers, alerts |
 | Re-check sections 2A and 2B | User/agent | Regression pass for the v1.2.0/v1.3.0 corrections |
 | Fill `MOBILE_TESTING.md` on real hardware | User/agent | QR, camera, notifications, offline, theme |
@@ -239,6 +257,15 @@ Copy the APK to the phone over USB (`adb push IMSCCA-mobile-v1.4.0.apk /sdcard/D
 | 2026-12-14 | Phone → PC over Wi-Fi | ❌ `ping 192.168.1.46` from `192.168.1.35` → Destination Host Unreachable (client isolation) |
 | 2026-12-14 | `adb reverse` 80 + 3001 | ✅ `scripts\usb-reverse.ps1` → `UsbFfs tcp:80 tcp:80`, `UsbFfs tcp:3001 tcp:3001`; phone listens on `0.0.0.0:80` |
 | 2026-12-14 | In-app Server **Test** at `http://localhost/my-app-server` | ✅ `✓ Server reachable (43 ms)` |
+| 2026-12-14 | `npx tsc --noEmit` (v1.4.1) | ✅ 0 errors |
+| 2026-12-14 | `npx expo export -p android` (v1.4.1) | ✅ Android bundle exported (1,658 modules) |
+| 2026-12-14 | v1.4.1 release build | ✅ `BUILD SUCCESSFUL in 18m 54s` |
+| 2026-12-14 | APK metadata/signature | ✅ v1.4.1 code 6, V2 `CN=IMSCCA Mobile`, 56,271,495 bytes, SHA-256 `071303F6…8FE33` |
+| 2026-12-14 | Bundle content check | ✅ `Attendance rate` present, `Absent / Excused` absent |
+| 2026-12-14 | Publish + HTTP check | ✅ APK 200 (56,271,495 bytes); page 200, no placeholders |
+| 2026-12-14 | Install v1.4.1 over USB | ✅ `adb install -r` → `Success`; `versionName=1.4.1`, `versionCode=6` |
+| 2026-12-14 | Device: Attendance summary 2 × 2 | ✅ Present/Late/Absent/Excused tiles render on one line; Excused filter shows its empty state |
+| 2026-12-14 | Live officer registration view | ✅ Leadership Summit has 5 registrations (incl. Marby Matining, self-registered 14:35:09); officer feed shows “New event registration — Marby Matining registered for Leadership Summit.” |
 
 ---
 
@@ -261,21 +288,21 @@ Copy the APK to the phone over USB (`adb push IMSCCA-mobile-v1.4.0.apk /sdcard/D
 cd C:\IMMSCA_Mb
 
 # 1. Verify the APK that will be published
-$apk='C:\IMMSCA_Mb\IMSCCA-mobile-v1.4.0.apk'
+$apk='C:\IMMSCA_Mb\IMSCCA-mobile-v1.4.1.apk'
 (Get-Item $apk).Length
 (Get-FileHash $apk -Algorithm SHA256).Hash
 
 # 2. Confirm the download page has no placeholders
 Select-String C:\xampp\htdocs\imscca.html -Pattern '__SIZE__|__BYTES__|__HASH__'
 
-# 3. Publish (v1.4.0 is already live; rerun after a rebuild)
+# 3. Publish (rerun after a rebuild)
 Copy-Item $apk C:\xampp\htdocs\ -Force
-curl.exe -sI http://192.168.1.46/IMSCCA-mobile-v1.4.0.apk
+curl.exe -sI http://192.168.1.46/IMSCCA-mobile-v1.4.1.apk
 
 # 4. Commit source + docs (never the APK)
 git status --short
 # git add AGENTS.md MOBILE_PROGRESS.md MOBILE_TESTING.md MOBILE_APP.md README.md mobile
-# git commit -m "feat(mobile): apply Fix 3 pass for v1.4.0"
+# git commit -m "fix(mobile): attend 2x2 summary layout for v1.4.1"
 
 # 5. Device install
 powershell -ExecutionPolicy Bypass -File scripts\install-apk.ps1
@@ -310,6 +337,7 @@ Append newest entries at the bottom. Keep it short but factual.
 | 2026-12-14 | Phone still cannot reach the PC on `pesowifi` | PC side proven healthy: page 200 over LAN, login ok, firewall allows 80/3001 on Any profile, Apache bound to 0.0.0.0. `Get-NetNeighbor` shows the phone at **192.168.1.35** on the PC's subnet, so routing exists and the block is client isolation and/or an active VPN on the phone (key icon). Added `scripts/usb-reverse.ps1` (`adb reverse` 80 + 3001 → app uses `http://localhost/my-app-server`) and documented the decision tree as `AGENTS.md` trap 10 | unchanged | Pick one: turn the phone VPN off, use USB via `scripts\usb-reverse.ps1`, or put the PC on the phone's hotspot |
 | 2026-12-14 | Add submission documentation + video plan | Created `PROJECT_DOCUMENTATION.md` (16 sections + appendices: architecture, database, endpoint catalog, modules, testing matrix, deployment, user manual) and `VIDEO_PRESENTATION.md` (timing plan, full narration script, shot list, cue card). Linked both in `AGENTS.md` and `README.md`; corrected the stale v1.3.0 byte count and version labels in `MOBILE_TESTING.md` | unchanged (APK still v1.4.0) | Install v1.4.0, fill `MOBILE_TESTING.md`, record the video from `VIDEO_PRESENTATION.md` |
 | 2026-12-14 | Install v1.4.0 on the physical phone over USB | Enabled USB debugging on the Xiaomi/POCO **2409FPCC4G** (`citrine`, Android 16 / SDK 36 / arm64-v8a, serial `KNBIHU4D4DWKS84X`). `adb devices` → `device`. Verified the APK first: `com.imscca.mobile` v1.4.0 (versionCode 5), minSdk 24, targetSdk 36, arm64-v8a + armeabi-v7a, V2 signer `CN=IMSCCA Mobile`, 56,271,199 bytes, SHA-256 `0A436CD6…F8A3F4`. Ran `scripts\install-apk.ps1` → `Performing Streamed Install` / **`Success`** (no parse error). Launched: `MainActivity` focused, PID alive, empty crash buffer, UI shows the Log In screen only (no demo card). Recorded in `MOBILE_TESTING.md` §1, §10, §12 | unchanged (APK still v1.4.0) | In the app set Server settings → `http://192.168.1.46/my-app-server` (or `scripts\usb-reverse.ps1`), sign in as member + admin, then run `MOBILE_TESTING.md` 2A/2B/2C and record the video |
+| 2026-12-14 | Fix Attendance summary text + document officer registration visibility | Member Attendance summary: replaced the 3-across Present/Late/Absent tiles with a **2 × 2 grid** (Present, Late, Absent, Excused), `labelLines={1}`, purple Excused; chips now **All / Attended / Absent / Excused**; caption “Attendance rate”. Verified live officer view: one `event_registrations` roster for web + mobile, officer sees Marby Matining in `get_event_registrations.php` (5 registrations for Leadership Summit) and the alert feed shows “New event registration”. `tsc` 0 errors; Android export bundles; bundle contains “Attendance rate” and not “Absent / Excused” | **v1.4.1** built 18m 54s, 53.7 MB (56,271,495 bytes), SHA `071303F6…8FE33`, published (HTTP 200), page updated, installed over USB (`Success`, code 6) | Run `MOBILE_TESTING.md` 2D on the phone, then the rest of 2A/2B/2C and the video |
 
 ---
 

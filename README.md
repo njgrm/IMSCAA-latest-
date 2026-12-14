@@ -19,7 +19,7 @@ npm install
 npx expo start
 ```
 
-A signed **APK** is already built: `IMSCCA-mobile-v1.4.0.apk` (53.7 MB, SHA-256 `0A436CD6…F8A3F4`). On a phone on the same Wi-Fi, open <http://192.168.1.46/imscca.html> to download and install it. For USB diagnosis/install, run `powershell -ExecutionPolicy Bypass -File scripts\install-apk.ps1`.
+A signed **APK** is already built: `IMSCCA-mobile-v1.4.1.apk` (53.7 MB, SHA-256 `071303F6…8FE33`). On a phone on the same Wi-Fi, open <http://192.168.1.46/imscca.html> to download and install it. For USB diagnosis/install, run `powershell -ExecutionPolicy Bypass -File scripts\install-apk.ps1`.
 
 ## Local startup
 
