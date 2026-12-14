@@ -70,6 +70,7 @@ C:\IMMSCA_Mb
 ├─ PROJECT_DOCUMENTATION.md   ← submission-ready project documentation
 ├─ VIDEO_PRESENTATION.md      ← video script, shot list, cue card
 ├─ presentation-slides/       ← 16:9 slide images (cover + 5 key-point slides) and slides.html
+├─ docs/screenshots/          ← figures embedded in PROJECT_DOCUMENTATION.md (web + mobile)
 ├─ README.md                  ← repo overview + mobile quick start
 ├─ mobile/
 │  ├─ AGENTS.md               ← Expo/RN rules
@@ -92,6 +93,7 @@ C:\IMMSCA_Mb
    ├─ build-apk.ps1           ← signed local release APK
    ├─ install-apk.ps1         ← USB install + device diagnostics
    ├─ usb-reverse.ps1         ← adb reverse port forward when Wi-Fi blocks the phone
+   ├─ capture-phone-screenshot.ps1 ← saves a phone screen into docs/screenshots/mobile
    └─ seed-demo.php           ← demo users/events/fees
 ```
 
