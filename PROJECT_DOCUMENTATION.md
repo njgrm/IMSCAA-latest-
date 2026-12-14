@@ -1,4 +1,4 @@
-﻿# IMSCCA — Project Documentation
+# IMSCCA — Project Documentation
 
 ### Integrated Management System for Campus Club Affairs: An Existing Web-Based Application, Enhanced, Tested and Documented
 
@@ -11,7 +11,7 @@
 | **Prepared by** | Curio, Josh Nathan I. · Gilera, Rowena G. · Gromea, Nehje John S. |
 | **Document version** | 2.0 |
 | **Software documented** | Web application (current) · Android 1.4.1 (versionCode 6) |
-| **Date** | December 14, 2026 |
+| **Date** | December 15, 2026 |
 
 > **What this document covers.** It follows the required documentation outline: project description, the existing web application, mobile application features, technologies used, screenshots, the integration process, and testing results, plus the six required deliverables. Database and API details are kept in the appendices so the main body stays readable.
 >
@@ -456,9 +456,17 @@ All web screenshots were captured from the running application on December 14, 2
 
 ![Attendance list](docs/screenshots/web/07-attendance-list.png)
 
-**Figure 6.8 — Event Attendance report.** Date range, summary cards, status breakdown, distribution, rate, and trend charts.
+**Figure 6.8 — Event Attendance report.** Date range, generated table and summary cards.
 
-![Event attendance report](docs/screenshots/web/08-reports-attendance.png)
+![Event attendance report — table and summary](docs/screenshots/web/08-reports-attendance-1.png)
+
+**Figure 6.8 (continued) — Charts.** Status breakdown and distribution by event.
+
+![Event attendance report — status charts](docs/screenshots/web/08-reports-attendance-2.png)
+
+**Figure 6.8 (continued) — Rate and trend.** Attendance rate per event against the 75% target, and attendance trends over time.
+
+![Event attendance report — rate and trends](docs/screenshots/web/08-reports-attendance-3.png)
 
 **Figure 6.9 — History (audit log).** Filters and entries for sign-in, attendance, and notification actions.
 
@@ -486,38 +494,65 @@ All web screenshots were captured from the running application on December 14, 2
 
 ### 6.2 Mobile application
 
-The mobile screens are captured on the physical phone. The app icon and splash are shown below; the screen gallery is filled from the device with `scripts/capture-phone-screenshot.ps1` (see `docs/screenshots/README.md`).
+Captured from **IMSCCA 1.4.1** on the Xiaomi/POCO 2409FPCC4G (Android 16) on December 15, 2026, signed in with the demo member (`2024-0001`) and president (`PRES-0001`) accounts. The phone uses USB port forwarding to reach the backend.
 
-**Figure 6.15 — Application icon.**
+**Figure 6.15 — Login.** Logo, School ID, password, theme toggle, and Sign Up link.
+
+![Mobile login](docs/screenshots/mobile/01-login.png)
+
+**Figure 6.16 — Member dashboard.** Total paid, pending, completed, upcoming events, quick actions, and the next event.
+
+![Member dashboard](docs/screenshots/mobile/02-member-dashboard.png)
+
+**Figure 6.17 — Events.** Upcoming registrations with date, venue, and status.
+
+![Mobile events](docs/screenshots/mobile/03-events.png)
+
+**Figure 6.18 — Fee details.** Balance, paid amount, due date, and the receipt/payment section.
+
+![Mobile fee details](docs/screenshots/mobile/04-fee-details.png)
+
+**Figure 6.19 — Attendance.** Attendance rate and Present / Late / Absent / Excused counts.
+
+![Mobile attendance](docs/screenshots/mobile/05-attendance.png)
+
+**Figure 6.20 — My QR.** Personal check-in code with the short instructions shown to members.
+
+![Mobile my QR](docs/screenshots/mobile/06-my-qr.png)
+
+**Figure 6.21 — Officer dashboard.** Club totals, pending transactions, attendance rate, and quick actions.
+
+![Mobile officer dashboard](docs/screenshots/mobile/07-officer-dashboard.png)
+
+**Figure 6.22 — QR check-in.** Scanner ready to read a member's personal code.
+
+![Mobile QR scanner](docs/screenshots/mobile/08-qr-scanner.png)
+
+**Figure 6.23 — Notifications.** Local reminders plus the server alert feed, with unread markers.
+
+![Mobile notifications](docs/screenshots/mobile/09-notifications.png)
+
+**Figure 6.24 — Settings.** Theme, server address, cache, and notification controls.
+
+![Mobile settings](docs/screenshots/mobile/10-settings.png)
+
+**Figure 6.25 — Application icon.**
 
 ![IMSCCA app icon](mobile/assets/icon.png)
 
-**Figure 6.16 — Splash screen asset.**
+**Figure 6.26 — Splash screen asset.**
 
 ![Splash screen](mobile/assets/splash-icon.png)
 
-**Screens to capture (file names follow the script):**
-
-| File | Screen |
-| --- | --- |
-| `01-login.png` | Login with theme toggle |
-| `02-member-dashboard.png` | Member dashboard and stat cards |
-| `03-events.png` | Events list and registration |
-| `04-fee-details.png` | Fee details with receipt upload |
-| `05-attendance.png` | Attendance counts and records |
-| `06-my-qr.png` | Personal QR code |
-| `07-officer-dashboard.png` | Officer dashboard |
-| `08-qr-scanner.png` | QR scanner result |
-| `09-notifications.png` | Alerts feed |
-| `10-settings.png` | Theme and server settings |
+To recapture a mobile screen, open it on the connected phone and run `scripts\capture-phone-screenshot.ps1 -Name <name>`; the naming list is in `docs/screenshots/README.md`.
 
 ### 6.3 Figure index
 
-| Figure | File |
+| Figures | Files |
 | --- | --- |
 | 6.1–6.14 | `docs/screenshots/web/*.png` |
-| 6.15 | `mobile/assets/icon.png` |
-| 6.16 | `mobile/assets/splash-icon.png` |
+| 6.15–6.24 | `docs/screenshots/mobile/*.png` |
+| 6.25–6.26 | `mobile/assets/icon.png`, `mobile/assets/splash-icon.png` |
 
 ---
 
@@ -608,7 +643,7 @@ The mobile screens are captured on the physical phone. The app icon and splash a
 
 ### 7.7 Evidence
 
-- Figures 6.1–6.14 (web) and the device gallery (mobile).
+- Figures 6.1–6.26: web and mobile screenshots.
 - `MOBILE_TESTING.md` result table with phone model, Android version, and date.
 - Terminal output for typecheck, bundle, build success, and `aapt`/`apksigner` verification.
 - APK hash comparison against the published download page.

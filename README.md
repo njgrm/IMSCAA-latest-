@@ -8,7 +8,7 @@ The React Native / Expo client lives in [`mobile/`](mobile/) and connects to thi
 
 **New session?** Read [`AGENTS.md`](AGENTS.md) → [`MOBILE_PROGRESS.md`](MOBILE_PROGRESS.md) → [`MOBILE_TESTING.md`](MOBILE_TESTING.md). The progress file records the current APK, next action, and what has actually been tested on a phone.
 
-**Submission documents:** [`PROJECT_DOCUMENTATION.md`](PROJECT_DOCUMENTATION.md) is the full project documentation (project description, web application, mobile features, technologies, screenshots, integration, testing, deliverables). The screenshots it embeds live in [`docs/screenshots/`](docs/screenshots/). [`VIDEO_PRESENTATION.md`](VIDEO_PRESENTATION.md) is the recording plan, narration script, and shot list.
+**Submission documents:** [`PROJECT_DOCUMENTATION.md`](PROJECT_DOCUMENTATION.md) is the full project documentation (project description, web application, mobile features, technologies, screenshots, integration, testing, deliverables). The screenshots it embeds live in [`docs/screenshots/`](docs/screenshots/). A Word copy is generated as `IMSCCA-Project-Documentation.docx` by `python scripts/build-docx.py`. [`VIDEO_PRESENTATION.md`](VIDEO_PRESENTATION.md) is the recording plan, narration script, and shot list.
 
 ```powershell
 # starts Apache + MySQL, deploys the PHP backend, seeds demo data, prints the phone URL
