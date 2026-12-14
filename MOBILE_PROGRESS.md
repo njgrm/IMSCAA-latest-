@@ -43,11 +43,15 @@ The app is feature-complete for the rubric. The remaining work is **distribution
 
 ### Immediate (device)
 
-1. In the app: **Server settings → `http://192.168.1.46/my-app-server` → Save → Test**. If Wi-Fi blocks the phone (guest network / VPN), run `powershell -ExecutionPolicy Bypass -File scripts\usb-reverse.ps1` and use `http://localhost/my-app-server` over the cable.
-2. Sign in as `2024-0001` / `Member123!`, then `ADV-0001` / `Admin123!`, and confirm the backend answers.
+1. ✅ **Backend reachable over USB** — `scripts\usb-reverse.ps1` is running and the app's API base is set to `http://localhost/my-app-server`; in-app **Test** → `✓ Server reachable (43 ms)`. The phone **cannot** reach `192.168.1.46` on `pesowifi` (Destination Host Unreachable), so keep the cable connected or fix the Wi-Fi (turn off the phone VPN / use the PC on the phone's hotspot).
+2. Sign in on the phone as `2024-0001` / `Member123!`, then `ADV-0001` / `Admin123!`, and confirm the backend answers.
 3. Verify the correction checklists in **`MOBILE_TESTING.md` sections 2A, 2B and 2C**, then run every other row and mark pass/fail with the date and phone model.
 4. Record the video using **`VIDEO_PRESENTATION.md`** (timing plan, full narration script, shot list, cue card); the shorter outline is in `MOBILE_APP.md` section 10.
-5. Source/docs are committed (`957dcdb`, `189bc12`); APKs stay git-ignored.
+5. Source/docs are committed (`957dcdb`, `189bc12`, `2a2af04`); APKs stay git-ignored.
+
+### Note on the API base URL
+
+The USB forward lasts only while the cable is plugged in (or until the phone reboots). When the Wi-Fi path works again, open **Server settings** and reset the URL to `http://192.168.1.46/my-app-server`; otherwise the app will report “Network unavailable” with the cable out.
 
 ### Fallback if the APK must be reinstalled by hand
 
@@ -76,6 +80,7 @@ Copy the APK to the phone over USB (`adb push IMSCCA-mobile-v1.4.0.apk /sdcard/D
 | Expo dev server | ⏸ Not running | Start with `cd mobile; npx expo start --lan` |
 | Git | ✅ Clean | v1.4.0 Fix 3 pass, docs, and release metadata committed |
 | Physical device | 🟢 Connected | Xiaomi/POCO **2409FPCC4G** (`citrine`), Android **16** (SDK 36), arm64-v8a, serial `KNBIHU4D4DWKS84X`; `adb devices` → `device`; v1.4.0 installed + launched 2026-12-14 (old parse error did not recur) |
+| Phone ↔ backend | 🟢 Over USB | LAN `192.168.1.46` is **unreachable** from the phone (`pesowifi` isolation, trap 10); using `scripts\usb-reverse.ps1` + API base `http://localhost/my-app-server` → in-app Test `✓ Server reachable (43 ms)` |
 | Video | 🔴 Not recorded | Outline in `MOBILE_APP.md` section 10 |
 
 ---
@@ -231,6 +236,9 @@ Copy the APK to the phone over USB (`adb push IMSCCA-mobile-v1.4.0.apk /sdcard/D
 | 2026-12-14 | APK identity re-check before install | ✅ `com.imscca.mobile` v1.4.0 code 5, minSdk 24, targetSdk 36, V2 `CN=IMSCCA Mobile`, 56,271,199 bytes, SHA-256 `0A436CD6…F8A3F4` |
 | 2026-12-14 | Physical install (`scripts\install-apk.ps1`) | ✅ `adb install -r` → `Success`; **no parse error** |
 | 2026-12-14 | Physical launch | ✅ `MainActivity` focused, no crash; Log In screen only (no demo card) |
+| 2026-12-14 | Phone → PC over Wi-Fi | ❌ `ping 192.168.1.46` from `192.168.1.35` → Destination Host Unreachable (client isolation) |
+| 2026-12-14 | `adb reverse` 80 + 3001 | ✅ `scripts\usb-reverse.ps1` → `UsbFfs tcp:80 tcp:80`, `UsbFfs tcp:3001 tcp:3001`; phone listens on `0.0.0.0:80` |
+| 2026-12-14 | In-app Server **Test** at `http://localhost/my-app-server` | ✅ `✓ Server reachable (43 ms)` |
 
 ---
 

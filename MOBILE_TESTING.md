@@ -17,11 +17,13 @@
 | Android version | **16** (SDK 36, HyperOS V816) |
 | ABI | **arm64-v8a** |
 | App version | **1.4.0**, versionCode 5 — installed |
-| Backend URL used | `http://192.168.1.46/my-app-server` (not yet exercised this session) |
+| Backend URL used | **`http://localhost/my-app-server`** (USB `adb reverse`; the LAN IP is unreachable from this phone — see note below) |
 | Install method | **USB `adb install -r`** via `scripts\install-apk.ps1` |
-| Result | ✅ Pass (install + launch) · ⬜ Fail · ⬜ Blocked |
+| Result | ✅ Pass (install + launch + backend reach) · ⬜ Fail · ⬜ Blocked |
 
 If the APK does not install, fill the **Parse-error diagnosis** section before changing code.
+
+> **2026-12-14 network note.** The phone (`192.168.1.35`) cannot reach the PC (`192.168.1.46`) on `pesowifi` — `ping` returns *Destination Host Unreachable* (client isolation / VPN, `AGENTS.md` trap 10). Worked around with `scripts\usb-reverse.ps1` + API base URL `http://localhost/my-app-server`. In-app **Test** then reported **“✓ Server reachable (43 ms)”**. This forward dies when the cable is unplugged or the phone reboots.
 
 ---
 
