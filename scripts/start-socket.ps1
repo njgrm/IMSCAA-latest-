@@ -44,7 +44,7 @@ if (!in_array($remote, ['127.0.0.1', '::1'], true)) {
     exit;
 }
 $shared = 'C:/xampp/tmp';
-$fallback = 'D:/XAMPP/tmp';
+$fallback = 'C:/xampp/tmp';
 $dir = getenv('IMSCCA_SHARED_DIR');
 if (!is_string($dir) || $dir === '') $dir = $fallback;
 if (!is_dir($dir)) @mkdir($dir, 0777, true);

@@ -217,7 +217,7 @@ function refresh_transaction_totals(PDO $pdo, int $transactionId): array
 // The web server runs as LocalSystem while the Node socket service runs as the
 // interactive user, so their temp directories differ. The shared secret must live
 // somewhere both accounts can reach; XAMPP's own temp dir is used by both.
-const IMSCCA_SOCKET_SHARED_DIR = 'D:/XAMPP/tmp';
+const IMSCCA_SOCKET_SHARED_DIR = 'C:/xampp/tmp';
 
 function socket_secret_path(): string
 {

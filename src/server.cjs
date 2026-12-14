@@ -10,7 +10,7 @@ const app = express();
 // Must match src/my-app-server/bootstrap.php. The PHP web server runs as
 // LocalSystem while this service runs as the interactive user, so resolving the
 // secret through os.tmpdir() would give each process a different file.
-const sharedDir = process.env.IMSCCA_SHARED_DIR || 'D:/XAMPP/tmp';
+const sharedDir = process.env.IMSCCA_SHARED_DIR || 'C:/xampp/tmp';
 const secretPath = process.env.IMSCCA_SOCKET_SECRET_FILE
   || path.join(sharedDir, 'imscca-socket-secret');
 const loadSecret = () => {
