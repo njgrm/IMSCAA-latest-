@@ -12,14 +12,14 @@
 
 | Field | Value |
 | --- | --- |
-| Date/time | _not run_ |
-| Phone model | _not run_ |
-| Android version | _not run_ |
-| ABI | _not run_ |
-| App version | 1.4.0 (expected) |
-| Backend URL used | `http://192.168.1.46/my-app-server` |
-| Install method | browser download / USB `adb install` |
-| Result | ⬜ Pass · ⬜ Fail · ⬜ Blocked |
+| Date/time | 2026-12-14 (install + launch only) |
+| Phone model | Xiaomi/POCO **2409FPCC4G** (`citrine`), serial `KNBIHU4D4DWKS84X` |
+| Android version | **16** (SDK 36, HyperOS V816) |
+| ABI | **arm64-v8a** |
+| App version | **1.4.0**, versionCode 5 — installed |
+| Backend URL used | `http://192.168.1.46/my-app-server` (not yet exercised this session) |
+| Install method | **USB `adb install -r`** via `scripts\install-apk.ps1` |
+| Result | ✅ Pass (install + launch) · ⬜ Fail · ⬜ Blocked |
 
 If the APK does not install, fill the **Parse-error diagnosis** section before changing code.
 
@@ -27,18 +27,29 @@ If the APK does not install, fill the **Parse-error diagnosis** section before c
 
 ## 1. Install and launch
 
-- [ ] Phone is Android **7.0 (API 24) or newer**.
-- [ ] Downloaded file is exactly **56,271,199 bytes (53.7 MB)**.
-- [ ] Installer completes without “problem parsing the package”.
+- [x] Phone is Android **7.0 (API 24) or newer**. — measured **Android 16 (SDK 36)**
+- [x] Downloaded file is exactly **56,271,199 bytes (53.7 MB)**. — `IMSCCA-mobile-v1.4.0.apk` = **56,271,199 bytes**, SHA-256 `0A436CD6…F8A3F4` matches
+- [x] Installer completes without “problem parsing the package”. — `adb install -r` → **`Success`** on 2026-12-14
 - [ ] App icon shows the IMSCCA logo (not the old “I”).
 - [ ] Splash shows the IMSCCA logo (light or dark according to system).
-- [ ] App opens to the **Log In** screen; no red error screen.
+- [x] App opens to the **Log In** screen; no red error screen. — verified 2026-12-14: `MainActivity` focused, PID alive, empty crash buffer; UI dump shows `IMSCCA`, `Log In`, `School ID`, `Password`, `Sign Up`, `Server settings`, and **no demo-login card**
 - [ ] After signing in, the sun/moon button is visible at the top right of the dashboard.
 
 **Notes:**
 
 ```text
+2026-12-14 — USB install path proven. The old "problem parsing the package" was a
+local/browser-side download problem, not a bad build: the same APK installs over
+adb on Android 16 / arm64-v8a without warnings.
 
+adb install output:
+  Performing Streamed Install
+  Success
+
+Launch check:
+  mCurrentFocus=com.imscca.mobile/com.imscca.mobile.MainActivity
+  pidof com.imscca.mobile -> 5937
+  logcat -b crash -> no FATAL for com.imscca
 ```
 
 ---
@@ -349,15 +360,17 @@ Compare against the screenshots in `C:\Users\HP\OneDrive\Pictures\Screenshots\im
 
 Complete only if the APK fails to install.
 
+**Status 2026-12-14: resolved — no parse error.** The same bytes install over USB on Android 16. If it ever reappears, fill this table.
+
 | Check | Value |
 | --- | --- |
 | Download source | browser / USB / file manager |
 | Downloaded bytes | |
 | Expected bytes | 56,271,199 |
-| Android version | |
-| Phone ABI (`adb shell getprop ro.product.cpu.abi`) | |
-| `adb install -r` output | |
-| Error text shown by Android | |
+| Android version | 16 (verified) |
+| Phone ABI (`adb shell getprop ro.product.cpu.abi`) | arm64-v8a (verified) |
+| `adb install -r` output | `Performing Streamed Install` / `Success` (2026-12-14) |
+| Error text shown by Android | none |
 
 Interpretation:
 
@@ -387,7 +400,7 @@ Interpretation:
 
 | Area | Status | Evidence/notes |
 | --- | --- | --- |
-| Install | ⬜ | |
+| Install | ✅ | v1.4.0 (versionCode 5) installed over USB on Xiaomi 2409FPCC4G / Android 16 / arm64-v8a on 2026-12-14; `adb install -r` → `Success`; launches to Log In without crash |
 | Auth/roles | ⬜ | |
 | Theme | ⬜ | |
 | Member flows | ⬜ | |
@@ -398,4 +411,4 @@ Interpretation:
 | Offline | ⬜ | |
 | Visual parity | ⬜ | |
 
-**Overall:** _not run on a physical device yet._
+**Overall:** _install + launch verified on the physical phone (2026-12-14); the remaining areas still need to be run and marked._

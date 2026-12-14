@@ -3,7 +3,7 @@
 > **This is the first file to read in a new session.** It records what is finished, what is running, the exact APK, the next action, and what has actually been tested on a phone. Update it at the end of every session (append to the session log). Do not rely on chat history.
 
 **Last updated:** 2026-12-14 (local)
-**Status:** 🟢 **v1.4.0 APK built and published** · 🟡 device install/verification pending · 🟡 video pending
+**Status:** 🟢 **v1.4.0 installed over USB on the phone** (Xiaomi 2409FPCC4G, Android 16) · 🟡 device checklist (2A/2B/2C + rest) pending · 🟡 video pending
 **Current release:** `IMSCCA-mobile-v1.4.0.apk` (Fix 3: login, registration, activities, notifications)
 
 ---
@@ -15,8 +15,9 @@ Chat history is **not** carried into a new session. These files are. Start the n
 ```text
 Read AGENTS.md and MOBILE_PROGRESS.md first. Do not rely on previous chat history.
 Continue from MOBILE_PROGRESS.md section 2 (Next action).
-Current release: IMSCCA-mobile-v1.4.0.apk (53.7 MB, SHA-256 0A436CD6...F8A3F4).
-The remaining work is device installation/verification and the video. Update
+Current release: IMSCCA-mobile-v1.4.0.apk (53.7 MB, SHA-256 0A436CD6...F8A3F4), already
+installed over USB on the Xiaomi 2409FPCC4G (Android 16). The remaining work is running
+the device checklist (2A/2B/2C), fixing anything it finds, and the video. Update
 MOBILE_PROGRESS.md and MOBILE_TESTING.md at the end of the session.
 ```
 
@@ -34,30 +35,23 @@ The app is feature-complete for the rubric. The remaining work is **distribution
 
 ## 2. Next action
 
+### Done 2026-12-14
+
+- ✅ USB debugging enabled; `adb devices` → `KNBIHU4D4DWKS84X  device`.
+- ✅ **v1.4.0 (versionCode 5) installed over USB** with `scripts\install-apk.ps1` → `Success`. No parse error on Android 16 / arm64-v8a, so the old “problem parsing the package” is closed out.
+- ✅ Launched: opens to **Log In** (School ID / Password / Sign Up / Server settings, no demo card), no crash.
+
 ### Immediate (device)
 
-1. On the phone, open **<http://192.168.1.46/imscca.html>** and download **v1.4.0** (53.7 MB). Hard-refresh the page if an old cached copy appears.
-2. Before installing, check the file in **Files → Downloads**:
-   - exact size: **56,271,199 bytes (53.7 MB)**
-   - SHA-256: `0A436CD63F60ED54780E1D8523C7DBFB87D71902E35FA68850186BE097F8A3F4`
-3. Tap the APK from **Files** (not the browser download bubble). Allow **Install unknown apps** when prompted.
-4. If Android still says **“There was a problem parsing the package”**:
-   - the download is probably incomplete → delete and re-download, or
-   - the phone may be older than **Android 7.0 (API 24)** → check Settings → About phone → Android version.
-5. Preferred diagnosis: connect the phone over USB with debugging enabled and run:
+1. In the app: **Server settings → `http://192.168.1.46/my-app-server` → Save → Test**. If Wi-Fi blocks the phone (guest network / VPN), run `powershell -ExecutionPolicy Bypass -File scripts\usb-reverse.ps1` and use `http://localhost/my-app-server` over the cable.
+2. Sign in as `2024-0001` / `Member123!`, then `ADV-0001` / `Admin123!`, and confirm the backend answers.
+3. Verify the correction checklists in **`MOBILE_TESTING.md` sections 2A, 2B and 2C**, then run every other row and mark pass/fail with the date and phone model.
+4. Record the video using **`VIDEO_PRESENTATION.md`** (timing plan, full narration script, shot list, cue card); the shorter outline is in `MOBILE_APP.md` section 10.
+5. Source/docs are committed (`957dcdb`, `189bc12`); APKs stay git-ignored.
 
-   ```powershell
-   cd C:\IMMSCA_Mb
-   powershell -ExecutionPolicy Bypass -File scripts\install-apk.ps1
-   ```
+### Fallback if the APK must be reinstalled by hand
 
-   It prints the phone model, Android version, ABI, and the exact `adb` error.
-
-### Then
-
-6. Verify the correction checklists in **`MOBILE_TESTING.md` sections 2A, 2B and 2C**, then run every other row and mark pass/fail with the date and phone model.
-7. Record the video using **`VIDEO_PRESENTATION.md`** (timing plan, full narration script, shot list, cue card); the shorter outline is in `MOBILE_APP.md` section 10.
-8. Source/docs are committed (`957dcdb`, `189bc12`); APKs stay git-ignored.
+Copy the APK to the phone over USB (`adb push IMSCCA-mobile-v1.4.0.apk /sdcard/Download/`), then open it from **Files → Downloads**. Expected size **56,271,199 bytes**, SHA-256 `0A436CD6…F8A3F4`. A truncated download is the only realistic cause of a parse error now that the build is proven good.
 
 ---
 
@@ -81,7 +75,7 @@ The app is feature-complete for the rubric. The remaining work is **distribution
 | Documentation | ✅ Complete | `PROJECT_DOCUMENTATION.md` (submission doc) + `VIDEO_PRESENTATION.md` (script/shot list) |
 | Expo dev server | ⏸ Not running | Start with `cd mobile; npx expo start --lan` |
 | Git | ✅ Clean | v1.4.0 Fix 3 pass, docs, and release metadata committed |
-| Physical device | 🔴 Not connected | `adb devices` empty; old v1.0.0 parse error unresolved |
+| Physical device | 🟢 Connected | Xiaomi/POCO **2409FPCC4G** (`citrine`), Android **16** (SDK 36), arm64-v8a, serial `KNBIHU4D4DWKS84X`; `adb devices` → `device`; v1.4.0 installed + launched 2026-12-14 (old parse error did not recur) |
 | Video | 🔴 Not recorded | Outline in `MOBILE_APP.md` section 10 |
 
 ---
@@ -190,8 +184,8 @@ The app is feature-complete for the rubric. The remaining work is **distribution
 
 ## 7. Blockers and risks
 
-1. **No physical device connected** (`adb devices` empty). Device behavior is unverified; only the APK structure/signature is verified.
-2. **Old parse error unexplained.** Most likely a truncated download or Android < 7.0. The new file name/size and `install-apk.ps1` should isolate it.
+1. **Device is now connected** — ✅ resolved 2026-12-14 (Xiaomi 2409FPCC4G, Android 16). Still open: the **app-side checklist** (2A/2B/2C and the rest of `MOBILE_TESTING.md`) has not been run yet, so feature behavior on the phone is unverified beyond install + launch.
+2. **Old parse error — ✅ closed.** The v1.4.0 bytes install over `adb` on Android 16 without any warning, so the reported error was a browser/download-side problem, not the build.
 3. **Expo Doctor patch advisories.** 5 packages are one patch behind SDK 58 expectations; no functional failure. If “20/20” is required for submission, run `npx expo install --fix`, rebuild, and retest — do not just update and claim success.
 4. **Windows firewall.** If the phone cannot reach the backend or download page, allow TCP 80/8081 as Administrator.
 5. **Stale cached page/download.** The phone may keep the old HTML or partial APK; hard-refresh and verify byte count.
@@ -233,7 +227,10 @@ The app is feature-complete for the rubric. The remaining work is **distribution
 | 2026-12-11 | v1.4.0 release build | ✅ `BUILD SUCCESSFUL in 7m 43s` |
 | 2026-12-11 | APK metadata/signature | ✅ v1.4.0 code 5, v2 signed, both ABIs |
 | 2026-12-11 | Publish + HTTP check | ✅ APK 200, 56,271,199 bytes; page shows v1.4.0 size/hash |
-| — | Physical install | ❌ Not performed (no device attached) |
+| 2026-12-14 | `adb devices` over USB | ✅ Xiaomi 2409FPCC4G (`citrine`), Android 16 / SDK 36 / arm64-v8a, state `device` |
+| 2026-12-14 | APK identity re-check before install | ✅ `com.imscca.mobile` v1.4.0 code 5, minSdk 24, targetSdk 36, V2 `CN=IMSCCA Mobile`, 56,271,199 bytes, SHA-256 `0A436CD6…F8A3F4` |
+| 2026-12-14 | Physical install (`scripts\install-apk.ps1`) | ✅ `adb install -r` → `Success`; **no parse error** |
+| 2026-12-14 | Physical launch | ✅ `MainActivity` focused, no crash; Log In screen only (no demo card) |
 
 ---
 
@@ -304,6 +301,7 @@ Append newest entries at the bottom. Keep it short but factual.
 | 2026-12-14 | Fix “Live updates are disconnected” + phone unreachable | Live updates: both PHP (`IMSCCA_SOCKET_SHARED_DIR`) and `src/server.cjs` defaulted to `D:/XAMPP/tmp`, which does not exist, so PHP used `C:\Windows\TEMP` and Node used the user temp — different secrets, `joinClub` rejected. Changed both (and the `start-socket.ps1` probe) to `C:/xampp/tmp`, regenerated the secret, restarted Node detached. Verified `joinClub ack: {"ok":true}`. Also added firewall rules `IMSCCA TCP 80` and `IMSCCA TCP 3001` (Any profile) because the Wi-Fi is classified **Public**. Server confirmed healthy over LAN: OFF-0001 login ok, page 200 | unchanged | Phone must be on the same subnet (`pesowifi`, 192.168.1.x). If the network isolates clients, use the Tailscale address instead |
 | 2026-12-14 | Phone still cannot reach the PC on `pesowifi` | PC side proven healthy: page 200 over LAN, login ok, firewall allows 80/3001 on Any profile, Apache bound to 0.0.0.0. `Get-NetNeighbor` shows the phone at **192.168.1.35** on the PC's subnet, so routing exists and the block is client isolation and/or an active VPN on the phone (key icon). Added `scripts/usb-reverse.ps1` (`adb reverse` 80 + 3001 → app uses `http://localhost/my-app-server`) and documented the decision tree as `AGENTS.md` trap 10 | unchanged | Pick one: turn the phone VPN off, use USB via `scripts\usb-reverse.ps1`, or put the PC on the phone's hotspot |
 | 2026-12-14 | Add submission documentation + video plan | Created `PROJECT_DOCUMENTATION.md` (16 sections + appendices: architecture, database, endpoint catalog, modules, testing matrix, deployment, user manual) and `VIDEO_PRESENTATION.md` (timing plan, full narration script, shot list, cue card). Linked both in `AGENTS.md` and `README.md`; corrected the stale v1.3.0 byte count and version labels in `MOBILE_TESTING.md` | unchanged (APK still v1.4.0) | Install v1.4.0, fill `MOBILE_TESTING.md`, record the video from `VIDEO_PRESENTATION.md` |
+| 2026-12-14 | Install v1.4.0 on the physical phone over USB | Enabled USB debugging on the Xiaomi/POCO **2409FPCC4G** (`citrine`, Android 16 / SDK 36 / arm64-v8a, serial `KNBIHU4D4DWKS84X`). `adb devices` → `device`. Verified the APK first: `com.imscca.mobile` v1.4.0 (versionCode 5), minSdk 24, targetSdk 36, arm64-v8a + armeabi-v7a, V2 signer `CN=IMSCCA Mobile`, 56,271,199 bytes, SHA-256 `0A436CD6…F8A3F4`. Ran `scripts\install-apk.ps1` → `Performing Streamed Install` / **`Success`** (no parse error). Launched: `MainActivity` focused, PID alive, empty crash buffer, UI shows the Log In screen only (no demo card). Recorded in `MOBILE_TESTING.md` §1, §10, §12 | unchanged (APK still v1.4.0) | In the app set Server settings → `http://192.168.1.46/my-app-server` (or `scripts\usb-reverse.ps1`), sign in as member + admin, then run `MOBILE_TESTING.md` 2A/2B/2C and record the video |
 
 ---
 

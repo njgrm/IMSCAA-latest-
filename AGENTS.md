@@ -39,7 +39,7 @@ If those files disagree, prefer the most recently updated one and fix the stale 
 
 - The mobile UI matches the web app: dark navy surfaces, IMSCCA green/orange palette, real logo, web-style dashboard cards, and a persisted dark/light theme toggle on the dashboard.
 - **v1.4.0** is the current release. It contains the redesign, the `Fix_IMSSCA.docx` corrections, the `Fix 2_IMSSCA.docx` layout pass, and the `Fix3_IMSSCA.docx` pass (login demo card/footer removed + login theme toggle, course/year/section pickers with password eyes, activity registration fixed, calendar date fields, and club notifications). **v1.3.0** was the layout build, **v1.2.0** the first correction build, **v1.1.0** the redesign-only build; **v1.0.0** has the old light-green UI.
-- The remaining work is release/verification, not feature development: install v1.4.0 on the phone, resolve the reported “problem parsing the package” error, verify the correction checklists (2A, 2B, 2C), run the device checklist, and record the 5–10 minute video. Background push additionally needs an Expo project id + FCM credentials (see `MOBILE_APP.md` §12.3).
+- The remaining work is verification, not feature development: **v1.4.0 is installed and launching on the phone** (Xiaomi 2409FPCC4G, Android 16, 2026-12-14), so what is left is pointing it at the LAN backend, verifying the correction checklists (2A, 2B, 2C), running the rest of the device checklist, and recording the 5–10 minute video. Background push additionally needs an Expo project id + FCM credentials (see `MOBILE_APP.md` §12.3).
 - Current build/install status and exact next commands live in **`MOBILE_PROGRESS.md`**. Never assume the APK is current just because a file exists.
 
 ---
@@ -55,7 +55,7 @@ If those files disagree, prefer the most recently updated one and fix the stale 
 7. **LAN backend, not localhost.** The phone must use `http://<PC-LAN-IP>/my-app-server`; `localhost` on the phone points to the phone.
 8. **Do not claim device verification without a device.** `adb devices` must show a phone, and the relevant row in `MOBILE_TESTING.md` must be filled in.
 9. **Update `MOBILE_PROGRESS.md` at the end of every session.** Append a session-log row, update the next action, and record any new APK hash or blocker.
-10. **The user’s phone reported “There was a problem parsing the package” for v1.0.0.** It is unresolved until a successful install is recorded in `MOBILE_TESTING.md`.
+10. **The “There was a problem parsing the package” report is closed** — v1.4.0 installed over USB (`adb install -r` → `Success`) on the Xiaomi 2409FPCC4G, Android 16, on 2026-12-14; the evidence is recorded in `MOBILE_TESTING.md` §1/§10. It was a download-side problem, not the build. Treat any new occurrence as a truncated download first.
 
 ---
 
