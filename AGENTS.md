@@ -90,6 +90,7 @@ C:\IMMSCA_Mb
    ├─ start-socket.ps1        ← live-update (Socket.IO :3001) launcher + secret sync
    ├─ build-apk.ps1           ← signed local release APK
    ├─ install-apk.ps1         ← USB install + device diagnostics
+   ├─ usb-reverse.ps1         ← adb reverse port forward when Wi-Fi blocks the phone
    └─ seed-demo.php           ← demo users/events/fees
 ```
 
@@ -204,6 +205,7 @@ Then update `C:\xampp\htdocs\imscca.html` with the new filename, byte count, MB 
 7. **Stale download page** — `C:\xampp\htdocs\imscca.html` must never be published with `__SIZE__`, `__BYTES__`, or `__HASH__` placeholders. Fill them from the built artifact.
 8. **Old APK confusion** — `IMSCCA-mobile-v1.0.0.apk` has the old light-green UI; `v1.1.0`, `v1.2.0`, and `v1.3.0` predate the Fix 3 pass. Hand out `IMSCCA-mobile-v1.4.0.apk` only.
 9. **"Live updates are disconnected" / repeated `ws proxy error: ECONNREFUSED`** — nothing is listening on port 3001, or the socket secret does not match. Since 2026-12-14 both sides default to the same shared folder, `C:/xampp/tmp` (`IMSCCA_SOCKET_SHARED_DIR` in `bootstrap.php`, `IMSCCA_SHARED_DIR` in `src/server.cjs`), so a plain `npm run dev:all` also works. The old failure was a `D:/XAMPP/tmp` default that does not exist here: PHP fell back to `C:\Windows\TEMP` (SYSTEM) and Node to the user's temp, giving each a different secret. If it still disconnects, run `powershell -ExecutionPolicy Bypass -File scripts\start-socket.ps1`: it syncs the secret into `C:\xampp\tmp`, starts Node with `IMSCCA_SHARED_DIR` set, and refuses to start a duplicate. Verify with a `joinClub` acknowledgement of `{"ok":true}`. Do not hand-copy secrets between temp folders.
+10. **Phone shows "Network unavailable" / "Could not reach the server" while the PC is fine** — the phone and PC can be on the same subnet and still fail. Check, in order: (a) an **active VPN** on the phone (a key icon in the status bar) routes LAN traffic through the tunnel; turn it off. (b) **Guest/client isolation** on the Wi-Fi (common on `pesowifi`-style networks) blocks device-to-device traffic; no firewall change on the PC can fix it. Both are solved by `powershell -ExecutionPolicy Bypass -File scripts\usb-reverse.ps1`, which forwards phone `localhost:80` to the PC over USB — set the app's API BASE URL to `http://localhost/my-app-server`. Alternative: connect the PC to the **phone's hotspot** and use the address the PC then gets. Confirm the PC side first with `curl.exe -o NUL -w "%{http_code}" http://<LAN-IP>/imscca.html` (must be 200) and `Get-NetNeighbor` (the phone should appear on the PC's subnet).
 
 ---
 
