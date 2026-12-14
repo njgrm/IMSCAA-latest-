@@ -1,7 +1,8 @@
 param(
   [int]$Port = 3001,
   [string]$SharedDir = 'C:\xampp\tmp',
-  [string]$Htdocs = 'C:\xampp\htdocs'
+  [string]$Htdocs = 'C:\xampp\htdocs',
+  [switch]$Detached
 )
 
 # Starts the Socket.IO service used for live updates.
@@ -11,13 +12,16 @@ param(
 # account cannot read. This script copies that secret into a folder both accounts
 # can read, then starts Node with the same folder. Without it the browser shows
 # "Live updates are disconnected" and joinClub is rejected.
+#
+# -Detached starts Node in a hidden background process that keeps running after
+# this window closes. Without it Node runs in the foreground (Ctrl+C stops it).
 
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path $PSScriptRoot -Parent
 
 $existing = Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue
 if ($existing) {
-  Write-Output "Live updates are already running on port $Port."
+  Write-Output "Live updates are already running on port $Port (PID $($existing[0].OwningProcess))."
   exit 0
 }
 
@@ -79,9 +83,28 @@ if (-not $response.ok) {
 }
 
 Write-Output "Socket secret synced from $($response.source)"
-Write-Output "Starting live updates on port $Port (Ctrl+C stops it)..."
-
 $env:IMSCCA_SHARED_DIR = $SharedDir
+
+if ($Detached) {
+  $logDir = Join-Path $env:TEMP 'imscca-socket'
+  New-Item -ItemType Directory -Force -Path $logDir | Out-Null
+  $outLog = Join-Path $logDir 'server.log'
+  $errLog = Join-Path $logDir 'server.err.log'
+  Start-Process -FilePath 'node' -ArgumentList 'src/server.cjs' -WorkingDirectory $repo -WindowStyle Hidden -RedirectStandardOutput $outLog -RedirectStandardError $errLog
+  Start-Sleep -Seconds 3
+  $listener = Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue
+  if ($listener) {
+    Write-Output "Live updates running in the background on port $Port (PID $($listener[0].OwningProcess))."
+    Write-Output "Log: $outLog"
+    Write-Output "Stop with: Get-NetTCPConnection -LocalPort $Port -State Listen | ForEach-Object { Stop-Process -Id `$_.OwningProcess -Force }"
+  } else {
+    Write-Output "Live updates did not start. Check $errLog"
+    exit 1
+  }
+  exit 0
+}
+
+Write-Output "Starting live updates on port $Port (Ctrl+C stops it)..."
 Push-Location $repo
 try {
   & node 'src/server.cjs'
