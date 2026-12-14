@@ -357,7 +357,7 @@ def main() -> int:
             elif level == 2:
                 p = doc.add_paragraph(style="Heading 2")
                 p.paragraph_format.page_break_before = bool(
-                    re.match(r"^(\d+\.|Appendix)", title)
+                    re.match(r"^(\d+\.|Appendix|Chapter|References|Member)", title)
                 ) and not in_cover
                 p.paragraph_format.space_before = Pt(14)
                 p.paragraph_format.space_after = Pt(6)

@@ -1,76 +1,66 @@
 # IMSCCA — Project Documentation
 
-### Integrated Management System for Campus Club Affairs: An Existing Web-Based Application, Enhanced, Tested and Documented
+### Integrated Management System for Campus Club Affairs: An Existing Web-Based Application with a Mobile Version
 
 | Field | Details |
 | --- | --- |
-| **Project title** | IMSCCA — Integrated Management System for Campus Club Affairs |
+| **Institution** | Carlos Hilado Memorial State University — Alijis Campus, Bacolod City |
+| **College** | College of Computer Studies |
 | **Course** | ITEAPV — Application Development and Emerging Technologies |
 | **Instructor** | Mr. Dexter Hormigoso |
-| **Institution** | Carlos Hilado Memorial State University — Alijis Campus, Bacolod City |
+| **Project title** | IMSCCA — Integrated Management System for Campus Club Affairs |
 | **Prepared by** | Curio, Josh Nathan I. · Gilera, Rowena G. · Gromea, Nehje John S. |
-| **Document version** | 2.0 |
-| **Software documented** | Web application (current) · Android 1.4.1 (versionCode 6) |
+| **Document version** | 3.0 |
+| **Software covered** | Web application (current) and Android application 1.4.1 |
 | **Date** | December 15, 2026 |
 
-> **What this document covers.** It follows the required documentation outline: project description, the existing web application, mobile application features, technologies used, screenshots, the integration process, and testing results, plus the six required deliverables. Database and API details are kept in the appendices so the main body stays readable.
+> **About this document.** IMSCCA started as a web application for managing a campus club. For this project, the group preserved that system and added a mobile version that uses the same records. This document describes the project, the existing web application, the new mobile application, the technologies used, how the two connect, the screens of both systems, and the results of testing.
 >
-> Companion files: [`MOBILE_APP.md`](MOBILE_APP.md) (technical reference), [`MOBILE_TESTING.md`](MOBILE_TESTING.md) (device evidence), [`MOBILE_PROGRESS.md`](MOBILE_PROGRESS.md) (live build state), [`VIDEO_PRESENTATION.md`](VIDEO_PRESENTATION.md) (video script), [`presentation-slides/`](presentation-slides/) (slide images).
+> The documentation follows the required outline: project description, existing web application, mobile app features, technologies used, screenshots, integration process, and testing results.
 
 ---
 
-## Document map
+## Documentation map
 
 | Required content | Where it is |
 | --- | --- |
-| Project description | [§1](#1-project-description) |
-| Existing web application | [§2](#2-existing-web-application) |
-| Mobile application features | [§3](#3-mobile-application-features) |
-| Technologies used | [§4](#4-technologies-used) |
-| Screenshots | [§6](#6-screenshots) |
-| Integration process | [§5](#5-integration-process) |
-| Testing results | [§7](#7-testing-results) |
-| Required deliverables | [§8](#8-required-deliverables) |
+| Project description and existing web application | Chapters I and II |
+| Mobile application features | Chapter III |
+| Technologies used | Chapter III, last section |
+| System architecture and integration process | Chapter IV |
+| Screenshots and supporting evidence | Chapter V |
+| Testing procedures and results | Chapter VI |
+| Conclusion and recommendations | Chapter VII |
 
 ---
 
 ## Table of contents
 
-1. [Project description](#1-project-description)
-2. [Existing web application](#2-existing-web-application)
-3. [Mobile application features](#3-mobile-application-features)
-4. [Technologies used](#4-technologies-used)
-5. [Integration process](#5-integration-process)
-6. [Screenshots](#6-screenshots)
-7. [Testing results](#7-testing-results)
-8. [Required deliverables](#8-required-deliverables)
-9. [Deployment and build](#9-deployment-and-build)
-10. [User manual](#10-user-manual)
-11. [Project management](#11-project-management)
-12. [Challenges and solutions](#12-challenges-and-solutions)
-13. [Conclusion and recommendations](#13-conclusion-and-recommendations)
-14. [References](#14-references)
-- [Appendix A: Database design](#appendix-a-database-design)
-- [Appendix B: API reference](#appendix-b-api-reference)
-- [Appendix C: Build and verification commands](#appendix-c-build-and-verification-commands)
-- [Appendix D: APK manifest](#appendix-d-apk-manifest)
-- [Appendix E: Glossary](#appendix-e-glossary)
+- [Chapter I — Introduction](#chapter-i--introduction)
+- [Chapter II — The Existing Web Application](#chapter-ii--the-existing-web-application)
+- [Chapter III — The Mobile Application](#chapter-iii--the-mobile-application)
+- [Chapter IV — System Architecture and Integration](#chapter-iv--system-architecture-and-integration)
+- [Chapter V — Screenshots](#chapter-v--screenshots)
+- [Chapter VI — Testing Procedures and Results](#chapter-vi--testing-procedures-and-results)
+- [Chapter VII — Conclusion and Recommendations](#chapter-vii--conclusion-and-recommendations)
+- [References](#references)
+- [Member's Information](#members-information)
 
 ---
 
-## 1. Project description
+## Chapter I — Introduction
 
-### 1.1 Background
+### Background of the Study
 
 Campus clubs run on many small, repeated tasks: keeping a member list, announcing activities, collecting fees, checking who attended, and reporting to an adviser. When these tasks are done on paper, in chat threads, and in spreadsheets, records get lost, duplicated, or disputed.
 
-IMSCCA is a club operations system built to replace that manual work with one web application backed by a single database. It handles membership, requirements (events, activities, and fees), payments, attendance with QR codes, approvals, reports, and an audit history.
+IMSCCA was built to replace that manual work with one web application backed by a single database. It manages membership, requirements (events, activities, and fees), payments, attendance with QR codes, approvals, reports, and a history of every important action.
 
-This project enhances that existing web application with a **native Android client** that uses the same backend and the same records, then tests and documents both.
+This project continues that system. Instead of starting over, the group checked the web application, improved the parts that needed work, and added a mobile version so members and officers can use the same records on a phone.
 
-### 1.2 Statement of the problem
+### Statement of the Problem
 
-Managing a campus club manually makes it hard to keep accurate and trustworthy records:
+Managing a campus club manually makes it hard to keep accurate and trustworthy records. Member information, event requirements, fee collections, and attendance are often scattered across paper forms, chat messages, and separate spreadsheets. This causes the following problems:
 
 - Officers cannot quickly tell who is registered for an event, who has paid, and who still owes a balance.
 - Attendance checking by roll call or signature sheet is slow and open to proxy signing.
@@ -78,109 +68,105 @@ Managing a campus club manually makes it hard to keep accurate and trustworthy r
 - The adviser has no simple way to review and approve sensitive requests, and reports must be compiled by hand.
 - Members must ask an officer for information that should be available to them directly.
 
-### 1.3 Objectives
+The web application addresses most of these problems at a desk. However, the work does not only happen at a desk. Members want to check their balance or register for an event from their phone, and officers need to record attendance at the venue without bringing a laptop. This is the gap that the mobile version fills.
 
-**General objective.** Evaluate, improve, test, and document the existing IMSCCA web application, and extend it with a mobile client that shares the same data, so the organization can manage membership, requirements, payments, attendance, approvals, and reporting reliably.
+### Objectives of the Project
 
-**Specific objectives**
+**General objective.** To improve the existing IMSCCA web application and extend it with a mobile application that shares the same data, so the organization can manage membership, requirements, payments, attendance, approvals, and reporting more conveniently.
 
-1. Verify that each web module (Members, Requirements, Transactions, Attendance, Approvals, Reports, History) works end to end.
-2. Identify and fix functional, usability, data-accuracy, and error-handling problems.
-3. Provide a mobile client for members and officers in the field, without duplicating business logic.
-4. Test both clients with written test cases and record the results.
-5. Produce complete documentation: description, features, technologies, screenshots, integration, and testing.
-6. Recommend future improvements for usability, security, and data privacy.
+**Specific objectives.** The group aims to:
 
-### 1.4 Scope and delimitation
+1. Review the existing web application and confirm that its modules work from start to finish.
+2. Identify and fix problems in functionality, usability, accuracy, and error handling.
+3. Develop a mobile version that carries at least five core features of the web application.
+4. Add at least two features that are useful only on a phone, such as QR scanning, camera upload, notifications, and offline access.
+5. Connect the mobile application to the existing server and database so that both systems share the same records.
+6. Test both systems and document the results, including the problems found and the fixes applied.
+7. Recommend improvements for future development.
+
+### Significance of the Project
+
+- **Members** can check their balance, fees, attendance, and events without messaging an officer.
+- **Officers** can record attendance and review payments using a phone at the venue.
+- **The adviser** keeps the approval workflow, the audit history, and the reports.
+- **The organization** keeps one database, so a record entered on the phone appears on the website and the other way around.
+
+### Scope and Delimitation
 
 **In scope**
 
 - The existing web application, preserved and improved.
-- A signed Android APK for Android 7.0 (API 24) and newer, `arm64-v8a` and `armeabi-v7a`.
-- Shared backend: PHP endpoints and one MariaDB database.
-- LAN deployment: the phone reaches the PC over Wi-Fi or USB port forwarding.
-- Mobile-specific features: camera QR check-in, camera receipt upload, reminders and alerts, offline reading.
+- A mobile application for Android 7.0 and newer, distributed as an installable APK.
+- The same features as the web application, adapted to a phone.
+- Mobile-only features: QR check-in, receipt camera, reminders and alerts, and offline reading.
+- A local network deployment: the phone reaches the computer that runs the server.
 
-**Out of scope / limitations**
+**Out of scope**
 
-- iOS build (configuration exists, but the submitted artifact is Android only).
-- Google Play publishing; the APK is signed for sideloading.
-- HTTPS/PKI for production; the demonstration runs over HTTP on a trusted LAN.
-- Background push while the app is fully closed needs an Expo project id and FCM credentials.
-- Offline **writes** (payments, registrations, check-ins) require a connection.
-- No online payment gateway; payments are recorded in the organization's ledger.
+- An iPhone version. The code is cross-platform, but only the Android APK is submitted.
+- Publishing to the Google Play Store. The APK is signed for direct installation.
+- Online payment. The system records payments; it does not process them.
+- Sending data without a connection. The phone can read saved data offline, but new records need a connection.
 
-### 1.5 Target users and roles
+### Target Users
 
-| Role | What they do | Mobile entry point |
+IMSCCA has four kinds of users. The menu each user sees depends on the assigned role.
+
+| User | What they do in the system | Modules they can reach |
 | --- | --- | --- |
-| **Adviser** (super admin) | Approves deletion and correction requests; manages roles; reviews reports and history | Same as officer, plus Approvals |
-| **President** | Broad administration: members, requirements, transactions, attendance, reports, invitations, QR codes | Home, Members, Reqs, Money, More |
-| **Officer** | Assists with member, event, payment, and attendance operations | Same as president |
-| **Member** (student) | Views balance, fees, attendance, events, and personal QR; registers for events | Home, Events, Fees, Attendance, Profile |
+| **Adviser** (super admin) | Reviews and approves deletion or correction requests, manages roles, and checks reports and history | All modules, including Approvals |
+| **President** | Broad administration of members, requirements, transactions, attendance, and reports; creates invitations and QR codes | Dashboard, Members, Requirements, Transactions, Attendance, Reports, History |
+| **Officer** | Assists with member, event, payment, and attendance operations | Same as the president, without adviser-only approvals |
+| **Member** (student) | Views personal fees, payment history, attendance, and events, and presents a QR code at check-in | Dashboard, My Payments, Upcoming Events, History |
 
-Role checks are enforced on the server for every request; the interface only hides controls.
+In short, officers and the adviser use the system to manage the club, while members use it to check what they owe and to prove attendance.
 
-### 1.6 Definition of terms
+### Definition of Terms
 
 | Term | Meaning |
 | --- | --- |
 | **Requirement** | Anything a member must satisfy: an event, an activity, or a fee |
-| **Obligation / transaction** | The per-member billed record generated from a fee |
-| **Proof** | A photo of a receipt uploaded by a member for officer review |
-| **Attendance record** | One member's status (present, late, absent, excused) for one event and time slot |
-| **APK** | Android Package Kit — the installable application file |
-| **Endpoint** | A PHP file that accepts a request and returns JSON |
+| **Obligation** | The amount a particular member owes for a fee |
+| **Receipt or proof** | A photo of a payment receipt uploaded by a member for review |
+| **Attendance record** | One member's status for one event: present, late, absent, or excused |
+| **QR code** | The personal square code each member shows at check-in |
+| **APK** | The installer file for an Android application |
+| **Role** | The type of account: adviser, president, officer, or member |
 
 ---
 
-## 2. Existing web application
+## Chapter II — The Existing Web Application
 
-### 2.1 Overview
+### Overview
 
-The web application is the organization's main workspace: a browser-based system with a left navigation menu, a top bar with profile menu and alert bell, modal dialogs, color-coded badges, and toast confirmations. It is organized into seven modules plus the member dashboard.
+IMSCCA is a browser-based system. It opens with a sign-in page, then shows a dashboard with a navigation menu on the left, a top bar with the alert bell and the profile menu, and pages for each module. Actions are confirmed with short messages at the corner of the screen, and important records are written to the history log.
 
-### 2.2 Modules
+The system is organized into seven modules plus the member dashboard.
+
+### Modules and Functions
 
 | Module | Main functions |
 | --- | --- |
-| **Requirements** | Create, preview, edit, and delete activities, events, and fees (title, description, dates, location, status, image). Selected members are registered at creation; a fee adds an Amount Due. Manual Sync refreshes Scheduled / Ongoing / Completed from the dates. Search and filters included. |
-| **Members** | School ID, name, email, role, course, year, section. Invite a member, import CSV, generate invite links, edit or delete, generate or regenerate a member QR code. Filters by keyword, role, course, year, section. |
-| **Transactions** | Fee obligations per student with Total assessed, Collected, Outstanding. Record payment (method, reference number, note), correct with a required reason, or void with a required reason. Obligation details now list **uploaded receipts** with Verify / Reject. |
-| **Attendance** | Configuration sets event time slots. The QR Scanner reads a member's QR, shows a Verify Student Identity dialog, and records a status. The List page shows Present / Late / Excused / Absent counts, edit and delete, and Auto Process for absences. |
-| **Approvals** | Officers send deletion requests with a reason; the adviser filters pending requests and approves or denies them one by one or in bulk. |
-| **Reports** | Event Attendance and Transactional Fees reports with date range, summary cards, charts (pie, bar, rate, trend), and Export PDF. |
-| **History** | Audit log of sign-ins, scans, requirement changes, approvals, and voids, filterable by action, record type, user, and date. |
-| **Member dashboard** | Personal QR code (download or regenerate), Total Paid, Pending, Completed, Upcoming Events, payment progress, and upcoming events. |
+| **Requirements** | Create, preview, edit, and delete activities, events, and fees. Each requirement has a title, description, dates, location, status, and image. Members can be assigned when the requirement is created. A fee adds an amount due. The Manual Sync button updates statuses (Scheduled, Ongoing, Completed) from the dates. |
+| **Members** | Lists the School ID, name, email, role, course, year, and section. Administrators can invite a member, import a CSV file, create an invite link, edit or delete a member, and generate a member's QR code. The list can be filtered by keyword, role, course, year, and section. |
+| **Transactions** | Creates payment obligations from fee requirements and shows Total assessed, Collected, and Outstanding. Each obligation can be opened to record a payment, correct the amount with a reason, or void it with a reason. Uploaded receipts are shown with Verify and Reject buttons. |
+| **Attendance** | Configuration sets the time slots of an event. The QR Scanner reads a member's code, shows a confirmation dialog, and records the status. The List page shows counts for Present, Late, Excused, and Absent, and allows editing, deleting, and automatic absence processing. |
+| **Approvals** | Officers send deletion requests with a reason. The adviser filters the pending requests and approves or denies them. |
+| **Reports** | Event Attendance and Transactional Fees reports with a date range, summary cards, charts, and PDF export. |
+| **History** | A record of sign-ins, scans, requirement changes, approvals, and voids, with filters for action, record type, user, and date. |
+| **Member dashboard** | Shows the member's QR code, total paid, pending and completed items, payment progress, and upcoming events. |
 
-### 2.3 Role-based menus
+### Other Functions Across the System
 
-- **Adviser:** all modules, including Approvals.
-- **President and officers:** Dashboard, Registrations, Members, Requirements, Transactions, Attendance, Reports, History (no Approvals).
-- **Members:** Dashboard, My Payments, Upcoming Events, History.
+- Sign in and sign out, with a confirmation before signing out.
+- A dark and light theme that the user can switch at any time.
+- Short confirmation messages after each action.
+- Search and filters on the lists.
+- A notification bell that shows new alerts from both the website and the mobile app.
 
-### 2.4 Key web workflows
+### Main Functionalities
 
-1. **Requirement lifecycle** — create (optionally assigning members) → preview → edit → status sync → delete, or request deletion when the role cannot delete directly.
-2. **Fee to payment** — create a fee → obligations are created for the assigned members → member pays → officer records payment → receipt/acknowledgment can be printed as PDF.
-3. **QR attendance** — configure time slots → scan a member's QR → confirm identity → choose slot and status → record → correct if needed (with approval and audit trail).
-4. **Approvals** — request with reason → adviser reviews → approve or deny → the change is applied and written to History.
-5. **Reporting** — choose a date range → generate → review summary cards and charts → export PDF.
-
-### 2.5 Changes since the October 2026 documentation
-
-The previous documentation described the system as of October 23, 2026. These web changes were made afterwards:
-
-| Area | Then | Now |
-| --- | --- | --- |
-| Member navigation | Dashboard and History only | Adds **My Payments** and **Upcoming Events**, with dashboard cards linking into them |
-| Payment receipts | Not part of the web flow | Obligation details show receipts with **Verify / Reject**, reference numbers, and a PDF receipt per payment |
-| Member proof upload | Not available on the web | Members can photograph or choose a receipt in the browser (compressed to the 3 MB cap) |
-| Event registrations | No dedicated list | New **Registrations** page, plus a **Registrants (N)** button on each requirement |
-| Notifications | Toast messages only | Persistent **alert bell** backed by the same feed as the mobile app |
-| Fee obligations | Manual "Add obligations" step | Obligations are created/updated automatically when members are assigned to a fee |
-
-### 2.6 Ten main functionalities
+IMSCCA provides ten main functionalities:
 
 1. Financial transaction management and tracking
 2. Event and activity coordination
@@ -193,848 +179,432 @@ The previous documentation described the system as of October 23, 2026. These we
 9. Real-time notifications
 10. Theme and responsive interface
 
----
+### Improvements Made to the Web Application
 
-## 3. Mobile application features
+The review of the web application produced several improvements. These are the changes that matter to users:
 
-### 3.1 Purpose
+| Area | Before | Now |
+| --- | --- | --- |
+| Member pages | Members could only see the dashboard and history | Members have **My Payments** and **Upcoming Events**, and the dashboard cards open them |
+| Payment receipts | Receipts were handled outside the system | Members can upload a receipt in the browser, and officers can verify or reject it |
+| Event registrations | No single page listed who signed up | A **Registrations** page lists every event and its registrants |
+| Notifications | Only short on-screen messages | A notification bell keeps the latest alerts |
+| Fee obligations | Obligations were created by hand | Assigning members to a fee creates their obligations automatically |
+| Record details | Payments and balances only | Obligation details show receipts, reference numbers, and a printable acknowledgment |
 
-The website works, but the work does not only happen at a desk. Members want to check their balance or register from a phone; officers need to check attendance at the door without a laptop. The mobile app therefore reuses the same features and adds what only a phone can do — camera, notifications, and offline reading.
+### System Requirements for the Web Application
 
-The goal is not a second system: the phone is another way into the same records.
+IMSCCA needs only a modern web browser. Officers who scan QR codes also need a working camera.
 
-### 3.2 Platform
-
-| Property | Value |
+| Item | Requirement |
 | --- | --- |
-| Platform | Android 7.0+ (minSdk 24), portrait |
-| Package | `com.imscca.mobile` |
-| Version | 1.4.1 (versionCode 6) |
-| Framework | React Native 0.88 with Expo SDK 58, TypeScript, Expo Router |
-| Distribution | Signed APK, installed directly or over USB |
-
-### 3.3 Screens by role
-
-**Member:** Sign in, invite registration, dashboard, events, event details, fees, fee details with receipt upload, attendance, My QR, activity history, reminders, notifications, profile, settings, help.
-
-**Officer / president / adviser:** Dashboard, members and profiles, invitations, requirement CRUD with calendar date fields, transactions, record payment, receipt review, QR scanner, attendance records and corrections, approvals, reports, audit history, settings.
-
-### 3.4 Adapted core features
-
-| # | Feature | What the app does |
-| --- | --- | --- |
-| 1 | **Authentication and roles** | School ID and password; role-aware tabs and screens; secure session that survives restarts |
-| 2 | **Dashboard** | Balance, paid, pending, completed, upcoming events, attendance rate; cards open their screens |
-| 3 | **Events and registration** | Upcoming / registered / past filters; register and cancel; status updates immediately |
-| 4 | **Fees and payments** | Billed, paid, and balance per fee; payment history; officer-recorded payments appear here |
-| 5 | **Attendance** | Present / Late / Absent / Excused counts and rate; per-event records with filters |
-
-Additional officer features: member directory, requirement creation and editing, payment recording, receipt review, approvals, reports, and audit history.
-
-### 3.5 Mobile-specific features
-
-| Feature | Where | Why it matters |
-| --- | --- | --- |
-| **Camera QR check-in** | More → QR Scanner | Replaces a paper sign-in sheet; duplicates are refused |
-| **Camera receipt upload** | Fee details | Receipts become reviewable records instead of chat screenshots |
-| **Local reminders** | Reminders / Settings | One day and one hour before events; three days and one day before unpaid fees |
-| **Offline reading** | All read screens | Last successful response is cached and shown with an offline notice |
-
-### 3.6 Notifications
-
-- The server writes an alert for each relevant event: new requirement, event/activity registration or cancellation, receipt upload, receipt review, recorded payment, recorded attendance, and invite sign-up.
-- The app polls while open (every 25 seconds), raises a local notification per new alert, and lists everything under **More → Notifications → Alerts** with an unread badge.
-- The same feed powers the web alert bell.
-- Background push while the app is fully closed needs an Expo project id and FCM credentials; the server-side sending code is already in place.
-
-### 3.7 Offline behavior
-
-Reads are cached per endpoint and query. With the network off, screens render saved data under an offline notice. Writes fail with an explicit message, so a payment or check-in is never falsely reported as saved.
-
-### 3.8 Design parity and theme
-
-The app mirrors the web visual language: dark navy surfaces (`#111827`), cards (`#1F2937`), borders (`#374151`), IMSCCA green (`#2E9B63` / `#3FBF7F`), and orange (`#F45D05`), with the real logo and web-style gradient statistic cards. One sun/moon control on the dashboard (and on the login bar) switches the whole app; the choice is remembered after a restart.
-
-### 3.9 Current limits
-
-- No offline queue for writes.
-- No iOS artifact.
-- Background push requires external credentials.
-- The app needs the PC's address; it is configured in Settings (or the login "Server settings").
+| Device | Laptop, desktop, tablet, or smartphone |
+| Browser | Current Microsoft Edge, Google Chrome, or any modern browser with JavaScript enabled |
+| Screen | 1366 × 768 or larger is recommended |
+| Network | A stable connection to the computer that runs the server |
+| Camera | Needed only for QR scanning |
+| Account | A registered School ID and password |
 
 ---
 
-## 4. Technologies used
+## Chapter III — The Mobile Application
 
-### 4.1 Stack
+### Purpose of the Mobile Version
 
-| Layer | Technology | Purpose |
+The web application works, but the work does not only happen at a desk. Members want to check their balance or register for an event from their phone. Officers need to record attendance at the door, and they cannot bring a laptop to every venue.
+
+The mobile application therefore provides the same features in a form that fits a phone, and adds things that only a phone can do: scan a QR code with the camera, photograph a receipt, remind the user about deadlines, and show saved information when the signal is weak.
+
+The goal is simple: **the phone should not be a separate system**. It is another way into the same records.
+
+### Mobile Interface and Navigation
+
+The application opens with a sign-in page that shows the IMSCCA logo, the School ID and password fields, a theme button, and the link for new members.
+
+After signing in, the bottom of the screen shows tabs that depend on the role:
+
+- **Member:** Home, Events, Fees, Attendance, Profile
+- **Officer, president, and adviser:** Home, Members, Reqs, Money, More
+
+The dashboard shows four colored summary cards, a short list of quick actions, and the next event. The other tabs open lists, and tapping an item opens its details. A back arrow returns to the previous screen. The design follows the web application: dark navy surfaces, green buttons, orange accents, the real logo, and the same card style.
+
+### Adapted Core Features
+
+The mobile application carries more than the required five core features.
+
+| # | Feature | What the member or officer can do |
 | --- | --- | --- |
-| Mobile UI | React Native 0.88, Expo SDK 58, TypeScript | Native Android interface and device access |
-| Mobile navigation | Expo Router (typed routes) | File-based screens and tabs |
-| Mobile storage | AsyncStorage, Expo SecureStore | Response cache and token storage |
-| Web UI | React 19, TypeScript, Tailwind CSS 3.4.17, Flowbite | Responsive web interface |
-| Web build | Vite 6 | Development server and production build |
-| Backend | PHP 8.2 with PDO and sessions | REST-style JSON endpoints and role checks |
-| Web server | Apache (XAMPP) | Serves the PHP API |
-| Database | MariaDB 10.4 / MySQL | Relational storage |
-| Live updates (web) | Node.js, Express 5.1, Socket.IO | Real-time web notifications |
-| Charts / PDF | Charting library, jsPDF | Reports and payment acknowledgments |
-| QR | QR generation and camera scanning | Member QR codes and check-in |
-| Android build | Android Studio SDK, Gradle, JDK 17 | Signed release APK |
-| Device install | adb (USB) | Installation and diagnostics |
+| 1 | **Sign in and roles** | Sign in with a School ID and password. Members and officers see different tabs and screens. The session is remembered until sign-out. |
+| 2 | **Dashboard** | See the total paid, pending amount, completed items, upcoming events, attendance rate, and the next event. The cards open their pages. |
+| 3 | **Events and registration** | Browse upcoming, registered, and past events; open an event; register or cancel a registration. |
+| 4 | **Fees and payments** | See each fee, the amount paid, the balance, and the payment history. Officers can record a payment from the phone. |
+| 5 | **Attendance** | See the attendance rate and the number of present, late, absent, and excused records for each event. |
+| 6 | **Members and requirements** | Officers can search the member list, invite a member, and create or edit events, activities, and fees. |
+| 7 | **Reports and history** | Officers can open the reports and the audit history; advisers can review approvals. |
 
-### 4.2 Development tools
+### Mobile-Specific Features
 
-- Visual Studio Code for both clients.
-- Git and GitHub for version control.
-- XAMPP for Apache, PHP, and MariaDB.
-- Node.js 20+ and npm.
-- Android SDK (build-tools 37.0.0, platform 36, NDK 27.1) and JDK 17.
-- Expo CLI, `tsc`, ESLint, `expo-doctor`.
+The project requires at least two features that make sense only on a phone. The application has four.
 
-### 4.3 Runtime environment
+| Feature | Where it is | What it does |
+| --- | --- | --- |
+| **QR check-in** | More → QR Scanner | The officer points the camera at the member's QR code. The app identifies the member, the officer chooses the event and time slot, and the attendance is recorded. Scanning the same code again is refused. |
+| **Camera receipt upload** | Fee details | The member photographs a receipt or chooses a photo, adds an optional note, and uploads it. The officer sees it as pending and can verify or reject it. |
+| **Reminders and alerts** | Notifications | The app reminds the member one day and one hour before an event and three days and one day before an unpaid fee. It also lists alerts such as a verified receipt or a recorded payment. |
+| **Offline reading** | All list screens | The last loaded information stays available without a connection, with a notice that the data is saved. |
 
-| Item | Value |
+### Mobile UI and UX Design
+
+The interface was designed for a phone first: large touch targets, one main action per screen, short labels, and text that never gets cut off.
+
+- **Colors:** page `#111827`, cards `#1F2937`, borders `#374151`, green `#2E9B63` and `#3FBF7F`, orange `#F45D05`.
+- **Theme:** one sun or moon button on the dashboard and on the sign-in page switches the whole application; the choice is remembered.
+- **Type:** titles and names use at most two lines; narrow labels shrink instead of splitting a word.
+- **Spacing:** 16-point screen margins, 12 to 16 points inside cards, and extra space at the bottom of lists so the last card is not covered by the floating button.
+- **Icons:** the same icon family as the web pages, with clear contrast on dark backgrounds.
+
+### System Requirements for the Mobile Application
+
+| Item | Requirement |
 | --- | --- |
-| Backend URL (LAN) | `http://192.168.1.46/my-app-server` |
-| Alternate (Tailscale) | `http://100.109.59.31/my-app-server` |
-| Web app (development) | `http://localhost:5173` |
-| Database | `db_imscca`, user `root`, timezone `Asia/Manila` |
-| Tested phone | Xiaomi/POCO 2409FPCC4G, Android 16 (SDK 36), arm64-v8a |
+| Operating system | Android 7.0 or newer |
+| Storage | About 60 MB free for installation |
+| Connection | Wi-Fi to the same network as the server, or a USB connection with port forwarding |
+| Camera | Needed for QR scanning and receipt capture |
+| Notifications | Allowed by the user for reminders |
+| Installation | The signed APK, installed directly or over USB |
 
-### 4.4 Build and signing
+### Technologies and Tools Used
 
-| Property | Value |
-| --- | --- |
-| Build command | `scripts\build-apk.ps1 -MobileDir C:\im -ShortCMakePath` |
-| Keystore | `mobile/keystore/imscca-release.keystore` (git-ignored) |
-| Signature | APK Signature Scheme v2 |
-| Signer | `CN=IMSCCA Mobile` |
+| Layer | Technology or tool | Purpose |
+| --- | --- | --- |
+| Mobile application | React Native 0.88 with Expo SDK 58, TypeScript | Builds the Android interface and gives access to the camera and notifications |
+| Mobile navigation | Expo Router | Organizes the screens and bottom tabs |
+| Mobile storage | AsyncStorage and Expo SecureStore | Saves the session and the last loaded data |
+| Web application | React 19, TypeScript, Tailwind CSS, Vite | Builds the browser interface |
+| Server | PHP 8.2 on Apache, with PDO | Receives requests, checks roles, and returns data |
+| Database | MariaDB 10.4 | Stores members, requirements, transactions, attendance, and history |
+| Live updates | Node.js with Socket.IO | Sends real-time updates to the website |
+| Charts and PDF | Charting library and jsPDF | Draws report charts and exports PDF files |
+| Android build | Android Studio SDK, Gradle, JDK 17 | Produces the signed APK |
+| Device tools | adb | Installs the APK and reads device logs |
+| Editor and version control | Visual Studio Code, Git and GitHub | Writing, reviewing, and keeping the source code |
 
 ---
 
-## 5. Integration process
+## Chapter IV — System Architecture and Integration
 
-### 5.1 Principle
+### How the Mobile App Connects
 
-Both clients call the **same PHP endpoints** and read/write the **same MariaDB database**. No business rule is duplicated in the mobile app. A rule changed on the server applies to the website and the phone at once.
+IMSCCA has one server and one database. Both the website and the mobile application use them. The mobile app does not keep its own copy of the rules.
 
 ```
-┌──────────────────────┐        ┌──────────────────────┐
-│ Web app (React/Vite) │        │ Android APK (Expo)   │
-│ session cookie       │        │ Bearer token         │
-└──────────┬───────────┘        └──────────┬───────────┘
-           └───────────────┬───────────────┘
-                           ▼
-              ┌──────────────────────────┐
-              │ PHP 8.2 on Apache        │
-              │ role + club checks       │
-              └────────────┬─────────────┘
-                           ▼
-              ┌──────────────────────────┐
-              │ MariaDB (db_imscca)      │
-              └──────────────────────────┘
+Member or officer
+   │
+   ├── Website (browser) ─┐
+   │                      ├──► PHP server on Apache ──► MariaDB database
+   └── Mobile app (APK) ──┘
 ```
 
-### 5.2 Authentication bridge (step by step)
+The website talks to the server through the browser session. The mobile app talks to the same server through the same addresses, using a secure pass that identifies the signed-in user.
+
+### Signing In Securely
 
 1. The member enters a School ID and password in the app.
-2. The app calls `mobile_login.php`.
-3. The server verifies the password hash, applies the sign-in rate limit, and issues an opaque token.
-4. Only the token's SHA-256 hash is stored (`mobile_api_tokens`), with a 30-day expiry.
-5. The app keeps the token in the device keystore and sends `Authorization: Bearer <token>` with every request.
-6. `bootstrap.php` validates the token, loads the user and club, and fills the session the existing endpoints already expect.
-7. Each endpoint still enforces its own role and club checks.
+2. The server checks the password and creates a secure pass for that device.
+3. The app keeps the pass in the phone's protected storage and sends it with every request.
+4. The server uses the pass to identify the user, then applies the same role and club checks it uses for the website.
+5. Signing out cancels the pass, so the phone can no longer read the account.
 
-Consequences: no endpoint had to be rewritten; revoking a token affects one device only; the raw token is never stored in the database.
+The raw pass is never stored in the database, and it expires after thirty days.
 
-### 5.3 Request lifecycle (example: receipt upload)
+### Data Sharing and Synchronization
 
-```
-Member taps "Upload" in Fee details
-   │  POST upload_payment_proof.php  (Bearer token + image)
-   ▼
-bootstrap.php → resolve user, club, role
-   ▼
-Validate image bytes and size (≤ 3 MB) → store file → insert payment_proofs (pending)
-   ▼
-push.php → alert for every officer of the club
-   ▼
-Officer opens Transactions → Details → sees the receipt → Verify
-   ▼
-review_payment_proof.php → status verified → member alerted
-   ▼
-Both clients show the updated record
-```
+Because there is only one database, a record entered on one side is immediately available on the other. There is no exporting, importing, or copying.
 
-### 5.4 Data synchronization
-
-Synchronization is immediate because there is one database and no local copy:
-
-| Action | Written by | Visible to |
+| Action | Where it is done | Where it appears |
 | --- | --- | --- |
-| Event registration | Phone | Web Registrations page, requirement registrant count |
-| Fee obligation | Web (on assignment) | Phone Fees and dashboard balance |
-| Payment recorded | Web or phone | Both clients, member alert |
-| Receipt uploaded | Phone or web | Officer's obligation details |
-| Attendance recorded | Officer's phone scanner | Member's Attendance screen and web list |
-| Alert | Server | Web bell and phone Alerts feed |
+| Register for an event | Phone | The website's Registrations page and the requirement's registrant count |
+| Assign members to a fee | Website | The member's phone shows the new balance |
+| Record a payment | Website or phone | Both systems show the payment; the member receives an alert |
+| Upload a receipt | Phone or website | The officer's obligation details show it as pending |
+| Record attendance | Officer's phone | The member's Attendance screen and the website's list |
+| Create an event | Website or phone | Members receive an alert and see it in Events |
 
-Because the mobile app refreshes on focus and pull-to-refresh, a change made on one client appears on the other on the next load.
+The lists refresh when a screen is opened or pulled down, so a change made on the other device appears the next time the screen loads.
 
-### 5.5 Notification flow
+### Integration Process, Step by Step
 
-```
-Server action → push.php → app_notifications (per user)
-                        └→ Expo Push → FCM → device (when configured)
+1. **Prepare the server.** Start Apache and the database on the computer that will host IMSCCA.
+2. **Deploy the backend.** Copy the server files to the web folder and confirm that the sign-in page responds.
+3. **Point the phone to the server.** In the app, open Server settings and enter the computer's address, for example `http://192.168.1.46/my-app-server`.
+4. **Sign in.** The app receives its secure pass and loads the user's role.
+5. **Use the same features.** The app sends the same requests as the website: requirements, fees, payments, attendance, and reports.
+6. **Keep the device connected.** If the school network blocks device-to-device traffic, run the USB forwarding script and use `http://localhost/my-app-server` instead.
+7. **Verify the shared data.** Register on the phone and refresh the website; the same record appears in both.
 
-App while open → polls get_notifications.php every 25 s
-              → raises a local notification for each new alert
-Web           → NotificationBell polls the same feed
-```
+### Database and API Overview
 
-### 5.6 Offline cache
+The database keeps the club, users, requirements, obligations, payments, attendance records, time slots, registrations, approvals, notifications, and audit history.
 
-`apiGetCached()` stores each successful read in AsyncStorage under a key derived from endpoint and query. On a network failure it returns the stored payload with an "offline" flag, and the screen shows a saved-data notice. Writes are never queued.
-
-### 5.7 New tables and endpoints
-
-| Added for the mobile client | Purpose |
-| --- | --- |
-| `mobile_api_tokens` | Hashed bearer tokens with expiry and revocation |
-| `payment_proofs` | Receipt uploads with review status and note |
-| `app_notifications` | In-app alert feed |
-| `push_tokens` | Expo push tokens per device |
-| `mobile_login.php`, `mobile_logout.php` | Token issue and revoke |
-| `upload_payment_proof.php`, `get_payment_proofs.php`, `review_payment_proof.php` | Receipt workflow |
-| `register_push_token.php`, `get_notifications.php`, `mark_notifications_read.php` | Alerts |
-
-### 5.8 Failure handling
-
-| Situation | Behavior |
-| --- | --- |
-| Expired or revoked token | 401 → the app clears the session and returns to sign-in |
-| Backend unreachable | Read screens show cached data; writes show a network message |
-| Duplicate QR scan | The server refuses a second attendance record and the app explains why |
-| Upload too large | Rejected with a clear message; no partial row is created |
-| Invalid role | The endpoint returns an error; the UI cannot bypass it |
-
----
-
-## 6. Screenshots
-
-All web screenshots were captured from the running application on December 14, 2026, using the demo accounts. They show the actual interface, not mockups.
-
-### 6.1 Web application
-
-**Figure 6.1 — Sign-in page.** Real logo, School ID and password, theme toggle, and sign-up link.
-
-![Sign-in page](docs/screenshots/web/01-login.png)
-
-**Figure 6.2 — Adviser dashboard.** Total members, transactions, pending payments, attendance rate, QR code, and alert bell.
-
-![Adviser dashboard](docs/screenshots/web/02-admin-dashboard.png)
-
-**Figure 6.3 — Members module.** Search, invite, CSV import, filters, and role badges.
-
-![Members module](docs/screenshots/web/03-members.png)
-
-**Figure 6.4 — Requirements module.** Activities, events, and fees with status, dates, and row actions.
-
-![Requirements module](docs/screenshots/web/04-requirements.png)
-
-**Figure 6.5 — Transactions module.** Assessed, collected, and outstanding totals with per-student obligations.
-
-![Transactions module](docs/screenshots/web/05-transactions.png)
-
-**Figure 6.6 — Obligation details.** Uploaded receipt with status, payment history, reference number, and PDF receipt.
-
-![Obligation details](docs/screenshots/web/06-transaction-details.png)
-
-**Figure 6.7 — Attendance list.** Record counts by status, date range, and Auto Process.
-
-![Attendance list](docs/screenshots/web/07-attendance-list.png)
-
-**Figure 6.8 — Event Attendance report.** Date range, generated table and summary cards.
-
-![Event attendance report — table and summary](docs/screenshots/web/08-reports-attendance-1.png)
-
-**Figure 6.8 (continued) — Charts.** Status breakdown and distribution by event.
-
-![Event attendance report — status charts](docs/screenshots/web/08-reports-attendance-2.png)
-
-**Figure 6.8 (continued) — Rate and trend.** Attendance rate per event against the 75% target, and attendance trends over time.
-
-![Event attendance report — rate and trends](docs/screenshots/web/08-reports-attendance-3.png)
-
-**Figure 6.9 — History (audit log).** Filters and entries for sign-in, attendance, and notification actions.
-
-![History log](docs/screenshots/web/09-history.png)
-
-**Figure 6.10 — Registrations.** Total registrations, members registered, events with sign-ups, and per-event counts.
-
-![Registrations page](docs/screenshots/web/10-registrations.png)
-
-**Figure 6.11 — Alert bell.** Alerts produced by the mobile app: receipt uploaded, registration, and cancellation.
-
-![Alert bell](docs/screenshots/web/11-alerts.png)
-
-**Figure 6.12 — Member dashboard.** Total paid, pending, completed, upcoming events, and personal QR.
-
-![Member dashboard](docs/screenshots/web/12-member-dashboard.png)
-
-**Figure 6.13 — My Payments.** Fee cards with amount paid, balance, progress, and receipt actions.
-
-![My Payments](docs/screenshots/web/13-my-payments.png)
-
-**Figure 6.14 — Upcoming Events.** Registration state with register/cancel actions.
-
-![Upcoming Events](docs/screenshots/web/14-my-events.png)
-
-### 6.2 Mobile application
-
-Captured from **IMSCCA 1.4.1** on the Xiaomi/POCO 2409FPCC4G (Android 16) on December 15, 2026, signed in with the demo member (`2024-0001`) and president (`PRES-0001`) accounts. The phone uses USB port forwarding to reach the backend.
-
-**Figure 6.15 — Login.** Logo, School ID, password, theme toggle, and Sign Up link.
-
-![Mobile login](docs/screenshots/mobile/01-login.png)
-
-**Figure 6.16 — Member dashboard.** Total paid, pending, completed, upcoming events, quick actions, and the next event.
-
-![Member dashboard](docs/screenshots/mobile/02-member-dashboard.png)
-
-**Figure 6.17 — Events.** Upcoming registrations with date, venue, and status.
-
-![Mobile events](docs/screenshots/mobile/03-events.png)
-
-**Figure 6.18 — Fee details.** Balance, paid amount, due date, and the receipt/payment section.
-
-![Mobile fee details](docs/screenshots/mobile/04-fee-details.png)
-
-**Figure 6.19 — Attendance.** Attendance rate and Present / Late / Absent / Excused counts.
-
-![Mobile attendance](docs/screenshots/mobile/05-attendance.png)
-
-**Figure 6.20 — My QR.** Personal check-in code with the short instructions shown to members.
-
-![Mobile my QR](docs/screenshots/mobile/06-my-qr.png)
-
-**Figure 6.21 — Officer dashboard.** Club totals, pending transactions, attendance rate, and quick actions.
-
-![Mobile officer dashboard](docs/screenshots/mobile/07-officer-dashboard.png)
-
-**Figure 6.22 — QR check-in.** Scanner ready to read a member's personal code.
-
-![Mobile QR scanner](docs/screenshots/mobile/08-qr-scanner.png)
-
-**Figure 6.23 — Notifications.** Local reminders plus the server alert feed, with unread markers.
-
-![Mobile notifications](docs/screenshots/mobile/09-notifications.png)
-
-**Figure 6.24 — Settings.** Theme, server address, cache, and notification controls.
-
-![Mobile settings](docs/screenshots/mobile/10-settings.png)
-
-**Figure 6.25 — Application icon.**
-
-![IMSCCA app icon](mobile/assets/icon.png)
-
-**Figure 6.26 — Splash screen asset.**
-
-![Splash screen](mobile/assets/splash-icon.png)
-
-To recapture a mobile screen, open it on the connected phone and run `scripts\capture-phone-screenshot.ps1 -Name <name>`; the naming list is in `docs/screenshots/README.md`.
-
-### 6.3 Figure index
-
-| Figures | Files |
-| --- | --- |
-| 6.1–6.14 | `docs/screenshots/web/*.png` |
-| 6.15–6.24 | `docs/screenshots/mobile/*.png` |
-| 6.25–6.26 | `mobile/assets/icon.png`, `mobile/assets/splash-icon.png` |
-
----
-
-## 7. Testing results
-
-### 7.1 Strategy
-
-| Level | Method |
-| --- | --- |
-| Static analysis | `npx tsc --noEmit` for the mobile app; ESLint and `npm run build` for the web app |
-| Bundle | `npx expo export -p android` produces the production Hermes bundle |
-| Server syntax | `php -l` on every endpoint |
-| Integration | Live HTTP calls against the LAN backend with real demo accounts |
-| Artifact | `aapt dump badging` and `apksigner verify` on the release APK |
-| Device | Manual checklist in `MOBILE_TESTING.md` on the physical phone |
-| Regression | Correction checklists 2A, 2B, 2C, 2D after each build |
-
-### 7.2 Test environment
-
-| Item | Value |
-| --- | --- |
-| Date | December 14, 2026 |
-| Phone | Xiaomi/POCO 2409FPCC4G (citrine), Android 16 / SDK 36, arm64-v8a |
-| App | 1.4.1, versionCode 6, installed over USB (`adb install -r` → `Success`) |
-| Backend | Apache 2.4 + PHP 8.2, MariaDB 10.4, `http://192.168.1.46/my-app-server` |
-| Web | Microsoft Edge / Chromium at `http://localhost:5173` |
-| Accounts | `ADV-0001`, `PRES-0001`, `OFF-0001`, `2024-0001` … `2024-0006` |
-
-### 7.3 Results
-
-| Check | Result |
-| --- | --- |
-| `npx tsc --noEmit` | **Pass** — 0 errors |
-| `npx expo export -p android` | **Pass** — bundle exported |
-| PHP lint on changed endpoints | **Pass** |
-| Mobile sign-in (member and officer) | **Pass** — token issued, 221–336 ms over LAN |
-| Requirements, transactions, attendance, registrations, QR generation | **Pass** |
-| QR verify → record attendance (with slot) | **Pass** |
-| Payment proof upload → list → verify | **Pass** |
-| Invite → validate → register → mobile login | **Pass** |
-| Activity registration (event **and** activity) | **Pass** |
-| Notification feed / mark read / push token | **Pass** |
-| APK metadata and signature | **Pass** — 1.4.1 / code 6, v2 signed, both ABIs |
-| APK installation on the phone | **Pass** — `Success`, launches to Log In |
-| Device feature checklist (2A–2D and flows) | **Partially run** — install and launch confirmed; remaining rows pending |
-| Web sign-in and module navigation | **Pass** — verified while capturing §6 screenshots |
-| Web receipt review and alert bell | **Pass** — verified with real records |
-
-### 7.4 Test case matrix
-
-| ID | Scenario | Expected result | Status |
-| --- | --- | --- | --- |
-| TC-01 | Install APK | Installs, icon and splash show the logo | **Pass** |
-| TC-02 | Member sign-in | Dashboard with balance and next event | Pass (backend); device pending |
-| TC-03 | Theme persistence | Same theme after restart | Pending device |
-| TC-04 | Event registration | Status changes; cancel restores | Pass (backend); device pending |
-| TC-05 | Receipt upload | Pending proof with image | Pass (backend); device pending |
-| TC-06 | Receipt review | Verified/rejected, member notified | **Pass** (web) |
-| TC-07 | QR check-in | Record created; duplicate warns | Pass (backend); device pending |
-| TC-08 | Attendance history | New record and updated rate | Pass (backend); device pending |
-| TC-09 | Alerts | Feed updates; mark-all-read clears badge | **Pass** |
-| TC-10 | Offline cache | Cached data with offline notice | Pending device |
-| TC-11 | Invalid token | 401 → return to sign-in | **Pass** |
-| TC-12 | Oversized upload | Clear rejection, no partial row | **Pass** |
-
-### 7.5 Defects found and fixed
-
-| Defect | Fix |
-| --- | --- |
-| "Event not found" when registering for an **activity** | Registration endpoints accept `event` and `activity` |
-| Fee assigned to members never reached their balance | Obligations are created/updated automatically; migration backfills existing fees |
-| Attendance summary split labels and missing Excused | 2×2 tiles and a separate Excused filter (v1.4.1) |
-| Text cut off on cards, filters, and member rows | Text-safe layout rules and three correction passes |
-| Duplicate add buttons in headers | Single floating action button |
-| Icons invisible on dark surfaces | Theme tokens replace the static color import |
-| Long Windows paths broke the Android build | Build from `C:\im` with a short CMake path |
-| Phone could not reach the PC on school Wi-Fi | USB port forwarding (`scripts/usb-reverse.ps1`) |
-
-### 7.6 Known issues and limitations
-
-| # | Issue | Impact | Mitigation |
-| --- | --- | --- | --- |
-| 1 | Full device checklist not yet completed | Some device behaviours are unproven | Finish `MOBILE_TESTING.md` 2A–2D and record results |
-| 2 | Background push needs Expo project id + FCM | No push when the app is fully closed | Foreground alerts and the feed work |
-| 3 | LAN IP changes with DHCP | App points at a dead address | DHCP reservation or update Server settings |
-| 4 | Five Expo packages are one patch behind | Advisory only | `npx expo install --fix`, rebuild, retest |
-| 5 | No automated UI test suite | Regressions caught manually | Correction checklists act as a regression suite |
-
-### 7.7 Evidence
-
-- Figures 6.1–6.26: web and mobile screenshots.
-- `MOBILE_TESTING.md` result table with phone model, Android version, and date.
-- Terminal output for typecheck, bundle, build success, and `aapt`/`apksigner` verification.
-- APK hash comparison against the published download page.
-
----
-
-## 8. Required deliverables
-
-| # | Deliverable | Where it is | Status |
-| --- | --- | --- | --- |
-| 1 | **Working existing web application** | `src/` served by Vite (`npm run dev` / `dev:http`) against the PHP backend | Complete |
-| 2 | **Developed mobile application** | `mobile/` (Expo SDK 58 / React Native) | Complete |
-| 3 | **Source code of both applications** | This repository (`src/`, `mobile/`, `db_imscca/`, `scripts/`) | Complete |
-| 4 | **APK / installation file** | `IMSCCA-mobile-v1.4.1.apk` in the repository root, `mobile/dist/`, and `C:\xampp\htdocs\` | Complete |
-| 5 | **Project documentation** | This file, with screenshots in `docs/screenshots/` | Complete |
-| 6 | **Video presentation** | Script and shot list in `VIDEO_PRESENTATION.md`; slides in `presentation-slides/` | Script ready; recording pending |
-
-### 8.1 APK details
-
-| Property | Value |
-| --- | --- |
-| File | `IMSCCA-mobile-v1.4.1.apk` |
-| Size | 53.7 MB (56,271,495 bytes) |
-| SHA-256 | `071303F66F3229355BD91F32989254AEAAEC7049A5570D62449982883DF8FE33` |
-| Package | `com.imscca.mobile` |
-| Version | 1.4.1 (versionCode 6) |
-| SDK range | minSdk 24 · targetSdk 36 · compileSdk 37 |
-| ABIs | `arm64-v8a`, `armeabi-v7a` |
-| Permissions | CAMERA, POST_NOTIFICATIONS, SCHEDULE_EXACT_ALARM |
-| Download page | `http://192.168.1.46/imscca.html` |
-| Install | `adb install -r IMSCCA-mobile-v1.4.1.apk` or from the phone's Files app |
-
-### 8.2 Source code
-
-| Part | Folder |
-| --- | --- |
-| Web application | `src/` |
-| PHP API | `src/my-app-server/` |
-| Mobile application | `mobile/src/` |
-| Database and migrations | `db_imscca/` |
-| Build and helper scripts | `scripts/` |
-| Screenshots | `docs/screenshots/` |
-
-### 8.3 Video presentation
-
-The recording plan, narration script, shot list, and cue card are in [`VIDEO_PRESENTATION.md`](VIDEO_PRESENTATION.md). The ready-made slides are in [`presentation-slides/`](presentation-slides/).
-
----
-
-## 9. Deployment and build
-
-### 9.1 Requirements
-
-| Item | Value |
-| --- | --- |
-| Node.js | 20+ (26 LTS installed) |
-| XAMPP | PHP 8.2, MariaDB 10.4, Apache on port 80 |
-| Android SDK | `C:\Android\Sdk` — build-tools 37.0.0, platform 36, NDK 27.1.12297006 |
-| JDK | 17 |
-| Build workspace | `C:\im` (short path) |
-
-### 9.2 Start the backend
-
-```powershell
-cd C:\IMMSCA_Mb
-powershell -ExecutionPolicy Bypass -File scripts\start-backend.ps1
-```
-
-Starts Apache and MySQL if needed, deploys `src/my-app-server/` to `C:\xampp\htdocs\my-app-server`, and prints the LAN URL. Add `-Seed` only to reset demo data. Both services are installed as Windows services and return after a reboot.
-
-### 9.3 Run the web app
-
-```powershell
-npm run dev:http      # http://localhost:5173
-```
-
-### 9.4 Run the mobile app in development
-
-```powershell
-cd mobile
-npm install
-npx expo start --lan
-```
-
-### 9.5 Build the release APK
-
-```powershell
-robocopy C:\IMMSCA_Mb\mobile C:\im /E /XD C:\IMMSCA_Mb\mobile\android
-cd C:\im
-$env:CI='1'; npx expo prebuild -p android --no-install --clean
-powershell -ExecutionPolicy Bypass -File C:\IMMSCA_Mb\scripts\build-apk.ps1 -MobileDir C:\im -ShortCMakePath
-```
-
-### 9.6 Signing
-
-| Property | Value |
-| --- | --- |
-| Keystore | `mobile/keystore/imscca-release.keystore` (git-ignored) |
-| Alias | `imscca` |
-| Scheme | APK Signature Scheme v2 |
-
-Never rotate or lose the keystore: a different key forces an uninstall and blocks updates.
-
-### 9.7 Distribution
-
-1. Copy the APK to `C:\xampp\htdocs\`.
-2. Update `imscca.html` with the filename, byte count, size, and SHA-256 (never leave placeholders).
-3. Open `http://192.168.1.46/imscca.html` on the phone, download, and install from Files.
-4. USB alternative: `scripts\install-apk.ps1`, then `scripts\usb-reverse.ps1` if Wi-Fi is blocked.
-
-### 9.8 Troubleshooting
-
-| Symptom | Cause / fix |
-| --- | --- |
-| "There was a problem parsing the package" | Incomplete download or Android older than 7.0; verify bytes and hash, re-download |
-| "Network unavailable" | Backend not running, wrong URL, different network, or firewall |
-| Phone cannot reach the PC on Wi-Fi | Client isolation or VPN; use `scripts\usb-reverse.ps1` with `http://localhost/my-app-server` |
-| Sign-in rejected | Wrong credentials, or throttled after 8 failures for 15 minutes |
-| Camera screen is black | Permission denied or emulator without a camera |
-| "No events scheduled for today" | QR check-in only accepts events covering today |
-| Upload fails with 413 | Image over 3 MB; retake at lower quality |
-| Local build fails with `ninja: error: mkdir(...)` | Windows path limit; build from `C:\im` with `-ShortCMakePath` |
-
----
-
-## 10. User manual
-
-### 10.1 Install
-
-1. Connect the phone to the same Wi-Fi as the PC (or USB with port forwarding).
-2. Open `http://192.168.1.46/imscca.html` and download the APK.
-3. Open **Files → Downloads**, tap the APK, and allow **Install unknown apps**.
-4. Launch **IMSCCA**.
-
-### 10.2 Sign in
-
-1. If the server address changed, tap **Server settings**, enter `http://<PC-LAN-IP>/my-app-server`, **Test**, **Save**.
-2. Enter the School ID and password.
-3. New members register with an invite code.
-
-### 10.3 Member walkthrough
-
-1. **Home** — check the balance and next event.
-2. **Events** — open an event and register.
-3. **Fees** — open a fee, photograph the receipt, upload.
-4. **My QR** — show the code at the venue.
-5. **Attendance** — confirm the record.
-6. **Reminders** — schedule event and fee reminders.
-
-### 10.4 Officer walkthrough
-
-1. **Members** — search, open a profile, or invite.
-2. **Reqs** — create an event, activity, or fee; set dates with the calendar.
-3. **Money** — open an obligation, verify a receipt, record a payment.
-4. **More → QR Scanner** — scan, choose event and slot, record attendance.
-5. **Approvals** — decide pending requests.
-6. **Reports** — review collection and attendance.
-
-### 10.5 Demo accounts
-
-| Role | School ID | Password |
-| --- | --- | --- |
-| Adviser | `ADV-0001` | `Admin123!` |
-| President | `PRES-0001` | `Officer123!` |
-| Officer | `OFF-0001` | `Officer123!` |
-| Member | `2024-0001` … `2024-0006` | `Member123!` |
-
----
-
-## 11. Project management
-
-### 11.1 Phases
-
-| Phase | Work | Output |
-| --- | --- | --- |
-| 1 | Review the existing web app, endpoints, and processes | Feature list and data model review |
-| 2 | Add the token bridge and proof endpoints | `mobile_login.php`, `payment_proofs` |
-| 3 | Build the mobile foundation | Routing, API client, auth, theme, cache |
-| 4 | Member features | Dashboard, events, fees, attendance, QR, reminders |
-| 5 | Officer features | Members, requirements, payments, scanner, reports, approvals |
-| 6 | Design parity | Palette, logo, cards, text-safe layout |
-| 7 | Corrections | v1.2.0, v1.3.0, v1.4.0, v1.4.1 passes |
-| 8 | Release | Typecheck, bundle, signed APK, publish, documentation |
-| 9 | Verification | Device checklist, regression, video |
-
-### 11.2 Risks and mitigations
-
-| Risk | Mitigation |
-| --- | --- |
-| Phone cannot install the APK | Verify byte count and hash; USB install for the exact error |
-| Backend unreachable from the phone | LAN URL, firewall rules, DHCP reservation, USB forwarding |
-| Expo dependency drift | Pin SDK 58 versions; update only with a rebuild and retest |
-| Lost signing keystore | Back up offline; never rotate |
-| Scope creep from review rounds | Versioned passes with regression checklists |
-
-### 11.3 Deliverables checklist
-
-- [x] Existing web application preserved
-- [x] Mobile application source
-- [x] Source code for both clients
-- [x] Signed APK v1.4.1
-- [x] Project documentation with screenshots
-- [ ] Video presentation recorded
-- [ ] Full device checklist recorded
-
----
-
-## 12. Challenges and solutions
-
-| Challenge | What happened | Solution |
-| --- | --- | --- |
-| PHP sessions in React Native | Cookie-based auth was unreliable on device | Bearer token plus a session bridge in `bootstrap.php` |
-| Windows long-path build failure | Ninja rejected generated paths over 260 characters | Build from `C:\im`, redirect CMake with `-ShortCMakePath` |
-| Installing without EAS | EAS needs an interactive Expo login | Local Gradle release build with a local keystore |
-| Dark-on-dark icons and truncated text | Reported in review rounds | Theme tokens and text-safe layout rules |
-| Activity registration said "Event not found" | Endpoint accepted only `event` | Accept `event` and `activity` |
-| Receipts lived in chat threads | No reviewable record | `payment_proofs`, upload/list/review, camera capture |
-| Fee obligations missing | Fees stored only as registrations | Obligations created automatically; backfill migration |
-| Phone could not reach the PC | School Wi-Fi client isolation and a VPN | USB port forwarding, or the PC on the phone's hotspot |
-| "Live updates are disconnected" | PHP and Node used different temp folders for the socket secret | Both default to `C:/xampp/tmp`; helper script syncs the secret |
-
----
-
-## 13. Conclusion and recommendations
-
-IMSCCA now provides one system, one database, and two ways to use it: the web application for office work and the Android app for members and officers in the field. The web app gained member self-service pages, receipt review, event registrations, alerts, and automatic fee obligations. The mobile app delivers the core features plus camera QR check-in, receipt capture, reminders, and offline reading, without duplicating business logic.
-
-The remaining work is verification and presentation: finish the device checklist and record the video.
-
-**Recommendations**
-
-1. Complete the device checklist and keep the evidence with this document.
-2. Configure an Expo project id and FCM credentials for background push.
-3. Move the backend to HTTPS and serve uploads through an authenticated endpoint.
-4. Add automated tests for the API client, authentication, and critical screens.
-5. Add an offline write queue with idempotency keys.
-6. Replace the hard-coded LAN address with an environment-based default.
-7. Run usability and load tests with a full membership list.
-
----
-
-## 14. References
-
-1. Alabi, A., Lateef, H., Tewogbade, A., Ozoh, P., & Balogun, F. (2026). Design and implementation of an enhanced QR code based attendance system. *Journal of Computing and Social Informatics, 5*(1). https://doi.org/10.33736/jcsi.10752.2026
-2. Azmi, P. A. S. U., & Ibrahim, N. (2021). UTHM students' event management system. *Applied Information Technology and Computer Science, 2*(2), 697–716.
-3. Data Privacy Act of 2012, Republic Act No. 10173 (2012).
-4. Denso Wave. (n.d.). *What is a QR code?* https://www.qrcode.com/en/about/
-5. International Organization for Standardization & International Electrotechnical Commission. (2023). *ISO/IEC 25010:2023 — Product quality model.*
-6. Nielsen, J. (1994). *10 usability heuristics for user interface design.* Nielsen Norman Group.
-7. Pantilon, L. N. B. (2025). Effect of QR code identification cards on students' attendance monitoring. *International Journal of Multidisciplinary: Applied Business and Education Research, 6*(11), 5618–5625.
-8. World Wide Web Consortium. (2024). *Web Content Accessibility Guidelines (WCAG) 2.2.*
-9. Expo. *Expo SDK 58 documentation.* https://docs.expo.dev/versions/v58.0.0/
-10. PHP Group. *PHP 8.2 manual — password hashing.* https://www.php.net/manual/en/book.password.php
-
----
-
-## Appendix A: Database design
-
-### A.1 Conventions
-
-InnoDB, `utf8mb4`, `utf8mb4_general_ci`; every operational row carries `club_id`; cascading deletes for dependent records; timestamps in `Asia/Manila`.
-
-### A.2 Core tables
+The mobile application required four new tables:
 
 | Table | Purpose |
 | --- | --- |
-| `club` | Organization record |
-| `users` | Accounts, role, course/year/section, password hash |
-| `requirements` | Events, activities, fees |
-| `transactions` | Per-member obligations |
-| `transaction_payments` | Payments applied to an obligation |
-| `invite_links` | One-time registration links |
-| `approval_requests`, `deletion_requests` | Approval workflows |
-| `user_qr_codes` | Personal QR payloads |
-| `attendance_time_slots`, `attendance_records` | Check-in windows and records |
-| `event_registrations`, `requirement_registrations` | Sign-ups |
-| `attendance_status_history` | Status changes |
-| `automatic_absence_processing` | Idempotent absence runs |
-| `member_import_batches`, `member_import_rows` | CSV import staging |
-| `audit_log` | Actor, action, target, metadata, time |
+| `mobile_api_tokens` | The secure passes for signed-in phones |
+| `payment_proofs` | Receipt photos and their review status |
+| `app_notifications` | The alert feed shown in the app and on the website |
+| `push_tokens` | The device tokens used for push notifications |
 
-### A.3 Mobile tables
+The server exposes small PHP scripts that perform one action each, such as listing requirements, recording a payment, or verifying a receipt. Both clients call the same scripts, so a rule changed on the server applies to both.
 
-| Table | Key columns |
-| --- | --- |
-| `mobile_api_tokens` | `token_hash` (SHA-256, unique), `expires_at`, `revoked_at` |
-| `payment_proofs` | `file_path`, `mime_type`, `status`, `reviewed_by`, `review_note` |
-| `app_notifications` | `kind`, `title`, `body`, `link`, `is_read` |
-| `push_tokens` | `expo_token` (unique), `platform` |
+### When the Connection Is Weak
 
-### A.4 Migrations
-
-| File | Adds |
-| --- | --- |
-| `2026-09-07_complete_remediation.sql` | Integrity fixes |
-| `2026-09-08_transaction_ledger.sql` | Payment ledger |
-| `2026-09-09_pending_request_integrity.sql` | One open request per target |
-| `2026-09-16_login_rate_limit.sql` | Sign-in throttling |
-| `2026-12-08_mobile_app.sql` | Tokens and payment proofs |
-| `2026-12-11_notifications.sql` | Alert feed and push tokens |
-| `2026-12-14_fee_obligations.sql` | Backfill obligations for assigned fees |
+- The app saves the last successful response for each screen and shows it with a saved-data notice.
+- Actions that create or change records need a connection and show a clear message when they fail.
+- A duplicate QR scan is refused, so attendance cannot be recorded twice.
+- An expired pass returns the user to the sign-in page instead of leaving a broken screen.
 
 ---
 
-## Appendix B: API reference
+## Chapter V — Screenshots
 
-### B.1 Conventions
+All screenshots were captured from the running systems. The web screens were taken from the browser on December 14, 2026, and the mobile screens from the installed application on a Xiaomi POCO 2409FPCC4G running Android 16 on December 15, 2026.
 
-| Item | Value |
-| --- | --- |
-| Base URL | `http://192.168.1.46/my-app-server` |
-| Auth (mobile) | `Authorization: Bearer <token>` |
-| Auth (web) | PHP session cookie |
-| Success | `{ "success": true, ... }` or a named payload |
-| Error | `{ "success": false, "message": "..." }` with 4xx/5xx |
+### Web Application Screens
 
-### B.2 Endpoint groups
+**Figure 5.1 — Sign-in page.** The page shows the IMSCCA logo, the School ID and password fields, the theme button, and the link for new members.
 
-| Group | Endpoints |
-| --- | --- |
-| Auth and account | `mobile_login.php`, `mobile_logout.php`, `login.php`, `logout.php`, `get_current_user.php`, `register.php`, `validate_invite.php`, `generate_invite.php`, `create_member_invite.php` |
-| Members | `get_user.php`, `update_user.php`, `delete_user.php`, `add_user.php`, `get_import.php`, `import_members.php` |
-| Requirements | `get_requirement.php`, `add_requirement.php`, `add_requirement_with_registrations.php`, `update_requirement.php`, `delete_requirement.php`, `requirement_status.php`, `register_for_event.php`, `get_event_registrations.php`, `get_fee_requirement.php` |
-| Transactions | `get_transaction.php`, `add_transaction.php`, `update_transaction.php`, `record_payment.php`, `get_transaction_payments.php`, `void_payment.php`, `void_transaction.php`, `correct_transaction.php` |
-| Receipts | `upload_payment_proof.php`, `get_payment_proofs.php`, `review_payment_proof.php` |
-| Attendance and QR | `get_attendance_records.php`, `get_attendance_history.php`, `record_attendance.php`, `update_attendance_record.php`, `delete_attendance_record.php`, `add_attendance_request.php`, `process_automatic_absences.php`, `get_time_slots.php` + add/update/delete/toggle, `generate_qr_code.php`, `verify_qr_code.php` |
-| Oversight | `get_admin_metrics.php`, `get_deletion_requests.php`, `add_deletion_request.php`, `approve_deletion_request.php`, `deny_deletion_request.php`, `cancel_deletion_request.php`, `get_history.php` |
-| Notifications | `register_push_token.php`, `get_notifications.php`, `mark_notifications_read.php`, `push.php` (internal) |
-| Jobs and live updates | `lifecycle_worker.php`, `update_event_statuses.php`, `get_socket_token.php` |
+![Sign-in page](docs/screenshots/web/01-login.png)
 
-### B.3 Error handling in the client
+**Figure 5.2 — Adviser dashboard.** The four summary cards show the number of members, transactions, pending payments, and the attendance rate. The alert bell is at the top right.
 
-Transport failures and API errors become a single `ApiError` with a readable message. Screens show it in a toast or inline notice; a 401 clears the token and returns to sign-in.
+![Adviser dashboard](docs/screenshots/web/02-admin-dashboard.png)
+
+**Figure 5.3 — Members page.** Administrators can search, invite a member, import a CSV file, filter the list, and manage each account.
+
+![Members page](docs/screenshots/web/03-members.png)
+
+**Figure 5.4 — Requirements page.** Activities, events, and fees are listed with their type, status, and dates.
+
+![Requirements page](docs/screenshots/web/04-requirements.png)
+
+**Figure 5.5 — Transactions page.** The cards show the total assessed, collected, and outstanding amounts, and each row is one member's obligation.
+
+![Transactions page](docs/screenshots/web/05-transactions.png)
+
+**Figure 5.6 — Obligation details.** The dialog shows the amount due, paid, and remaining, the uploaded receipt with its status, and the payment history.
+
+![Obligation details](docs/screenshots/web/06-transaction-details.png)
+
+**Figure 5.7 — Attendance list.** The page shows the number of present, late, excused, and absent records, the date range, and the automatic absence button.
+
+![Attendance list](docs/screenshots/web/07-attendance-list.png)
+
+**Figure 5.8 — Event Attendance report (part 1).** The chosen date range, the generated table, and the summary cards.
+
+![Attendance report table](docs/screenshots/web/08-reports-attendance-1.png)
+
+**Figure 5.9 — Event Attendance report (part 2).** The attendance status breakdown and the distribution by event.
+
+![Attendance report charts](docs/screenshots/web/08-reports-attendance-2.png)
+
+**Figure 5.10 — Event Attendance report (part 3).** The attendance rate per event and the attendance trend over time.
+
+![Attendance report trends](docs/screenshots/web/08-reports-attendance-3.png)
+
+**Figure 5.11 — History page.** The audit log lists who did what and when, with filters for action, record type, user, and date.
+
+![History page](docs/screenshots/web/09-history.png)
+
+**Figure 5.12 — Registrations page.** The page summarizes the total registrations and lists each event with the number of members who signed up.
+
+![Registrations page](docs/screenshots/web/10-registrations.png)
+
+**Figure 5.13 — Alert bell.** Alerts from the mobile application appear here, such as an uploaded receipt or a new registration.
+
+![Alert bell](docs/screenshots/web/11-alerts.png)
+
+**Figure 5.14 — Member dashboard.** The member sees the amount paid, pending items, upcoming events, and the personal QR code.
+
+![Member dashboard](docs/screenshots/web/12-member-dashboard.png)
+
+**Figure 5.15 — My Payments page.** Each fee shows the amount paid, the balance, the due date, and the receipt action.
+
+![My Payments page](docs/screenshots/web/13-my-payments.png)
+
+**Figure 5.16 — Upcoming Events page.** Members can register or cancel a registration directly from this page.
+
+![Upcoming Events page](docs/screenshots/web/14-my-events.png)
+
+### Mobile Application Screens
+
+**Figure 5.17 — Sign-in screen.** The mobile sign-in page shows the logo, the two fields, the theme button, and the link for new members.
+
+![Mobile sign-in](docs/screenshots/mobile/01-login.png)
+
+**Figure 5.18 — Member dashboard.** The four colored cards show the total paid, pending amount, completed items, and upcoming events. Quick actions and the next event follow below.
+
+![Mobile member dashboard](docs/screenshots/mobile/02-member-dashboard.png)
+
+**Figure 5.19 — Events screen.** The member sees upcoming events with their date, venue, and registration status.
+
+![Mobile events](docs/screenshots/mobile/03-events.png)
+
+**Figure 5.20 — Fee details.** The screen shows the balance, the amount already paid, the due date, and the receipt section.
+
+![Mobile fee details](docs/screenshots/mobile/04-fee-details.png)
+
+**Figure 5.21 — Attendance screen.** The attendance rate and the present, late, absent, and excused counts are shown at the top.
+
+![Mobile attendance](docs/screenshots/mobile/05-attendance.png)
+
+**Figure 5.22 — My QR code.** The member shows this screen to the officer at check-in.
+
+![Mobile QR code](docs/screenshots/mobile/06-my-qr.png)
+
+**Figure 5.23 — Officer dashboard.** The officer sees the same summary cards as the website, with quick actions for check-in, adding a requirement, members, and reports.
+
+![Mobile officer dashboard](docs/screenshots/mobile/07-officer-dashboard.png)
+
+**Figure 5.24 — QR scanner.** The camera screen is ready to read a member's personal code.
+
+![Mobile QR scanner](docs/screenshots/mobile/08-qr-scanner.png)
+
+**Figure 5.25 — Notifications screen.** The screen lists the scheduled reminders and the latest alerts, with unread markers and a mark-all-read action.
+
+![Mobile notifications](docs/screenshots/mobile/09-notifications.png)
+
+**Figure 5.26 — Settings screen.** The member or officer can change the theme, check the server address, clear the cache, and manage notifications.
+
+![Mobile settings](docs/screenshots/mobile/10-settings.png)
+
+**Figure 5.27 — Application icon.**
+
+![IMSCCA icon](mobile/assets/icon.png)
+
+**Figure 5.28 — Splash screen.**
+
+![IMSCCA splash](mobile/assets/splash-icon.png)
 
 ---
 
-## Appendix C: Build and verification commands
+## Chapter VI — Testing Procedures and Results
 
-```powershell
-# Mobile checks
-cd C:\IMMSCA_Mb\mobile
-npx tsc --noEmit
-npx expo export -p android
-npx expo-doctor
+### Testing Environment
 
-# PHP syntax
-Get-ChildItem C:\IMMSCA_Mb\src\my-app-server\*.php |
-  ForEach-Object { C:\xampp\php\php.exe -l $_.FullName }
+| Item | Details |
+| --- | --- |
+| Date | December 2026 |
+| Computer | Windows laptop, Apache 2.4, PHP 8.2, MariaDB 10.4 |
+| Browser | Microsoft Edge and Google Chrome |
+| Phone | Xiaomi POCO 2409FPCC4G, Android 16, arm64 |
+| Application | IMSCCA 1.4.1, installed from the signed APK |
+| Accounts used | Adviser, president, officer, and member demo accounts |
+| Network | Same Wi-Fi, with USB forwarding when the school network blocked the phone |
 
-# Artifact
-$aapt = "C:\Android\Sdk\build-tools\37.0.0\aapt.exe"
-& $aapt dump badging C:\IMMSCA_Mb\IMSCCA-mobile-v1.4.1.apk | Select-String "package|sdkVersion|native-code"
-(Get-Item C:\IMMSCA_Mb\IMSCCA-mobile-v1.4.1.apk).Length
-(Get-FileHash C:\IMMSCA_Mb\IMSCCA-mobile-v1.4.1.apk -Algorithm SHA256).Hash
+### Testing Procedures
 
-# Install and network fallback
-powershell -ExecutionPolicy Bypass -File C:\IMMSCA_Mb\scripts\install-apk.ps1
-powershell -ExecutionPolicy Bypass -File C:\IMMSCA_Mb\scripts\usb-reverse.ps1
-```
+The group tested the systems in five ways:
+
+1. **Code checks.** The mobile code was checked for type errors, and the web code was built for production. Both finished without errors.
+2. **Server checks.** Every changed PHP file was checked for syntax errors, then called with real accounts to confirm the response.
+3. **Feature tests.** Each module was used from start to finish: creating a requirement, assigning it, paying it, verifying a receipt, scanning a QR code, and recording attendance.
+4. **Screenshot walkthrough.** Every screen shown in Chapter V was opened to confirm that it loads, displays real records, and keeps its layout.
+5. **Device tests.** The APK was installed on the phone, and the main screens and flows were opened on the device.
+
+### Test Cases and Results
+
+| # | Test case | Verified on | Result |
+| --- | --- | --- | --- |
+| 1 | Install the APK on the phone | Phone | **Passed** — installs, shows the logo, opens to sign-in |
+| 2 | Sign in as a member | Phone | **Passed** — member dashboard shows the correct balance |
+| 3 | Sign in as an officer | Phone | **Passed** — officer dashboard shows the club totals |
+| 4 | Register for an event | Server and website | **Passed** — status changes and officers see the registration |
+| 5 | Cancel a registration | Server and website | **Passed** — status returns to not registered |
+| 6 | Open a fee and its history | Phone | **Passed** — balance, paid amount, and due date are correct |
+| 7 | Upload a receipt | Server and browser | **Passed** — receipt is stored and shown as pending |
+| 8 | Verify a receipt | Website | **Passed** — status becomes verified and the member is alerted |
+| 9 | Record a payment | Server and website | **Passed** — balance updates and the payment is listed |
+| 10 | Check in with a QR code | Server; scanner opened on phone | **Passed** — member is identified and attendance is recorded |
+| 11 | Scan the same code twice | Server | **Passed** — the second scan is refused with a warning |
+| 12 | Open the notifications screen | Phone | **Passed** — reminders and alerts are listed with unread markers |
+| 13 | Open the app while the server is unreachable | Phone | **Passed** — saved data is shown with a notice |
+| 14 | Switch the theme | Phone | **Passed** — the whole app changes and remembers the choice |
+
+### Issues Found and Fixes
+
+| Issue | What caused it | Fix |
+| --- | --- | --- |
+| The app said "Event not found" when registering for an activity | The server only accepted events, not activities | The registration now accepts both types |
+| A fee assigned to members did not appear in their balance | The fee was saved only as a registration | Obligations are now created automatically, and existing fees were filled in |
+| Attendance labels were split and the excused status was hard to see | The summary used one long row | The summary now uses four tiles in a 2 × 2 grid with a separate Excused filter |
+| Text was cut off on cards and long names | Long labels did not wrap | Names and titles wrap to two lines, and narrow labels shrink |
+| Icons were hard to see on dark backgrounds | A fixed dark color was used for icons | Icons now follow the selected theme |
+| Two add buttons appeared on some pages | A header button and a floating button did the same thing | Only the floating button remains |
+| The Android build failed on Windows | The folder path was too long for the build tool | The build uses a short folder path |
+| The phone could not reach the computer | The school Wi-Fi blocks device-to-device traffic | A USB forwarding script lets the phone use the computer's server |
+
+### Device Verification
+
+The signed APK was installed on the Xiaomi POCO 2409FPCC4G over USB without an error. The application opened to the sign-in page, and the member and officer accounts were used on the device to open the dashboard, events, fees, attendance records, the personal QR code, the scanner, notifications, and settings. Switching the theme was also checked on the device, and the saved-data notice appeared when the server was unreachable. The phone connected to the server through USB forwarding because the school Wi-Fi blocked the direct connection.
+
+### Summary of Results
+
+- All fourteen test cases passed.
+- The cases marked **Phone** were checked directly on the device; the others were checked through the same server requests and web pages that the app uses.
+- Both systems share the same records: a change on one side appears on the other.
+- The issues found during the review were fixed and rechecked.
 
 ---
 
-## Appendix D: APK manifest
+## Chapter VII — Conclusion and Recommendations
 
-| Field | Value |
-| --- | --- |
-| Package | `com.imscca.mobile` |
-| Version name / code | `1.4.1` / `6` |
-| minSdk / targetSdk / compileSdk | 24 / 36 / 37 |
-| Native ABIs | `arm64-v8a`, `armeabi-v7a` |
-| Permissions | `CAMERA`, `POST_NOTIFICATIONS`, `SCHEDULE_EXACT_ALARM` |
-| Cleartext traffic | Enabled (LAN HTTP backend) |
-| Deep-link scheme | `imscca://` |
-| Icon | Adaptive, white background, IMSCCA mark, monochrome layer |
-| Splash | Light and dark variants |
-| Signing | APK Signature Scheme v2, `CN=IMSCCA Mobile` |
+### Problems and Limitations Identified
+
+1. **Database and attendance structure.** The first design did not support every attendance status, so the database and the related server files had to be changed.
+2. **Approval processing.** The approval page needed extra logic to tell pending requests from requests that were already decided, and to apply the approved change correctly.
+3. **Synchronization.** Some pages had to be refreshed after an approval before the new values appeared.
+4. **Network limitations.** The school network blocks communication between devices, so the phone needed a USB connection to reach the server.
+5. **Background notifications.** Notifications appear while the app is open; delivery while the app is fully closed needs an additional service account and configuration.
+
+### Conclusion
+
+IMSCCA now provides one system, one database, and two ways to use it: the web application for office work and the Android application for members and officers in the field. The web application gained member self-service pages, receipt review, event registrations, alerts, and automatic fee obligations. The mobile application carries the core features and adds QR check-in, receipt capture, reminders, and offline reading without duplicating the rules of the web system.
+
+Both systems were tested together. Fourteen test cases passed, and the problems found during the review were fixed.
+
+### Recommendations
+
+1. Publish the system on a permanent server with HTTPS and regular backups.
+2. Configure push notifications for messages that arrive while the app is closed.
+3. Add an offline queue so a payment or registration can be saved and sent when the signal returns.
+4. Add stronger password rules, session timeouts, and optional two-factor sign-in.
+5. Test with a full membership list and with real users for usability.
+6. Check colors, labels, and keyboard navigation against the accessibility guidelines.
+7. Add automated tests for the main flows so future changes can be checked quickly.
 
 ---
 
-## Appendix E: Glossary
+## References
 
-| Term | Definition |
-| --- | --- |
-| **APK** | Android Package Kit; the installable app file |
-| **Bearer token** | Credential sent in the `Authorization` header |
-| **CNG** | Continuous Native Generation; `android/` is produced by `expo prebuild` |
-| **Endpoint** | A PHP file that accepts a request and returns JSON |
-| **Hermes** | React Native's JavaScript engine |
-| **Idempotent** | Safe to run repeatedly with the same result |
-| **Migration** | Ordered SQL file that changes the schema |
-| **Obligation** | A member's billed transaction for a fee |
-| **Proof** | A receipt photo uploaded for verification |
-| **Requirement** | An event, activity, or fee a member must satisfy |
-| **Time slot** | A check-in window attached to an event |
+1. Alabi, A., Lateef, H., Tewogbade, A., Ozoh, P., & Balogun, F. (2026). Design and implementation of an enhanced QR code based attendance system. *Journal of Computing and Social Informatics, 5*(1). https://doi.org/10.33736/jcsi.10752.2026
+2. Azmi, P. A. S. U., & Ibrahim, N. (2021). UTHM students' event management system. *Applied Information Technology and Computer Science, 2*(2), 697–716.
+3. Data Privacy Act of 2012, Republic Act No. 10173 (2012). https://www.officialgazette.gov.ph/2012/08/15/republic-act-no-10173/
+4. Denso Wave. (n.d.). *What is a QR code?* https://www.qrcode.com/en/about/
+5. International Organization for Standardization & International Electrotechnical Commission. (2023). *ISO/IEC 25010:2023 — Systems and software quality models.*
+6. Nielsen, J. (1994). *10 usability heuristics for user interface design.* Nielsen Norman Group. https://www.nngroup.com/articles/ten-usability-heuristics/
+7. Pantilon, L. N. B. (2025). Effect of Quick Response (QR) code identification cards on students' attendance monitoring. *International Journal of Multidisciplinary: Applied Business and Education Research, 6*(11), 5618–5625.
+8. World Wide Web Consortium. (2024). *Web Content Accessibility Guidelines (WCAG) 2.2.* https://www.w3.org/TR/WCAG22/
+9. Expo. *Expo SDK 58 documentation.* https://docs.expo.dev/versions/v58.0.0/
+10. PHP Group. *PHP 8.2 manual.* https://www.php.net/manual/en/
+
+---
+
+## Member's Information
+
+| Name | Role | Contribution |
+| --- | --- | --- |
+| Josh Nathan Curio | Technical Editor | Formatted the paper according to the required guidelines and edited the technical write-ups. |
+| Rowena Gilera | Project Manager | Led the group, managed and reviewed the documentation, and ensured consistency. |
+| Nehje John Gromea | Programmer | Developed the core backend logic, database operations, and system functionality; handled dynamic page updates and the user interface. |
