@@ -53,6 +53,8 @@ Verify a copy before submitting:
 
 ## 6. Video presentation
 
+Submitted separately from this package.
+
 - Recording plan and narration script: `VIDEO_PRESENTATION.md`
 - Slides: `presentation-slides/` (16:9 PNGs)
 - Duration: 5–10 minutes, following the Endterm video outline.
@@ -109,11 +111,11 @@ IMSCCA-submission/
 ├─ 03-Source/
 │   ├─ web/                    (src/, package.json, db_imscca/)
 │   └─ mobile/                 (app.json, src/, package.json)
-├─ 04-Video/
-│   └─ IMSCCA-video-link.txt   (drive link + title)
 ├─ README.txt                  (how to run + demo accounts)
 └─ SHA256SUMS.txt
 ```
+
+The video presentation is submitted separately and is not part of this archive.
 
 ## Before submitting
 
@@ -121,6 +123,6 @@ IMSCCA-submission/
 - [ ] Rebuild the APK only if the source changed after v1.4.1; otherwise submit the existing file.
 - [ ] Confirm the APK size and SHA-256 match the table above.
 - [ ] Open the Word document once and check the page numbers and screenshots.
-- [ ] Record the video and test the shared link in an incognito window.
+- [ ] Confirm the separately submitted video link opens in an incognito window.
 - [ ] Remove personal files from the package (`~$*.docx` lock files, temporary screenshots).
 - [ ] Include the group members' names in the documentation and video.
